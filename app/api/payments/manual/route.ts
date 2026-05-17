@@ -1,0 +1,62 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { nextCycleDate } from '@/lib/helpers'
+
+export async function POST(request: NextRequest) {
+  const { subscription_id, amount } = await request.json()
+
+  if (!subscription_id || !amount) {
+    return NextResponse.json({ error: 'subscription_id and amount required' }, { status: 400 })
+  }
+
+  const supabase = createAdminClient()
+  if (!supabase) return NextResponse.json({ ok: true })
+
+  const { data: sub } = await supabase
+    .from('subscriptions')
+    .select('*')
+    .eq('id', subscription_id)
+    .single()
+
+  if (!sub) {
+    return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
+  }
+
+  const now = new Date()
+  const next = nextCycleDate(now, sub.frequency ?? 'monthly')
+
+  // Determine if this is the first payment
+  const isFirstPayment = !sub.first_payment_date
+  const shippingDate = isFirstPayment ? now : next
+
+  // Insert payment record
+  const { data: payment, error: paymentError } = await supabase
+    .from('payments')
+    .insert({
+      subscription_id,
+      amount,
+      status: 'paid',
+      payment_method: 'transferencia',
+      payment_date: now.toISOString(),
+      mp_payment_id: `manual_${Date.now().toString(36)}`,
+    })
+    .select('*')
+    .single()
+
+  if (paymentError) {
+    return NextResponse.json({ error: paymentError.message }, { status: 500 })
+  }
+
+  // Update subscription to active with next dates
+  await supabase
+    .from('subscriptions')
+    .update({
+      status: 'active',
+      first_payment_date: sub.first_payment_date ?? now.toISOString(),
+      next_payment_date: next.toISOString(),
+      next_shipping_date: shippingDate.toISOString(),
+    })
+    .eq('id', subscription_id)
+
+  return NextResponse.json({ ok: true, payment })
+}
