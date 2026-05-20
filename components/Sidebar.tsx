@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import {
   IconLayoutDashboard,
   IconUsers,
@@ -51,7 +51,14 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
   const isActive = (path: string) =>
     path === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(path)
 
+  function close() {
+    const el = document.querySelector('.sidebar')
+    el?.classList.remove('open')
+  }
+
   return (
+    <Fragment>
+    <div className="sidebar-overlay" onClick={close} aria-hidden="true" />
     <aside className="sidebar">
       <div className="brand">
         {brand.logo_url ? (
@@ -132,5 +139,6 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
         </button>
       </div>
     </aside>
+    </Fragment>
   )
 }

@@ -1,22 +1,36 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { IconBell, IconPlus } from '@tabler/icons-react'
+import { IconBell, IconPlus, IconMenu2 } from '@tabler/icons-react'
 
 interface TopBarProps {
   title: string
   subtitle?: string
+  search?: ReactNode
   actions?: ReactNode
   showDefaultActions?: boolean
 }
 
-export default function TopBar({ title, subtitle, actions, showDefaultActions = true }: TopBarProps) {
+function toggleSidebar() {
+  document.querySelector('.sidebar')?.classList.toggle('open')
+}
+
+export default function TopBar({ title, subtitle, search, actions, showDefaultActions = true }: TopBarProps) {
   return (
     <div className="topbar">
-      <div>
-        <h1 className="serif">{title}</h1>
-        {subtitle && <div className="subtitle">{subtitle}</div>}
+      <div className="topbar-left">
+        <button className="sidebar-toggle" onClick={toggleSidebar} aria-label="Menú">
+          <IconMenu2 size={18} />
+        </button>
+        <div>
+          <h1 className="serif">{title}</h1>
+          {subtitle && <div className="subtitle">{subtitle}</div>}
+        </div>
       </div>
+
       <div className="topbar-actions">
+        {search && <div className="topbar-search-desktop">{search}</div>}
         {actions}
         {showDefaultActions && (
           <>
@@ -25,11 +39,13 @@ export default function TopBar({ title, subtitle, actions, showDefaultActions = 
             </button>
             <Link href="/clients/new" className="btn primary">
               <IconPlus size={16} />
-              Nueva suscripción
+              <span className="btn-text">Nueva suscripción</span>
             </Link>
           </>
         )}
       </div>
+
+      {search && <div className="topbar-search-mobile">{search}</div>}
     </div>
   )
 }

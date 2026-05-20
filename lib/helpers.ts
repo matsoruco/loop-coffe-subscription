@@ -14,12 +14,11 @@ export const MOLIENDA_LABELS: Record<string, string> = {
   prensa: 'Prensa francesa',
 }
 
-export const FRECUENCIAS = ['monthly', 'biweekly'] as const
+export const FRECUENCIAS = ['monthly'] as const
 export type Frecuencia = typeof FRECUENCIAS[number]
 
 export const FRECUENCIA_LABELS: Record<string, string> = {
   monthly: 'Mensual',
-  biweekly: 'Quincenal',
 }
 
 export function fmtMoney(n: number) {
@@ -101,8 +100,8 @@ export function addDays(date: Date, days: number): Date {
   return d
 }
 
-export function nextCycleDate(date: Date, frequency: string): Date {
-  return frequency === 'biweekly' ? addDays(date, 15) : addMonths(date, 1)
+export function firstOfNextMonth(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1))
 }
 
 export function statusLabel(status: string): string {

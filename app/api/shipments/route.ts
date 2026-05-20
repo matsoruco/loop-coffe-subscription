@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { nextCycleDate } from '@/lib/helpers'
+import { firstOfNextMonth } from '@/lib/helpers'
 
 const WEIGHT_TO_ITEM: Record<string, string> = {
   '250g': 'Bolsas 250g',
@@ -38,11 +38,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: shipmentError.message }, { status: 500 })
   }
 
-  // Update next shipping date based on frequency
   if (sub) {
     await supabase
       .from('subscriptions')
-      .update({ next_shipping_date: nextCycleDate(new Date(), sub.frequency ?? 'monthly').toISOString() })
+      .update({ next_shipping_date: firstOfNextMonth(new Date()).toISOString() })
       .eq('id', subscription_id)
 
     // Decrement inventory stock for the corresponding bag size
