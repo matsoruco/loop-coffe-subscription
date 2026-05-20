@@ -5,8 +5,8 @@ const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
 
 export const metadata = {
-  title: 'loop · club de café por suscripción',
-  description: 'Para tostadores que venden por suscripción. Cobros, envíos y clientes en un solo lugar.',
+  title: 'Loop · Gestión de suscripciones de café',
+  description: 'Para tostadores que venden por suscripción. Suscripciones automáticas, envíos con Andreani, fichas de cliente.',
 }
 
 export default function LandingLayout({ children }: { children: React.ReactNode }) {
