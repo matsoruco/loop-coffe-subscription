@@ -23,7 +23,7 @@ Abrir [http://localhost:3000](http://localhost:3000). Redirige a `/login`.
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key (solo en servidor) |
 | `MP_ACCESS_TOKEN` | Access token de MercadoPago. Si está vacío, se genera un link ficticio para desarrollo |
 | `MP_WEBHOOK_SECRET` | Secret para validar la firma HMAC de los webhooks de MP. Si está vacío, se omite la validación (dev only) |
-| `NEXT_PUBLIC_BASE_URL` | URL base del sitio (ej: `https://backoffice.momotostadores.com`) |
+| `NEXT_PUBLIC_BASE_URL` | URL base del sitio (ej: `https://backoffice.looptoasters.com`) |
 | `ADMIN_NOTIFY_WEBHOOK_URL` | (Opcional) URL de webhook para notificaciones al admin (Slack, Make, Zapier…). Se dispara cuando un cobro falla. |
 
 ## Base de datos
