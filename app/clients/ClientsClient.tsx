@@ -51,8 +51,8 @@ export default function ClientsClient({ clients, initialStatus }: Props) {
     <>
       <TopBar
         title="Clientes"
-        subtitle={`${localClients.length} suscripciones — gestioná altas, pagos y envíos`}
-        actions={(
+        subtitle={`${localClients.length} suscripciones`}
+        search={(
           <div className="search-wrap">
             <IconSearch size={16} />
             <input

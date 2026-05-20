@@ -52,10 +52,10 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
   const [localInTransit, setLocalInTransit] = useState(inTransitShipments)
   const [localPending, setLocalPending] = useState(pendingShipments)
 
-  const tabs: { id: Tab; label: string; count: number; icon: React.ReactNode }[] = [
-    { id: 'pending', label: 'Pendiente de envío', count: localPending.length, icon: <IconClock size={15} /> },
-    { id: 'transit', label: 'En camino', count: localInTransit.length, icon: <IconTruck size={15} /> },
-    { id: 'delivered', label: 'Entregados', count: deliveredShipments.length, icon: <IconCircleCheck size={15} /> },
+  const tabs: { id: Tab; label: string; short: string; count: number; icon: React.ReactNode }[] = [
+    { id: 'pending', label: 'Pendiente de envío', short: 'Pendientes', count: localPending.length, icon: <IconClock size={15} /> },
+    { id: 'transit', label: 'En camino', short: 'En camino', count: localInTransit.length, icon: <IconTruck size={15} /> },
+    { id: 'delivered', label: 'Entregados', short: 'Entregados', count: deliveredShipments.length, icon: <IconCircleCheck size={15} /> },
   ]
 
   async function markDelivered(shipment: ShipmentWithSub) {
@@ -96,10 +96,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
 
   return (
     <>
-      <TopBar
-        title="Envíos"
-        subtitle="Gestión de envíos pendientes, en camino y entregados"
-      />
+      <TopBar title="Envíos" />
 
       <div className="content">
         {/* Tabs */}
@@ -111,7 +108,8 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.icon}
-              {tab.label}
+              <span className="tab-label-full">{tab.label}</span>
+              <span className="tab-label-short">{tab.short}</span>
               <span className="envios-tab-count">{tab.count}</span>
             </button>
           ))}
