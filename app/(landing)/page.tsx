@@ -6,8 +6,8 @@ export default function LandingPage() {
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
-            <span className="brand-mark">M</span>
-            <span className="brand-text">Momotostadores</span>
+            <span className="brand-mark">L</span>
+            <span className="brand-text">Loop</span>
           </Link>
           <Link href="/login" className="btn primary">
             Ver demo <span className="arrow">→</span>
@@ -42,9 +42,9 @@ export default function LandingPage() {
             <div className="product-frame">
               <div className="chrome">
                 <div className="dots"><span></span><span></span><span></span></div>
-                <div className="url"><span>momotostadores.cafe</span>/dashboard</div>
+                <div className="url"><span>loop.cafe</span>/dashboard</div>
               </div>
-              <img className="shot" src="/landing/dashboard.png" alt="Dashboard de Momotostadores" />
+              <img className="shot" src="/landing/dashboard.png" alt="Dashboard de Loop Toasters" />
             </div>
           </Link>
         </div>
@@ -125,7 +125,7 @@ export default function LandingPage() {
       <footer>
         <div className="wrap">
           <div className="foot-inner">
-            <div>© 2026 Momotostadores</div>
+            <div>© 2026 Loop</div>
             <div className="legal">
               <a href="#">Términos</a>
               <a href="#">Privacidad</a>
