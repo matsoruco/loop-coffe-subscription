@@ -31,7 +31,9 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
 
-  if (!user && pathname !== '/login' && !pathname.startsWith('/api/')) {
+  const publicPaths = new Set(['/', '/login'])
+
+  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/api/')) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
