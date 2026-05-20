@@ -32,7 +32,8 @@ export interface Subscription {
   client_id: string
   weight: '250g' | '500g' | '1kg'
   grind_type: 'grano' | 'espresso' | 'filtro' | 'aeropress' | 'prensa'
-  frequency: string
+  frequency: 'monthly'
+  start_mode: 'express' | 'batch'
   price: number
   status: SubscriptionStatus
   payment_method: PaymentMethod

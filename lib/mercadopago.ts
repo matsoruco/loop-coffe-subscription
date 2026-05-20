@@ -2,7 +2,7 @@ interface CreatePreapprovalInput {
   reason: string
   amount: number
   payerEmail: string
-  frequency?: 'monthly' | 'biweekly'
+  startDate?: Date
 }
 
 export async function createPreapproval(input: CreatePreapprovalInput) {
@@ -16,7 +16,15 @@ export async function createPreapproval(input: CreatePreapprovalInput) {
     }
   }
 
-  const isBiweekly = input.frequency === 'biweekly'
+  const autoRecurring: Record<string, unknown> = {
+    frequency: 1,
+    frequency_type: 'months',
+    transaction_amount: input.amount,
+    currency_id: 'ARS',
+  }
+  if (input.startDate) {
+    autoRecurring.start_date = input.startDate.toISOString()
+  }
 
   const response = await fetch('https://api.mercadopago.com/preapproval', {
     method: 'POST',
@@ -26,12 +34,7 @@ export async function createPreapproval(input: CreatePreapprovalInput) {
     },
     body: JSON.stringify({
       reason: input.reason,
-      auto_recurring: {
-        frequency: isBiweekly ? 15 : 1,
-        frequency_type: isBiweekly ? 'days' : 'months',
-        transaction_amount: input.amount,
-        currency_id: 'ARS',
-      },
+      auto_recurring: autoRecurring,
       payer_email: input.payerEmail,
       back_url: backUrl,
       status: 'pending',

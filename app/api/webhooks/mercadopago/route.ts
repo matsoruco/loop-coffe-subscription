@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { nextCycleDate } from '@/lib/helpers'
+import { firstOfNextMonth } from '@/lib/helpers'
 import { fetchAuthorizedPayment, fetchPreapproval } from '@/lib/mercadopago'
 import crypto from 'crypto'
 
@@ -102,12 +102,15 @@ export async function POST(request: NextRequest) {
 
     if (mpSub.status === 'authorized') {
       const now = new Date()
-      const next = nextCycleDate(now, subscription.frequency ?? 'monthly')
+      const next = firstOfNextMonth(now)
 
-      // If this is the first payment, set shipping date to now so it appears
-      // immediately as a pending shipment. Otherwise use next cycle date.
       const isFirstPayment = !subscription.first_payment_date
-      const shippingDate = isFirstPayment ? now : next
+      let shippingDate: Date
+      if (isFirstPayment && subscription.start_mode === 'express') {
+        shippingDate = now
+      } else {
+        shippingDate = next
+      }
 
       await supabase.from('subscriptions').update({
         status: 'active',
@@ -142,7 +145,7 @@ export async function POST(request: NextRequest) {
 
     if (mpPayment.status === 'approved') {
       const now = new Date()
-      const next = nextCycleDate(now, subscription.frequency ?? 'monthly')
+      const next = firstOfNextMonth(now)
 
       await supabase.from('payments').upsert({
         subscription_id: subscription.id,

@@ -213,3 +213,13 @@ create policy "auth users only" on business_config
 -- );
 -- alter table bank_config enable row level security;
 -- create policy "auth users only" on bank_config for all using (auth.role() = 'authenticated');
+
+-- 10. Cobros y envíos agrupados a principio de mes
+-- alter table subscriptions
+--   add column if not exists start_mode text
+--   default 'express'
+--   check (start_mode in ('express','batch'));
+--
+-- alter table subscriptions drop constraint if exists subscriptions_frequency_check;
+-- alter table subscriptions add constraint subscriptions_frequency_check
+--   check (frequency in ('monthly'));

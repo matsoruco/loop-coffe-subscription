@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { nextCycleDate } from '@/lib/helpers'
+import { firstOfNextMonth } from '@/lib/helpers'
 
 export async function POST(request: NextRequest) {
   const { subscription_id, amount } = await request.json()
@@ -23,11 +23,15 @@ export async function POST(request: NextRequest) {
   }
 
   const now = new Date()
-  const next = nextCycleDate(now, sub.frequency ?? 'monthly')
+  const next = firstOfNextMonth(now)
 
-  // Determine if this is the first payment
   const isFirstPayment = !sub.first_payment_date
-  const shippingDate = isFirstPayment ? now : next
+  let shippingDate: Date
+  if (isFirstPayment && sub.start_mode === 'express') {
+    shippingDate = now
+  } else {
+    shippingDate = next
+  }
 
   // Insert payment record
   const { data: payment, error: paymentError } = await supabase

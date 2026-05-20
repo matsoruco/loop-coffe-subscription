@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   IconUsers,
   IconCurrencyDollar,
@@ -28,11 +28,9 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
   const [envChecks, setEnvChecks] = useState<Record<string, boolean>>({})
   const [trackingSub, setTrackingSub] = useState<SubscriptionWithClient | null>(null)
   const [toast, setToast] = useState('')
-  const [currentDate, setCurrentDate] = useState('')
-
-  useEffect(() => {
-    setCurrentDate(new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
-  }, [])
+  const [currentDate] = useState(() =>
+    new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  )
 
   // Metrics
   const allSubs = clients.flatMap(c => c.subscriptions)

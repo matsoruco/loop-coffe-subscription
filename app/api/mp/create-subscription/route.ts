@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createPreapproval } from '@/lib/mercadopago'
+import { firstOfNextMonth } from '@/lib/helpers'
 
 export async function POST(request: NextRequest) {
   const { client_id, subscription_id } = await request.json()
@@ -35,11 +36,14 @@ export async function POST(request: NextRequest) {
       aeropress: 'Aeropress', prensa: 'Prensa francesa',
     }
 
+    const now = new Date()
+    const startDate = sub.start_mode === 'batch' ? firstOfNextMonth(now) : undefined
+
     const mpData = await createPreapproval({
       reason: `Suscripción - ${sub.weight} ${grindLabel[sub.grind_type] ?? sub.grind_type}`,
       amount: sub.price,
       payerEmail: client.email,
-      frequency: (sub.frequency === 'biweekly' ? 'biweekly' : 'monthly'),
+      startDate,
     })
     const mp_link = mpData.init_point
     const mp_preapproval_id = mpData.id

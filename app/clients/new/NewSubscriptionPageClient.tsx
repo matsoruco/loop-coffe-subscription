@@ -4,7 +4,7 @@ import { type ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { IconBrandWhatsapp, IconCheck, IconCopy, IconTruck, IconBuildingStore, IconCreditCard, IconBuildingBank } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
-import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIAS, FRECUENCIA_LABELS, PRECIOS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
+import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, PRECIOS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
 import TopBar from '@/components/TopBar'
 import type { PickupPoint, BankConfig } from '@/lib/types'
 
@@ -14,7 +14,8 @@ const BLANK = {
   internal_notes: '',
   weight: '500g' as '250g' | '500g' | '1kg',
   grind_type: 'espresso',
-  frequency: 'monthly',
+  frequency: 'monthly' as const,
+  start_mode: 'express' as 'express' | 'batch',
   delivery_preference: 'envio' as 'envio' | 'retiro',
   preferred_pickup_point_id: '',
   payment_method: 'mercadopago' as 'mercadopago' | 'transferencia',
@@ -122,6 +123,7 @@ export default function NewSubscriptionPageClient() {
         weight: form.weight,
         grind_type: form.grind_type,
         frequency: form.frequency,
+        start_mode: form.start_mode,
         price: precios[form.weight] ?? PRECIOS[form.weight],
         status: form.payment_method === 'transferencia' && form.already_paid ? 'active' : 'pending',
         payment_method: form.payment_method,
@@ -317,11 +319,26 @@ export default function NewSubscriptionPageClient() {
                         {MOLIENDAS.map(m => <option key={m} value={m}>{MOLIENDA_LABELS[m]}</option>)}
                       </select>
                     </Field>
-                    <Field label="Frecuencia">
-                      <select className="select-input" value={form.frequency} onChange={e => set('frequency', e.target.value)} style={{ width: '100%', height: 34 }}>
-                        {FRECUENCIAS.map(f => <option key={f} value={f}>{FRECUENCIA_LABELS[f]}</option>)}
-                      </select>
-                    </Field>
+                  </div>
+
+                  <p className="nsub-section-label" style={{ marginTop: 4 }}>Inicio de suscripción</p>
+                  <div className="carrier-grid" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 12 }}>
+                    <button
+                      type="button"
+                      className={`carrier-opt ${form.start_mode === 'express' ? 'active' : ''}`}
+                      onClick={() => set('start_mode', 'express')}
+                    >
+                      Arrancar ya
+                      <small>Cobramos y enviamos hoy. Próximo cobro: 1° del mes siguiente.</small>
+                    </button>
+                    <button
+                      type="button"
+                      className={`carrier-opt ${form.start_mode === 'batch' ? 'active' : ''}`}
+                      onClick={() => set('start_mode', 'batch')}
+                    >
+                      Próxima tanda
+                      <small>El primer cobro es el 1° del mes siguiente. Envío en la primera semana.</small>
+                    </button>
                   </div>
 
                   <p className="nsub-section-label" style={{ marginTop: 14 }}>Método de pago</p>
@@ -382,10 +399,6 @@ export default function NewSubscriptionPageClient() {
                     <textarea className="textarea-input" rows={3} value={form.internal_notes} onChange={e => set('internal_notes', e.target.value)} placeholder="Preferencias, equipamiento, cómo llegó…" style={{ width: '100%' }} />
                   </Field>
 
-                  <div className="notice-line" style={{ marginTop: 10, fontSize: 12 }}>
-                    El primer envío se realiza apenas se confirma el pago.
-                  </div>
-
                   <div style={{ paddingTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
                     <button className="btn primary" onClick={handleSubmit} disabled={loading}>
                       {loading ? 'Creando…' : form.payment_method === 'transferencia'
@@ -414,6 +427,7 @@ export default function NewSubscriptionPageClient() {
 
                 <div style={{ marginBottom: 12 }}>
                   <div className="summary-row"><span className="l">Plan</span><span className="v">{form.weight} · {MOLIENDA_LABELS[form.grind_type]} · {FRECUENCIA_LABELS[form.frequency]}</span></div>
+                  <div className="summary-row"><span className="l">Inicio</span><span className="v">{form.start_mode === 'express' ? 'Arrancar ya' : 'Próxima tanda (1° del mes)'}</span></div>
                   <div className="summary-row"><span className="l">Método de pago</span><span className="v">{PAYMENT_METHOD_LABELS[form.payment_method]}</span></div>
                   <div className="summary-row"><span className="l">{form.payment_method === 'transferencia' && form.already_paid ? 'Pago registrado' : 'Primer pago'}</span><span className="v mono">{fmtMoney(precio)}</span></div>
                 </div>
