@@ -6,8 +6,8 @@ export default function LandingPage() {
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
-            <span className="brand-mark">l</span>
-            <span className="brand-text">loop</span>
+            <span className="brand-mark">M</span>
+            <span className="brand-text">Momotostadores</span>
           </Link>
           <Link href="/login" className="btn primary">
             Ver demo <span className="arrow">→</span>
@@ -18,20 +18,20 @@ export default function LandingPage() {
       <header className="hero">
         <div className="wrap">
           <span className="eyebrow">
-            <span className="dot"></span>Para tostadores
+            <span className="dot"></span>Para tostadores de café
           </span>
           <h1>
-            El club de café que <span className="dim">funciona solo.</span>
+            Gestión de suscripciones de café. <span className="dim">Sin complicaciones.</span>
           </h1>
           <p className="lede">
-            Cobros automáticos, envíos con tracking y fichas de cliente — todo en un lugar. Pensado para
-            tostadores que ya están vendiendo y necesitan dejar la planilla.
+            Cobros automáticos, seguimiento de envíos, fichas de cliente y reportes — todo en un lugar.
+            Diseñado para tostadores que venden en línea y necesitan dejar la planilla.
           </p>
           <div className="ctas">
             <Link href="/login" className="btn primary btn-lg">
-              Ver el demo <span className="arrow">→</span>
+              Probar demo <span className="arrow">→</span>
             </Link>
-            <a href="#precios" className="btn btn-lg">Precio</a>
+            <a href="#precios" className="btn btn-lg">Ver precios</a>
           </div>
         </div>
       </header>
@@ -42,9 +42,9 @@ export default function LandingPage() {
             <div className="product-frame">
               <div className="chrome">
                 <div className="dots"><span></span><span></span><span></span></div>
-                <div className="url"><span>loop.cafe</span>/dashboard</div>
+                <div className="url"><span>momotostadores.cafe</span>/dashboard</div>
               </div>
-              <img className="shot" src="/landing/dashboard.png" alt="Dashboard de loop" />
+              <img className="shot" src="/landing/dashboard.png" alt="Dashboard de Momotostadores" />
             </div>
           </Link>
         </div>
@@ -54,19 +54,19 @@ export default function LandingPage() {
         <div className="wrap">
           <div className="bullets-grid">
             <div className="bullet">
-              <span className="lab">01 · Cobros</span>
-              <h3>Suscripciones que se cobran solas.</h3>
-              <p>Detectamos pagos rechazados al instante y permitimos reenviar el link de reintento con un solo click.</p>
+              <span className="lab">01 · Suscripciones</span>
+              <h3>Cobros que se hacen solos.</h3>
+              <p>Suscripciones automáticas. Detectamos rechazos y permitimos reintentos con un click.</p>
             </div>
             <div className="bullet">
               <span className="lab">02 · Envíos</span>
-              <h3>Tracking y pickup points.</h3>
-              <p>Generación de guías, seguimiento en vivo y puntos de retiro. Armás el despacho semanal en una mañana.</p>
+              <h3>Tracking integrado.</h3>
+              <p>Genera guías, consulta seguimiento en tiempo real y administra puntos de retiro. Despacha en la mañana.</p>
             </div>
             <div className="bullet">
               <span className="lab">03 · Clientes</span>
-              <h3>Ficha con todo.</h3>
-              <p>Pagos, envíos, molienda, notas. Lo que necesitás saber del cliente, en una pantalla.</p>
+              <h3>Ficha completa del cliente.</h3>
+              <p>Pagos, envíos, preferencias de molienda, notas. Todo lo que necesitás saber en una pantalla.</p>
             </div>
           </div>
         </div>
@@ -75,27 +75,28 @@ export default function LandingPage() {
       <section id="precios" className="pricing-sec">
         <div className="wrap">
           <h2>
-            Un precio. <span className="dim">Sin sorpresas.</span>
+            Un precio simple. <span className="dim">Sin sorpresas.</span>
           </h2>
           <p className="sub">
-            Sin comisiones por transacción, sin contratos. Probás 30 días gratis, después decidís.
+            Sin comisiones por transacción. Probás 30 días gratis, después decidís. Cancelás cuando quieras.
           </p>
 
           <div className="price-card">
             <div className="head">
-              <span className="name">Tostador</span>
+              <span className="name">Plan Tostador</span>
               <span className="badge">30 días gratis</span>
             </div>
             <div className="price">
               <span className="currency">ARS$</span>
-              <span className="amount">x</span>
+              <span className="amount">X</span>
               <span className="per">/ mes</span>
             </div>
             <ul>
-              <li>Cobros automáticos recurrentes</li>
-              <li>Envíos con tracking y pickup points</li>
-              <li>Clientes, inventario y reportes</li>
-              <li>WhatsApp integrado</li>
+              <li>Suscripciones automáticas</li>
+              <li>Envíos con tracking</li>
+              <li>Gestión de clientes y reportes</li>
+              <li>Puntos de retiro configurables</li>
+              <li>Soporte por email</li>
             </ul>
             <div className="cta">
               <Link href="/login" className="btn primary">
@@ -112,7 +113,7 @@ export default function LandingPage() {
           <h2>
             Probá el <span className="amber">demo.</span>
           </h2>
-          <p>Es la app real con datos de prueba. Tocá lo que quieras.</p>
+          <p>Es la app real con datos de prueba. Tocá lo que quieras. Sin compromiso.</p>
           <div>
             <Link href="/login" className="btn primary btn-lg">
               Abrir demo <span className="arrow">→</span>
@@ -124,7 +125,7 @@ export default function LandingPage() {
       <footer>
         <div className="wrap">
           <div className="foot-inner">
-            <div>© 2026 loop</div>
+            <div>© 2026 Momotostadores</div>
             <div className="legal">
               <a href="#">Términos</a>
               <a href="#">Privacidad</a>
