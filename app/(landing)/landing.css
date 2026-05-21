@@ -1,21 +1,21 @@
 /* Landing — scopeada bajo .landing-root para no contaminar el backoffice */
 /* Estilos inspirados en entaza.cafe — Premium & Minimalista */
 .landing-root {
-  --bg: #fefbf4;
-  --bg-2: #fcf9f1;
-  --surface: #f9f5eb;
+  --bg: #FAF8F2;
+  --bg-2: #FFFFFF;
+  --surface: #FFFFFF;
 
-  --border: rgba(16, 24, 32, 0.08);
-  --border-strong: rgba(16, 24, 32, 0.15);
+  --border: rgba(26, 35, 126, 0.10);
+  --border-strong: rgba(26, 35, 126, 0.18);
 
-  --text: #101820;
-  --text-2: #5a6370;
-  --text-3: #8896a4;
-  --text-4: #c0c9d0;
+  --text: #1A237E;
+  --text-2: #4A5680;
+  --text-3: #8590B0;
+  --text-4: #C8CFEA;
 
-  --accent: #ff6b35;
-  --accent-butter: #ffa500;
-  --accent-sky: #e8f2f9;
+  --accent: #2E3DAE;
+  --accent-butter: #B8860B;
+  --accent-sky: #EEF1FB;
 
   --max: 1200px;
   --gutter: 48px;
@@ -43,7 +43,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(254, 251, 244, 0.92);
+  background: rgba(250, 248, 242, 0.92);
   backdrop-filter: saturate(140%) blur(8px);
   -webkit-backdrop-filter: saturate(140%) blur(8px);
   border-bottom: 1px solid var(--border);
@@ -101,15 +101,15 @@
   font-family: inherit;
   cursor: pointer;
 }
-.landing-root .btn:hover { background: rgba(16, 24, 32, 0.04); border-color: var(--text-3); }
+.landing-root .btn:hover { background: rgba(26, 35, 126, 0.04); border-color: var(--text-3); }
 .landing-root .btn.primary {
   background: var(--accent);
   color: var(--bg);
   border-color: var(--accent);
 }
-.landing-root .btn.primary:hover { background: #ff5722; border-color: #ff5722; opacity: 1; }
+.landing-root .btn.primary:hover { background: #252F8E; border-color: #252F8E; opacity: 1; }
 .landing-root .btn.ghost { border-color: transparent; color: var(--text-2); padding: 8px 14px; }
-.landing-root .btn.ghost:hover { color: var(--text); background: rgba(16, 24, 32, 0.03); }
+.landing-root .btn.ghost:hover { color: var(--text); background: rgba(26, 35, 126, 0.03); }
 .landing-root .btn-lg { padding: 13px 22px; font-size: 14px; }
 .landing-root .btn .arrow { transition: transform 160ms; }
 .landing-root .btn:hover .arrow { transform: translateX(2px); }
@@ -174,8 +174,8 @@
   background: var(--surface);
   overflow: hidden;
   box-shadow:
-    0 30px 60px rgba(16, 24, 32, 0.08),
-    0 8px 20px rgba(16, 24, 32, 0.05);
+    0 30px 60px rgba(26, 35, 126, 0.08),
+    0 8px 20px rgba(26, 35, 126, 0.05);
 }
 .landing-root .product-frame .chrome {
   display: flex;
@@ -189,7 +189,7 @@
 .landing-root .product-frame .dots span {
   width: 9px; height: 9px;
   border-radius: 50%;
-  background: rgba(16, 24, 32, 0.06);
+  background: rgba(26, 35, 126, 0.06);
   border: 1px solid var(--border);
 }
 .landing-root .product-frame .url {
@@ -301,7 +301,7 @@
   letter-spacing: 0.14em;
   color: var(--accent);
   padding: 3px 9px;
-  border: 1px solid rgba(255, 107, 53, 0.36);
+  border: 1px solid rgba(46, 61, 174, 0.36);
   border-radius: 4px;
 }
 .landing-root .price-card .price {
@@ -376,7 +376,7 @@
   letter-spacing: 0.14em;
   color: var(--amber);
   padding: 3px 9px;
-  border: 1px solid rgba(46, 204, 84, 0.36);
+  border: 1px solid rgba(46, 61, 174, 0.36);
   border-radius: 4px;
 }
 .landing-root .price-card .price {

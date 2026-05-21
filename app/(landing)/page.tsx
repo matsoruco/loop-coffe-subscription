@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { DashboardPreview } from './DashboardPreview'
 
 export default function LandingPage() {
   return (
@@ -21,11 +22,10 @@ export default function LandingPage() {
             <span className="dot"></span>Para tostadores de café
           </span>
           <h1>
-            Gestión de suscripciones de café. <span className="dim">Sin complicaciones.</span>
+            Tu tiempo vale más que <span className="dim">una planilla.</span>
           </h1>
           <p className="lede">
-            Cobros automáticos, seguimiento de envíos, fichas de cliente y reportes — todo en un lugar.
-            Diseñado para tostadores que venden en línea y necesitan dejar la planilla.
+            Administrá tus suscripciones. Enfocate en el café.
           </p>
           <div className="ctas">
             <Link href="/login" className="btn primary btn-lg">
@@ -44,7 +44,7 @@ export default function LandingPage() {
                 <div className="dots"><span></span><span></span><span></span></div>
                 <div className="url"><span>loop.cafe</span>/dashboard</div>
               </div>
-              <img className="shot" src="/landing/dashboard.png" alt="Dashboard de Loop Toasters" />
+              <DashboardPreview />
             </div>
           </Link>
         </div>
