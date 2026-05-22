@@ -1,0 +1,548 @@
+{
+  "meta": {
+    "proyecto": "Loop",
+    "descripcion": "Plataforma de gestión de suscripciones para tostadores de café",
+    "tagline": "Tu tiempo vale más que una planilla.",
+    "generado": "2026-05-22"
+  },
+
+  "planes_de_cafe": {
+    "descripcion": "Tamaños de suscripción configurables por el tostador desde Configuración → Precios",
+    "fallback_hardcodeado": {
+      "nota": "Valores por defecto si la tabla plan_prices en Supabase está vacía",
+      "planes": [
+        { "weight": "250g", "precio_ars": 8500 },
+        { "weight": "500g", "precio_ars": 15000 },
+        { "weight": "1kg",  "precio_ars": 27000 }
+      ]
+    },
+    "schema_db": {
+      "tabla": "plans",
+      "campos": ["id", "org_id", "label", "price", "is_active", "sort_order", "created_at"]
+    },
+    "demo_precios": [
+      { "weight": "250g", "precio_ars": 5500 },
+      { "weight": "500g", "precio_ars": 8500 },
+      { "weight": "1kg",  "precio_ars": 14000 }
+    ]
+  },
+
+  "moliendas": {
+    "descripcion": "Tipos de molienda disponibles al crear una suscripción",
+    "opciones": [
+      { "valor": "grano",     "label": "En grano" },
+      { "valor": "espresso",  "label": "Espresso" },
+      { "valor": "filtro",    "label": "Filtro" },
+      { "valor": "aeropress", "label": "Aeropress" },
+      { "valor": "prensa",    "label": "Prensa francesa" }
+    ]
+  },
+
+  "frecuencias": {
+    "descripcion": "Periodicidad de cobro disponible",
+    "opciones": [
+      { "valor": "monthly", "label": "Mensual" }
+    ]
+  },
+
+  "metodos_de_pago": {
+    "descripcion": "Formas de pago soportadas",
+    "opciones": [
+      { "valor": "mercadopago",   "label": "MercadoPago",   "descripcion": "Cobro automático con preapproval de MercadoPago" },
+      { "valor": "transferencia", "label": "Transferencia", "descripcion": "Pago manual; se envía mensaje WhatsApp con datos bancarios" }
+    ]
+  },
+
+  "modos_de_inicio": {
+    "descripcion": "Cómo arranca la primera entrega de una suscripción",
+    "opciones": [
+      { "valor": "express", "label": "Express", "descripcion": "El primer envío se despacha de inmediato tras confirmar el pago" },
+      { "valor": "batch",   "label": "Batch",   "descripcion": "El primer envío se acumula al próximo ciclo de despacho del tostador" }
+    ]
+  },
+
+  "preferencias_de_entrega": {
+    "descripcion": "Dónde recibe el cliente su café",
+    "opciones": [
+      { "valor": "envio",  "label": "Envío a domicilio", "descripcion": "Se despacha con carrier (OCA / Andreani)" },
+      { "valor": "retiro", "label": "Retiro en punto",   "descripcion": "El cliente retira en un pickup point configurado por el tostador" }
+    ]
+  },
+
+  "estados_suscripcion": [
+    { "valor": "active",    "label": "Activo",    "color_clase": "badge-pill active" },
+    { "valor": "pending",   "label": "Pendiente", "color_clase": "badge-pill pending" },
+    { "valor": "paused",    "label": "Pausado",   "color_clase": "badge-pill paused" },
+    { "valor": "failed",    "label": "Fallido",   "color_clase": "badge-pill failed" },
+    { "valor": "cancelled", "label": "Cancelado", "color_clase": "badge-pill cancelled" }
+  ],
+
+  "estados_envio": [
+    { "valor": "preparing", "label": "Preparando" },
+    { "valor": "shipped",   "label": "En tránsito" },
+    { "valor": "delivered", "label": "Entregado" }
+  ],
+
+  "estados_pago": [
+    { "valor": "paid",    "label": "Pagado" },
+    { "valor": "failed",  "label": "Fallido" },
+    { "valor": "pending", "label": "Pendiente" }
+  ],
+
+  "carriers": ["OCA", "Andreani"],
+
+  "vistas_del_sistema": [
+    {
+      "nombre": "Landing Page",
+      "ruta": "/",
+      "descripcion": "Página pública de marketing. Presenta el producto, sus funcionalidades y planes de precio.",
+      "secciones": [
+        "Navbar con logo y CTA de login",
+        "Hero: headline principal + subtítulo + botones de acción",
+        "Product shot: captura del dashboard dentro de un frame de browser",
+        "Bullets: 3 propuestas de valor clave (suscripciones, envíos, clientes)",
+        "Pricing: 3 planes con features listadas",
+        "Closer: CTA final para abrir demo",
+        "Footer: copyright y links legales"
+      ]
+    },
+    {
+      "nombre": "Demo",
+      "ruta": "/demo",
+      "descripcion": "Versión completa del backoffice precargada con datos ficticios. No requiere autenticación. Ideal para que potenciales clientes exploren la app.",
+      "datos_demo": {
+        "clientes": 8,
+        "suscripciones": { "activas": 5, "fallida": 1, "pausada": 1, "pendiente": 1 },
+        "pagos": 12,
+        "envios": 4,
+        "lotes_inventario": 4
+      }
+    },
+    {
+      "nombre": "Login",
+      "ruta": "/login",
+      "descripcion": "Formulario de autenticación con email y contraseña. Incluye enlace a recuperación de contraseña."
+    },
+    {
+      "nombre": "Sign Up",
+      "ruta": "/signup",
+      "descripcion": "Formulario de registro para nuevos tostadores."
+    },
+    {
+      "nombre": "Forgot Password",
+      "ruta": "/forgot-password",
+      "descripcion": "Solicitud de link de recuperación de contraseña por email."
+    },
+    {
+      "nombre": "Reset Password",
+      "ruta": "/reset-password",
+      "descripcion": "Formulario para establecer nueva contraseña tras recibir el link por email."
+    },
+    {
+      "nombre": "Dashboard",
+      "ruta": "/dashboard",
+      "descripcion": "Vista principal del backoffice. Muestra KPIs en tiempo real y listas de acción inmediata.",
+      "metricas": [
+        "Clientes activos",
+        "Ingresos proyectados",
+        "Total pagado",
+        "Cobros fallidos",
+        "MRR (Monthly Recurring Revenue)",
+        "Churn rate",
+        "Activation rate"
+      ],
+      "secciones": [
+        "Alert banner: cobros fallidos pendientes con dunning",
+        "Métricas en grid de 5 columnas",
+        "Envíos para esta semana (checklist con progress bar)",
+        "Pagos próximos (3 días)",
+        "Pagos próximos (7 días)",
+        "Cobros fallidos con último intento de dunning"
+      ]
+    },
+    {
+      "nombre": "Clientes",
+      "ruta": "/clients",
+      "descripcion": "Listado de todos los clientes con sus suscripciones activas. Grid de tarjetas con búsqueda y filtros.",
+      "filtros": ["Todos", "Activas", "Pendientes", "Pausadas", "Fallidas"],
+      "tarjeta_cliente": [
+        "Avatar con iniciales",
+        "Nombre y email",
+        "Badge de estado de suscripción",
+        "Tags de plan (peso + molienda)",
+        "Próximo cobro y próximo envío",
+        "Botones de acción: WhatsApp, ver ficha"
+      ]
+    },
+    {
+      "nombre": "Ficha de Cliente",
+      "ruta": "/clients/[id]",
+      "descripcion": "Vista de detalle de un cliente. Todo el historial en una sola pantalla.",
+      "secciones": [
+        "Header con avatar, nombre, email, fecha de alta",
+        "Resumen del plan activo: peso, molienda, precio, próximos fechas",
+        "Acciones: pausar, reactivar, cancelar, enviar WhatsApp, crear envío",
+        "Link de MercadoPago (si aplica)",
+        "Datos del cliente: dirección, barrio, ciudad, provincia, CP, notas de entrega",
+        "Notas internas editables",
+        "Historial de pagos",
+        "Historial de envíos"
+      ]
+    },
+    {
+      "nombre": "Nueva Suscripción",
+      "ruta": "/clients/new",
+      "descripcion": "Formulario de 2 pasos para registrar un nuevo cliente y su suscripción.",
+      "pasos": [
+        {
+          "paso": 1,
+          "nombre": "Datos",
+          "campos_cliente": ["Nombre completo", "Email", "Teléfono", "Dirección", "Barrio", "Ciudad", "Provincia", "Código postal", "Notas de entrega", "Notas internas"],
+          "campos_suscripcion": ["Plan (peso)", "Molienda", "Modo de inicio (express/batch)", "Preferencia de entrega (envío/retiro)", "Punto de retiro (si aplica)", "Método de pago"]
+        },
+        {
+          "paso": 2,
+          "nombre": "Confirmación",
+          "contenido": "Resumen de todos los datos. Botones para enviar mensaje de WhatsApp según método de pago elegido."
+        }
+      ]
+    },
+    {
+      "nombre": "Envíos",
+      "ruta": "/envios",
+      "descripcion": "Gestión completa del despacho. Tres pestañas para seguimiento del flujo de cada envío.",
+      "pestañas": [
+        {
+          "nombre": "Pendientes",
+          "descripcion": "Suscripciones activas con next_shipping_date en la semana actual y sin envío activo. Se crean envíos desde aquí asignando carrier y tracking."
+        },
+        {
+          "nombre": "En tránsito",
+          "descripcion": "Envíos despachados aún no entregados. Permite marcar como entregado y enviar WhatsApp al cliente."
+        },
+        {
+          "nombre": "Entregados",
+          "descripcion": "Historial de envíos completados en los últimos 30 días."
+        }
+      ],
+      "acciones_por_envio": [
+        "Asignar carrier (OCA / Andreani) y número de tracking",
+        "Asignar punto de retiro",
+        "Marcar como despachado",
+        "Marcar como entregado / listo para retirar",
+        "Enviar notificación WhatsApp automática"
+      ]
+    },
+    {
+      "nombre": "Pagos",
+      "ruta": "/pagos",
+      "descripcion": "Historial completo de todos los cobros con filtros y búsqueda.",
+      "filtros": ["Estado (pagado, fallido, pendiente)", "Método de pago", "Rango de fechas"],
+      "columnas": ["Cliente", "Monto", "Estado", "Método", "Fecha", "Últimos 4 dígitos de tarjeta"]
+    },
+    {
+      "nombre": "Reportes",
+      "ruta": "/reportes",
+      "descripcion": "Métricas de negocio consolidadas. KPIs del mes y gráfico de evolución mensual.",
+      "kpis": [
+        "Suscripciones activas",
+        "Ingresos proyectados",
+        "Total pagado acumulado",
+        "Cobros fallidos",
+        "MRR",
+        "Churn rate (%)",
+        "Activation rate (%)"
+      ],
+      "grafico": "Barras mensuales: pagados vs fallidos (últimos 6 meses)"
+    },
+    {
+      "nombre": "Inventario",
+      "ruta": "/inventario",
+      "descripcion": "Gestión de lotes de café en stock. Permite registrar nombre, perfil de sabor, nivel de tostado y kilogramos disponibles.",
+      "campos_lote": ["Nombre del lote", "Perfil de sabor", "Nivel de tostado", "Stock (kg)"],
+      "niveles_tostado": ["claro", "medio", "medio-oscuro", "oscuro"]
+    },
+    {
+      "nombre": "Configuración",
+      "ruta": "/configuracion",
+      "descripcion": "Panel de ajustes del negocio. Accesible solo para usuarios con rol admin.",
+      "secciones": [
+        {
+          "tab": "Precios",
+          "descripcion": "Edición de precios por peso (250g, 500g, 1kg). Cambios se propagan a suscripciones pendientes, activas y fallidas, y se sincronizan con MercadoPago."
+        },
+        {
+          "tab": "Puntos de retiro",
+          "descripcion": "Alta, edición y baja de pickup points. Campos: nombre, dirección, teléfono, horarios, activo/inactivo."
+        },
+        {
+          "tab": "Datos bancarios",
+          "descripcion": "Cuenta para cobros por transferencia. Campos: nombre de cuenta, número de cuenta, CBU, CUIT."
+        },
+        {
+          "tab": "Datos del negocio",
+          "descripcion": "Información pública del tostador. Campos: nombre del negocio, tagline, dirección, teléfono, email, website, logo URL."
+        }
+      ]
+    },
+    {
+      "nombre": "Auditoría",
+      "ruta": "/auditoria",
+      "descripcion": "Log de acciones realizadas en el sistema. Permite auditar cambios de estado, creación de suscripciones, pagos registrados manualmente, etc."
+    },
+    {
+      "nombre": "Admin (plataforma)",
+      "ruta": "/admin",
+      "descripcion": "Panel exclusivo para administradores de la plataforma Loop (no del tostador). Permite gestionar organizaciones, impersonar usuarios y ver el estado global del sistema.",
+      "acceso": "Solo platform admins"
+    }
+  ],
+
+  "paleta_de_colores": {
+    "app_backoffice": {
+      "descripcion": "Tema crema con acentos azul marino. Usado en todas las vistas autenticadas.",
+      "tokens": {
+        "--bg":              { "valor": "#FAF8F2",                       "uso": "Fondo principal de la app" },
+        "--bg-2":            { "valor": "#FFFFFF",                       "uso": "Fondo secundario (sidebar)" },
+        "--surface":         { "valor": "#FFFFFF",                       "uso": "Superficies de cards, inputs, modales" },
+        "--surface-2":       { "valor": "#F4F1E7",                       "uso": "Fondo alternativo de secciones" },
+        "--surface-3":       { "valor": "#E8E2D2",                       "uso": "Superficies terciarias, badges" },
+        "--border":          { "valor": "rgba(26, 35, 126, 0.10)",       "uso": "Bordes suaves" },
+        "--border-strong":   { "valor": "rgba(26, 35, 126, 0.18)",       "uso": "Bordes más visibles" },
+        "--text":            { "valor": "#1A237E",                       "uso": "Texto principal (azul oscuro)" },
+        "--text-2":          { "valor": "#4A5680",                       "uso": "Texto secundario" },
+        "--text-3":          { "valor": "#8590B0",                       "uso": "Texto terciario / placeholders" },
+        "--accent":          { "valor": "#2E3DAE",                       "uso": "Color de acento principal (azul)" },
+        "--accent-2":        { "valor": "#252F8E",                       "uso": "Acento hover / variante oscura" },
+        "--sand":            { "valor": "#DCE0F2",                       "uso": "Fondo cálido alternativo" },
+        "--cream":           { "valor": "#FAF8F2",                       "uso": "Alias de --bg" },
+        "--success":         { "valor": "#2E7D5A",                       "uso": "Estados activos / éxito" },
+        "--success-bg":      { "valor": "rgba(46, 125, 90, 0.10)",       "uso": "Fondo de badge activo" },
+        "--warning":         { "valor": "#B8860B",                       "uso": "Estados pendientes / advertencia" },
+        "--warning-bg":      { "valor": "rgba(184, 134, 11, 0.12)",      "uso": "Fondo de badge pendiente" },
+        "--danger":          { "valor": "#C0392B",                       "uso": "Errores / estados fallidos" },
+        "--danger-bg":       { "valor": "rgba(192, 57, 43, 0.10)",       "uso": "Fondo de badge fallido" },
+        "--info":            { "valor": "#1E88E5",                       "uso": "Estados pausados / informativos" },
+        "--info-bg":         { "valor": "rgba(30, 136, 229, 0.10)",      "uso": "Fondo de badge pausado" },
+        "--whatsapp":        { "valor": "#25D366",                       "uso": "Botón de WhatsApp" }
+      },
+      "sombras": {
+        "--shadow-sm": "0 1px 2px rgba(26, 35, 126, 0.06)",
+        "--shadow-md": "0 4px 16px rgba(26, 35, 126, 0.08), 0 2px 4px rgba(26, 35, 126, 0.04)",
+        "--shadow-lg": "0 30px 60px rgba(26, 35, 126, 0.18), 0 12px 24px rgba(26, 35, 126, 0.10)"
+      },
+      "radios": {
+        "--radius-sm": "4px",
+        "--radius":    "8px",
+        "--radius-lg": "12px"
+      }
+    },
+    "landing_page": {
+      "descripcion": "Tema azul profundo para la página pública de marketing.",
+      "tokens": {
+        "--bg":             { "valor": "#2E3DAE",                      "uso": "Fondo principal (azul profundo)" },
+        "--bg-2":           { "valor": "#2530A0",                      "uso": "Fondo secundario más oscuro" },
+        "--surface":        { "valor": "#3649C0",                      "uso": "Superficies elevadas" },
+        "--border":         { "valor": "rgba(255, 255, 255, 0.15)",    "uso": "Bordes sutiles sobre azul" },
+        "--border-strong":  { "valor": "rgba(255, 255, 255, 0.28)",    "uso": "Bordes visibles" },
+        "--text":           { "valor": "#FFFFFF",                      "uso": "Texto principal" },
+        "--text-2":         { "valor": "rgba(255, 255, 255, 0.75)",    "uso": "Texto secundario" },
+        "--text-3":         { "valor": "rgba(255, 255, 255, 0.50)",    "uso": "Texto terciario" },
+        "--text-4":         { "valor": "rgba(255, 255, 255, 0.28)",    "uso": "Texto muy tenue" },
+        "--accent":         { "valor": "#FFFFFF",                      "uso": "Acento (blanco sobre azul)" },
+        "--accent-butter":  { "valor": "#FFD166",                      "uso": "Acento dorado para highlights" },
+        "--accent-sky":     { "valor": "rgba(255, 255, 255, 0.10)",    "uso": "Fondo de hover sutil" },
+        "--nav-blur":       { "valor": "rgba(46, 61, 174, 0.92)",      "uso": "Navbar con blur" }
+      }
+    }
+  },
+
+  "tipografia": {
+    "fuentes": {
+      "sans":   "Instrument Sans",
+      "serif":  "Instrument Serif",
+      "mono":   "JetBrains Mono",
+      "script": "Dancing Script"
+    },
+    "base": {
+      "font-size":   "13.5px",
+      "line-height": "1.45",
+      "letter-spacing": "-0.005em"
+    }
+  },
+
+  "textos_principales_ui": {
+    "landing": {
+      "nav": {
+        "logo": "loop",
+        "cta_login": "Iniciar sesión →"
+      },
+      "hero": {
+        "eyebrow": "Para tostadores de café",
+        "h1": "Tu tiempo vale más que una planilla.",
+        "subtitulo": "Administrá tus suscripciones. Enfocate en el café.",
+        "cta_primario": "Probar demo →",
+        "cta_secundario": "Ver precios"
+      },
+      "product_shot": {
+        "url_simulada": "loop.cafe/dashboard"
+      },
+      "bullets": [
+        {
+          "numero": "01 · Suscripciones",
+          "titulo": "Cobros que se hacen solos.",
+          "descripcion": "Suscripciones automáticas. Detectamos rechazos y permitimos reintentos con un click."
+        },
+        {
+          "numero": "02 · Envíos",
+          "titulo": "Tracking integrado.",
+          "descripcion": "Genera guías, consulta seguimiento en tiempo real y administra puntos de retiro. Despacha en la mañana."
+        },
+        {
+          "numero": "03 · Clientes",
+          "titulo": "Ficha completa del cliente.",
+          "descripcion": "Pagos, envíos, preferencias de molienda, notas. Todo lo que necesitás saber en una pantalla."
+        }
+      ],
+      "pricing": {
+        "h2": "Planes simples. Sin sorpresas.",
+        "subtitulo": "Sin comisiones por venta. Sin contrato de permanencia. Cancelás cuando quieras.",
+        "planes": [
+          {
+            "nombre": "Mini",
+            "precio_display": "ARS$ X / mes",
+            "features": [
+              "Hasta 5 suscripciones",
+              "Sin comisión por venta",
+              "Suscripciones automáticas",
+              "Envíos con tracking",
+              "Gestión de clientes",
+              "Soporte prioritario"
+            ],
+            "cta": "Empezar ahora →"
+          },
+          {
+            "nombre": "Grow",
+            "precio_display": "ARS$ X / mes",
+            "destacado": true,
+            "incluye": "Todo lo de Mini, y además:",
+            "features": [
+              "Hasta 50 suscripciones",
+              "Reportes y métricas",
+              "Puntos de retiro configurables"
+            ],
+            "cta": "Empezar ahora →"
+          },
+          {
+            "nombre": "Pro",
+            "precio_display": "ARS$ X / mes",
+            "incluye": "Todo lo de Grow, y además:",
+            "features": [
+              "Hasta 200 suscripciones",
+              "Acceso anticipado a nuevas funciones"
+            ],
+            "cta": "Empezar ahora →"
+          }
+        ]
+      },
+      "closer": {
+        "h2": "Probá el demo.",
+        "descripcion": "Es la app real con datos de prueba. Tocá lo que quieras. Sin compromiso.",
+        "cta": "Abrir demo →"
+      },
+      "footer": {
+        "copyright": "© 2026 Loop",
+        "links": ["Términos", "Privacidad"]
+      }
+    },
+    "backoffice": {
+      "navegacion": [
+        { "seccion": "OPERACIONES", "items": ["Dashboard", "Clientes", "Envíos", "Pagos"] },
+        { "seccion": "ANÁLISIS",    "items": ["Reportes", "Inventario"] },
+        { "seccion": "SISTEMA",     "items": ["Configuración", "Auditoría"] }
+      ],
+      "dashboard": {
+        "titulo": "Dashboard",
+        "metricas": [
+          "Clientes activos",
+          "Ingresos proyectados",
+          "Total pagado",
+          "Cobros fallidos",
+          "MRR"
+        ],
+        "secciones": [
+          "Envíos para esta semana",
+          "Cobros próximos (3 días)",
+          "Cobros próximos (7 días)",
+          "Cobros fallidos"
+        ]
+      },
+      "nueva_suscripcion": {
+        "paso_1": "Datos",
+        "paso_2": "Confirmación",
+        "campos": {
+          "cliente": ["Nombre completo", "Email", "Teléfono", "Calle y número", "Barrio", "Ciudad", "Provincia", "Código postal", "Notas de entrega", "Notas internas"],
+          "suscripcion": ["Plan (peso)", "Molienda", "Modo de inicio", "Preferencia de entrega", "Punto de retiro", "Método de pago"]
+        }
+      },
+      "mensajes_whatsapp": {
+        "mercadopago": "¡Hola [nombre]! 🎉 Tu suscripción [plan] está lista. Usá este link para confirmar tu primer pago y arrancamos: [link]",
+        "transferencia": "¡Hola [nombre]! ☕ Tu suscripción *[plan]* está lista.\n\nPara activarla, realizá una transferencia por *[monto]* a:\n\n🏦 *[banco]*\nCuenta: [numero]\nCBU: [cbu]\nCUIT: [cuit]\n\nUna vez que transfieras, avisanos por acá y arrancamos con tu café. ☕🚀",
+        "envio_despachado": "¡Hola [nombre]! ☕ Tu café ([plan]) ya está en camino con [carrier]. Tracking: [tracking]. ¡Que lo disfrutes!",
+        "retiro_despachado": "¡Hola [nombre]! ☕ Tu café ([plan]) ya está en camino hacia *[punto]*. En breve te avisamos cuando esté listo para retirar.",
+        "entregado_domicilio": "¡Hola [nombre]! ✅ Tu café ([plan]) fue entregado en tu domicilio. ¡Que lo disfrutes!",
+        "retiro_listo": "¡Hola [nombre]! ✅ Tu café ([plan]) ya está listo para retirar en *[punto]* — [dirección] · Horario: [horario]. ¡Que lo disfrutes!"
+      },
+      "estados_labels": {
+        "activo":    "activo",
+        "pendiente": "pendiente",
+        "pausado":   "pausado",
+        "fallido":   "fallido",
+        "cancelado": "cancelado"
+      },
+      "configuracion_tabs": ["Precios", "Puntos de retiro", "Datos bancarios", "Datos del negocio"],
+      "envios_tabs":         ["Pendientes", "En tránsito", "Entregados"]
+    }
+  },
+
+  "stack_tecnico": {
+    "frontend":  "Next.js + React 19",
+    "estilos":   "Tailwind CSS 4 + CSS custom properties",
+    "backend":   "Next.js API routes",
+    "db":        "Supabase (PostgreSQL + RLS)",
+    "auth":      "Supabase Auth",
+    "pagos":     "MercadoPago SDK 2.x (preapprovals)",
+    "email":     "Resend",
+    "validacion":"Zod",
+    "iconos":    "Tabler Icons React",
+    "rate_limit":"Upstash Redis + Ratelimit",
+    "multi_tenant": true
+  },
+
+  "datos_demo": {
+    "clientes": [
+      { "nombre": "Valentina Ríos",      "ciudad": "Córdoba",  "barrio": "Nueva Córdoba" },
+      { "nombre": "Martín Echeverría",   "ciudad": "Córdoba",  "barrio": "Centro" },
+      { "nombre": "Lucía Peralta",       "ciudad": "Córdoba",  "barrio": "General Paz" },
+      { "nombre": "Federico Salinas",    "ciudad": "Córdoba",  "barrio": "Alberdi" },
+      { "nombre": "Camila Torres",       "ciudad": "Córdoba",  "barrio": "Centro" },
+      { "nombre": "Ignacio Molina",      "ciudad": "Rosario",  "barrio": "Centro" },
+      { "nombre": "Sofía Guzmán",        "ciudad": "Córdoba",  "barrio": "Güemes" },
+      { "nombre": "Diego Herrera",       "ciudad": "Córdoba",  "barrio": "Pueyrredón" }
+    ],
+    "lotes_inventario": [
+      { "nombre": "Colombia Huila",    "perfil": "Chocolate, caramelo, panela",    "nivel": "medio",        "stock_kg": 18 },
+      { "nombre": "Brasil Cerrado",    "perfil": "Avellana, cacao, manteca",       "nivel": "medio-oscuro", "stock_kg": 26 },
+      { "nombre": "Etiopía Guji",      "perfil": "Durazno, jazmín, bergamota",     "nivel": "claro",        "stock_kg":  9 },
+      { "nombre": "Guatemala Antigua", "perfil": "Ciruela seca, especias",         "nivel": "oscuro",       "stock_kg": 14 }
+    ],
+    "kpis": {
+      "suscripciones_activas": 5,
+      "mrr_ars": 45000,
+      "total_pagado_ars": 132000,
+      "cobros_fallidos": 1,
+      "churn_rate_pct": 0,
+      "activation_rate_pct": 87.5
+    }
+  }
+}
