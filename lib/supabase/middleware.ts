@@ -33,7 +33,7 @@ export async function updateSession(request: NextRequest) {
 
   const publicPaths = new Set(['/', '/login'])
 
-  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image')) {
+  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

@@ -7,10 +7,10 @@ const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono'
 const dancingScript = Dancing_Script({ subsets: ['latin'], variable: '--font-script', weight: '700' })
 
 export const metadata: Metadata = {
-  title: 'loop · Gestión de suscripciones de café',
+  title: 'loop — suscripciones de café',
   description: 'Administrá tus suscripciones de café sin comisiones por venta. Cobros automáticos, envíos con tracking y fichas de cliente. Para tostadores.',
   openGraph: {
-    title: 'loop · Gestión de suscripciones de café',
+    title: 'loop — suscripciones de café',
     description: 'Administrá tus suscripciones de café sin comisiones por venta. Cobros automáticos, envíos con tracking y fichas de cliente.',
     siteName: 'loop',
     type: 'website',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'loop · Gestión de suscripciones de café',
+    title: 'loop — suscripciones de café',
     description: 'Administrá tus suscripciones de café sin comisiones por venta. Cobros automáticos, envíos con tracking y fichas de cliente.',
   },
 }
