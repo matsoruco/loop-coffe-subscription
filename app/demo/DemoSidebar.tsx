@@ -6,11 +6,11 @@ import { Fragment } from 'react'
 import {
   IconLayoutDashboard,
   IconUsers,
+  IconTruck,
   IconFlame,
   IconCreditCard,
   IconChartBar,
   IconSettings,
-  IconTruck,
   IconShieldCheck,
   IconArrowRight,
 } from '@tabler/icons-react'
@@ -40,43 +40,43 @@ export default function DemoSidebar() {
           <span className="badge">1</span>
         </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/clients" className={`nav-item ${isActive('/demo/clients') ? 'active' : ''}`}>
           <IconUsers size={18} />
           Clientes
           <span className="badge">8</span>
-        </span>
+        </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/envios" className={`nav-item ${isActive('/demo/envios') ? 'active' : ''}`}>
           <IconTruck size={18} />
           Envíos
-        </span>
+        </Link>
 
         <span className="nav-section">Más</span>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/inventario" className={`nav-item ${isActive('/demo/inventario') ? 'active' : ''}`}>
           <IconFlame size={18} />
           Inventario
-        </span>
+        </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/pagos" className={`nav-item ${isActive('/demo/pagos') ? 'active' : ''}`}>
           <IconCreditCard size={18} />
           Pagos
-        </span>
+        </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/reportes" className={`nav-item ${isActive('/demo/reportes') ? 'active' : ''}`}>
           <IconChartBar size={18} />
           Reportes
-        </span>
+        </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/auditoria" className={`nav-item ${isActive('/demo/auditoria') ? 'active' : ''}`}>
           <IconShieldCheck size={18} />
           Auditoría
-        </span>
+        </Link>
 
-        <span className="nav-item" style={{ opacity: 0.45, cursor: 'default', pointerEvents: 'none' }}>
+        <Link href="/demo/configuracion" className={`nav-item ${isActive('/demo/configuracion') ? 'active' : ''}`}>
           <IconSettings size={18} />
           Configuración
-        </span>
+        </Link>
 
         <div className="sidebar-foot">
           <div className="avatar">CD</div>
@@ -84,12 +84,7 @@ export default function DemoSidebar() {
             <span>demo</span>
             <small>Admin</small>
           </div>
-          <Link
-            href="/signup"
-            className="btn ghost btn-icon"
-            style={{ marginLeft: 'auto' }}
-            title="Crear cuenta"
-          >
+          <Link href="/signup" className="btn ghost btn-icon" style={{ marginLeft: 'auto' }} title="Crear cuenta">
             <IconArrowRight size={16} />
           </Link>
         </div>

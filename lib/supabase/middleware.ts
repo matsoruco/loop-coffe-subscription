@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept'])
   const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
 
-  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {
+  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

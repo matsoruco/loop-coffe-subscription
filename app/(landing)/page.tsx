@@ -16,8 +16,8 @@ export default function LandingPage() {
             </span>
             <span className="brand-text">loop</span>
           </Link>
-          <Link href="/demo" className="btn primary">
-            Ver demo <span className="arrow">→</span>
+          <Link href="/login" className="btn primary">
+            Iniciar sesión <span className="arrow">→</span>
           </Link>
         </div>
       </nav>

@@ -12,7 +12,7 @@ export function useSessionValidation() {
 
   useEffect(() => {
     // Skip validation on public routes
-    if (PUBLIC_ROUTES.includes(pathname)) return
+    if (PUBLIC_ROUTES.includes(pathname) || pathname.startsWith('/demo')) return
     // El panel admin usa su propia sesión (cookie firmada), no la de Supabase
     if (pathname.startsWith('/admin')) return
 

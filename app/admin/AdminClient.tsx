@@ -432,7 +432,7 @@ function OrgDetailDrawer({ org, onClose, onChanged }: { org: Org; onClose: () =>
         onClick={e => e.stopPropagation()}
         style={{
           position: 'absolute', right: 0, top: 0, bottom: 0, width: '100%', maxWidth: 720,
-          background: 'var(--bg-1)', overflowY: 'auto', boxShadow: '-8px 0 24px rgba(0,0,0,0.15)',
+          background: 'var(--bg-2)', overflowY: 'auto', boxShadow: '-8px 0 24px rgba(0,0,0,0.15)',
           padding: 24,
         }}
       >
