@@ -19,7 +19,15 @@ interface Payment {
 }
 
 interface Props {
-  kpis: { active: number; projected: number; paidTotal: number; failedCount: number }
+  kpis: {
+    active: number
+    projected: number
+    paidTotal: number
+    failedCount: number
+    mrr: number
+    churnRate: number
+    activationRate: number
+  }
   monthly: Monthly[]
   payments: Payment[]
 }
@@ -90,15 +98,34 @@ export default function ReportesClient({ kpis, monthly, payments }: Props) {
       {/* KPIs */}
       <div className="module-grid" style={{ marginBottom: 24 }}>
         <div className="module-card">
+          <div className="module-sub">MRR</div>
+          <div className="module-kpi">{fmtMoney(kpis.mrr)}</div>
+          <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>ingresos recurrentes del mes</div>
+        </div>
+        <div className="module-card">
           <div className="module-sub">Suscripciones activas</div>
           <div className="module-kpi">{kpis.active}</div>
+        </div>
+        <div className="module-card">
+          <div className="module-sub">Churn mensual</div>
+          <div className="module-kpi" style={{ color: kpis.churnRate > 10 ? 'var(--danger)' : undefined }}>
+            {kpis.churnRate}%
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>cancelaciones este mes</div>
+        </div>
+        <div className="module-card">
+          <div className="module-sub">Activación (30d)</div>
+          <div className="module-kpi" style={{ color: kpis.activationRate < 50 ? 'var(--warning)' : undefined }}>
+            {kpis.activationRate}%
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-3)', marginTop: 2 }}>creadas que se activaron</div>
         </div>
         <div className="module-card">
           <div className="module-sub">Ingreso proyectado</div>
           <div className="module-kpi">{fmtMoney(kpis.projected)}</div>
         </div>
         <div className="module-card">
-          <div className="module-sub">Cobrado acumulado (6 meses)</div>
+          <div className="module-sub">Cobrado acumulado (6m)</div>
           <div className="module-kpi">{fmtMoney(kpis.paidTotal)}</div>
         </div>
         <div className="module-card">

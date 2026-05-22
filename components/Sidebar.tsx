@@ -44,7 +44,7 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
   async function handleLogout() {
     const supabase = createClient()
     await supabase.auth.signOut()
-    router.push('/login')
+    window.location.href = '/login'
   }
 
   const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : 'MO'

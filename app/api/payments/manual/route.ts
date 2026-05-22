@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { firstOfNextMonth } from '@/lib/helpers'
+import { parseBody } from '@/lib/api'
+import { manualPaymentSchema } from '@/lib/validations'
 
 export async function POST(request: NextRequest) {
-  const { subscription_id, amount } = await request.json()
-
-  if (!subscription_id || !amount) {
-    return NextResponse.json({ error: 'subscription_id and amount required' }, { status: 400 })
-  }
+  const { data, error } = await parseBody(request, manualPaymentSchema)
+  if (error) return error
+  const { subscription_id, amount } = data
 
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ ok: true })

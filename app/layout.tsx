@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { Instrument_Sans, Instrument_Serif, JetBrains_Mono } from 'next/font/google'
+import { Instrument_Sans, Instrument_Serif, JetBrains_Mono, Dancing_Script } from 'next/font/google'
 import './globals.css'
 
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans' })
 const serif = Instrument_Serif({ subsets: ['latin'], variable: '--font-serif', weight: '400' })
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
+const script = Dancing_Script({ subsets: ['latin'], variable: '--font-script', weight: '700' })
 
 export const metadata: Metadata = {
   title: 'Backoffice',
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${sans.variable} ${serif.variable} ${mono.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} ${mono.variable} ${script.variable}`}>{children}</body>
     </html>
   )
 }

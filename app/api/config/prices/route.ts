@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { PRECIOS } from '@/lib/helpers'
+import { parseBody } from '@/lib/api'
+import { pricesUpdateSchema } from '@/lib/validations'
 
 export async function GET() {
   const supabase = createAdminClient()
@@ -24,16 +26,13 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  const { prices } = await request.json() as { prices: { weight: string; price: number }[] }
-
-  if (!Array.isArray(prices)) {
-    return NextResponse.json({ error: 'prices array required' }, { status: 400 })
-  }
+  const { data, error } = await parseBody(request, pricesUpdateSchema)
+  if (error) return error
 
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ ok: true })
 
-  for (const { weight, price } of prices) {
+  for (const { weight, price } of data.prices) {
     await supabase
       .from('plan_prices')
       .upsert({ weight, price, updated_at: new Date().toISOString() }, { onConflict: 'weight' })

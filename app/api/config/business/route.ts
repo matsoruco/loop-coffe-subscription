@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { parseBody } from '@/lib/api'
+import { businessConfigSchema } from '@/lib/validations'
 
 export async function GET() {
   // Usar admin client para que funcione sin sesión (ej: página de login)
   const supabase = createAdminClient()
+  if (!supabase) return NextResponse.json({ business: null })
   const { data } = await supabase
     .from('business_config')
     .select('business_name, logo_url, tagline')
@@ -15,12 +18,8 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  const body = await request.json()
-  const { business_name, tagline, address, phone, contact_email, website, logo_url } = body
-
-  if (!business_name) {
-    return NextResponse.json({ error: 'El nombre del negocio es requerido' }, { status: 400 })
-  }
+  const { data: body, error } = await parseBody(request, businessConfigSchema)
+  if (error) return error
 
   const supabase = await createClient()
 
@@ -31,13 +30,13 @@ export async function PUT(request: NextRequest) {
     .maybeSingle()
 
   const payload = {
-    business_name,
-    tagline: tagline ?? null,
-    address: address ?? null,
-    phone: phone ?? null,
-    contact_email: contact_email ?? null,
-    website: website ?? null,
-    logo_url: logo_url ?? null,
+    business_name: body.business_name,
+    tagline: body.tagline ?? null,
+    address: body.address ?? null,
+    phone: body.phone ?? null,
+    contact_email: body.contact_email ?? null,
+    website: body.website ?? null,
+    logo_url: body.logo_url ?? null,
     updated_at: new Date().toISOString(),
   }
 

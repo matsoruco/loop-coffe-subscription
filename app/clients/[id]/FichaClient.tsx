@@ -172,14 +172,8 @@ export default function FichaClient({ client, payments, shipments }: Props) {
   async function retryPayment() {
     if (!sub) return
     setRetrying(true)
-    // Clear existing MP link so create-subscription generates a fresh preapproval
-    const supabase = createClient()
-    await supabase.from('subscriptions')
-      .update({ mp_link: null, mp_preapproval_id: null, status: 'pending' })
-      .eq('id', sub.id)
-    setLocalSub(prev => prev ? { ...prev, status: 'pending', mp_link: null, mp_preapproval_id: null } : prev)
-    setMpLink(null)
-    const res = await fetch('/api/mp/create-subscription', {
+    // Usar force_renew=true para que el server invalide el link viejo y genere uno nuevo
+    const res = await fetch('/api/mp/create-subscription?force_renew=true', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ client_id: client.id, subscription_id: sub.id }),
@@ -187,7 +181,14 @@ export default function FichaClient({ client, payments, shipments }: Props) {
     const data = await res.json()
     if (data.mp_link) {
       setMpLink(data.mp_link)
+      setLocalSub(prev => prev ? { ...prev, mp_link: data.mp_link } : prev)
       setToast('Nuevo link de pago generado')
+      // Registrar intento de dunning
+      await fetch('/api/dunning', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription_id: sub.id, channel: 'whatsapp' }),
+      })
     }
     setRetrying(false)
   }
