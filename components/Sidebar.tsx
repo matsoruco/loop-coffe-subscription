@@ -29,21 +29,51 @@ interface BrandState {
   logo_url: string | null
 }
 
+const ROLE_CACHE_KEY = 'sidebar:role'
+const BRAND_CACHE_KEY = 'sidebar:brand'
+
+function readCachedRole(): OrgRole | null {
+  if (typeof window === 'undefined') return null
+  const v = window.sessionStorage.getItem(ROLE_CACHE_KEY)
+  return v === 'admin' || v === 'usuario' ? v : null
+}
+
+function readCachedBrand(): BrandState {
+  if (typeof window === 'undefined') return { business_name: '', logo_url: null }
+  try {
+    const raw = window.sessionStorage.getItem(BRAND_CACHE_KEY)
+    if (!raw) return { business_name: '', logo_url: null }
+    const parsed = JSON.parse(raw)
+    return { business_name: parsed.business_name ?? '', logo_url: parsed.logo_url ?? null }
+  } catch {
+    return { business_name: '', logo_url: null }
+  }
+}
+
 export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, pendingShipmentsCount = 0 }: SidebarProps) {
   const pathname = usePathname()
-  const [brand, setBrand] = useState<BrandState>({ business_name: '', logo_url: null })
-  const [role, setRole] = useState<OrgRole | null>(null)
+  const [brand, setBrand] = useState<BrandState>(() => readCachedBrand())
+  const [role, setRole] = useState<OrgRole | null>(() => readCachedRole())
 
   useEffect(() => {
     fetch('/api/config/business')
       .then(r => r.json())
       .then(({ business }) => {
-        if (business) setBrand({ business_name: business.business_name, logo_url: business.logo_url })
+        if (business) {
+          const next = { business_name: business.business_name, logo_url: business.logo_url }
+          setBrand(next)
+          try { window.sessionStorage.setItem(BRAND_CACHE_KEY, JSON.stringify(next)) } catch {}
+        }
       })
       .catch(() => {})
     fetch('/api/me/role')
       .then(r => r.json())
-      .then(({ role: r }) => { if (r) setRole(r) })
+      .then(({ role: r }) => {
+        if (r) {
+          setRole(r)
+          try { window.sessionStorage.setItem(ROLE_CACHE_KEY, r) } catch {}
+        }
+      })
       .catch(() => {})
   }, [])
 
