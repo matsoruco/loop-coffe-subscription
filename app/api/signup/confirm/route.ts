@@ -6,7 +6,7 @@ import { createHash } from 'crypto'
 
 const schema = z.object({
   token: z.string().min(1),
-  password: z.string().min(6),
+  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres'),
 })
 
 export async function POST(request: NextRequest) {
@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
     if (authError.message.toLowerCase().includes('already')) {
       return NextResponse.json({ error: 'Ya existe una cuenta con ese email.' }, { status: 409 })
     }
-    return NextResponse.json({ error: authError.message }, { status: 400 })
+    console.error('[signup/confirm] auth error:', authError.message)
+    return NextResponse.json({ error: 'No se pudo crear la cuenta. Intentá de nuevo.' }, { status: 400 })
   }
 
   const userId = newUser.user.id

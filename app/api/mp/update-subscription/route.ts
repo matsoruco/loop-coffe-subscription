@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { updatePreapproval } from '@/lib/mercadopago'
 import { logger } from '@/lib/logger'
 import { parseBody } from '@/lib/api'
@@ -23,6 +25,10 @@ const DB_STATUS: Record<Action, string> = {
 export async function PUT(request: NextRequest) {
   const rl = await checkApiLimit(request)
   if (rl.limited) return rl.response
+
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data, error } = await parseBody(request, updateSubscriptionSchema)
   if (error) return error

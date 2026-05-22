@@ -14,12 +14,17 @@ export async function PUT(
   const { data: update, error } = await parseBody(request, clientUpdateSchema)
   if (error) return error
 
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ client: { id, ...update } })
   const { data: client, error: dbError } = await supabase
     .from('clients')
     .update(update)
     .eq('id', id)
+    .eq('org_id', membership.org.id)
     .select()
     .single()
 

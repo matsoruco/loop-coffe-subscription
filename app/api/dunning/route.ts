@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { parseBody } from '@/lib/api'
 import { z } from 'zod'
 
@@ -9,6 +11,10 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const { data, error } = await parseBody(request, schema)
   if (error) return error
 

@@ -8,6 +8,7 @@ import { sendMail } from '@/lib/email/resend'
 import { teamInviteEmail, BASE_URL } from '@/lib/email/templates'
 import { z } from 'zod'
 import { createHash, randomBytes } from 'crypto'
+import { checkApiLimit } from '@/lib/ratelimit'
 
 export async function GET() {
   const supabase = await createClient()
@@ -58,6 +59,9 @@ const createSchema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const rl = await checkApiLimit(request)
+  if (rl.limited) return rl.response
+
   const supabase = await createClient()
   const membership = await getOrgMembership(supabase)
   if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -70,18 +74,18 @@ export async function POST(request: NextRequest) {
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   // Verificar que no sea ya miembro
-  const { data: existingMembers } = await admin.auth.admin.listUsers()
-  const existingUser = existingMembers?.users?.find(u => u.email === data.email)
-  if (existingUser) {
-    const { data: existingMember } = await admin
-      .from('org_members')
-      .select('id')
-      .eq('org_id', membership.org.id)
-      .eq('user_id', existingUser.id)
-      .maybeSingle()
+  // Check all org members and their emails to see if this email is already in the team
+  const { data: orgMembers } = await admin
+    .from('org_members')
+    .select('user_id')
+    .eq('org_id', membership.org.id)
 
-    if (existingMember) {
-      return NextResponse.json({ error: 'Este usuario ya es miembro del equipo.' }, { status: 409 })
+  if (orgMembers && orgMembers.length > 0) {
+    for (const m of orgMembers) {
+      const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
+      if (userData?.user?.email === data.email) {
+        return NextResponse.json({ error: 'Este usuario ya es miembro del equipo.' }, { status: 409 })
+      }
     }
   }
 

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { PRECIOS } from '@/lib/helpers'
 import { parseBody } from '@/lib/api'
 import { pricesUpdateSchema } from '@/lib/validations'
@@ -28,6 +30,10 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const { data, error } = await parseBody(request, pricesUpdateSchema)
   if (error) return error
 

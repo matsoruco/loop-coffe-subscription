@@ -5,6 +5,7 @@ import { signupConfirmEmail, BASE_URL } from '@/lib/email/templates'
 import { parseBody } from '@/lib/api'
 import { z } from 'zod'
 import { createHash, randomBytes } from 'crypto'
+import { checkEmailLimit, setEmailLimitCookie } from '@/lib/ratelimit'
 
 const schema = z.object({
   email: z.string().email(),
@@ -13,6 +14,9 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const limit = await checkEmailLimit(request, 'signup')
+  if (limit.limited) return limit.response
+
   const { data, error } = await parseBody(request, schema)
   if (error) return error
 
@@ -58,7 +62,8 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       )
     }
-    return NextResponse.json({ error: insertError.message }, { status: 500 })
+    console.error('[signup/request] insert error:', insertError.message)
+    return NextResponse.json({ error: 'No se pudo procesar tu solicitud. Intentá de nuevo.' }, { status: 500 })
   }
 
   const confirmLink = `${BASE_URL}/signup/confirm?token=${token}`
@@ -74,5 +79,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No se pudo enviar el email. Intentá de nuevo.' }, { status: 500 })
   }
 
-  return NextResponse.json({ ok: true })
+  const response = NextResponse.json({ ok: true })
+  setEmailLimitCookie(response, 'signup')
+  return response
 }

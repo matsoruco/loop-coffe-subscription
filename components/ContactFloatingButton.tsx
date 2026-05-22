@@ -1,8 +1,149 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+
+function DynamicFace() {
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  const [isHovered, setIsHovered] = useState(false)
+  const [isTracking, setIsTracking] = useState(false)
+  const buttonRef = useRef<HTMLDivElement>(null)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!buttonRef.current) return
+
+      const rect = buttonRef.current.getBoundingClientRect()
+      const buttonCenterX = rect.left + rect.width / 2
+      const buttonCenterY = rect.top + rect.height / 2
+
+      const vx = e.clientX - buttonCenterX
+      const vy = e.clientY - buttonCenterY
+      const dist = Math.sqrt(vx * vx + vy * vy)
+
+      // Start tracking as soon as the mouse is within 800px of the button
+      if (dist < 800) {
+        setIsTracking(true)
+        
+        // Calculate angle and translation
+        const angle = Math.atan2(vy, vx)
+        const maxTranslation = 0.9 // Maximum translation in SVG units (to keep pupils in eyes)
+        const clampedDist = Math.min(1, dist / 150) // Scale factor based on distance
+        const translation = clampedDist * maxTranslation
+        
+        setMousePos({
+          x: Math.cos(angle) * translation,
+          y: Math.sin(angle) * translation
+        })
+
+        // Reset sleep timer
+        if (timeoutRef.current) clearTimeout(timeoutRef.current)
+        timeoutRef.current = setTimeout(() => {
+          setIsTracking(false)
+        }, 2500) // Sleep after 2.5 seconds of no mouse movement
+      } else {
+        setIsTracking(false)
+      }
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    }
+  }, [])
+
+  // Blink logic: periodically close eyes for 120ms when in tracking mode
+  const [isBlinking, setIsBlinking] = useState(false)
+  useEffect(() => {
+    if (!isTracking) return
+    const blinkInterval = setInterval(() => {
+      setIsBlinking(true)
+      setTimeout(() => setIsBlinking(false), 120)
+    }, 4000 + Math.random() * 3000) // Blink every 4-7 seconds
+
+    return () => clearInterval(blinkInterval)
+  }, [isTracking])
+
+  const strokeColor = '#2E3DAE'
+
+  return (
+    <div 
+      ref={buttonRef}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <svg 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke={strokeColor} 
+        strokeWidth="2.4" 
+        strokeLinecap="round" 
+        strokeLinejoin="round"
+        style={{
+          width: '70%',
+          height: '70%',
+          transition: 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+          transform: isHovered ? 'scale(1.12)' : 'none',
+        }}
+      >
+        {/* Mouth */}
+        {isHovered ? (
+          // A wider, happier open smile when hovered!
+          <path 
+            d="M7 15 Q 12 21.5 17 15 Q 12 17.5 7 15" 
+            fill={strokeColor}
+            strokeWidth="1"
+          />
+        ) : (
+          // Classic loop logo smile
+          <path d="M7 15.5 Q 12 21 17 15.5" strokeWidth="2.4" fill="none" />
+        )}
+
+        {/* Eyes */}
+        {isHovered ? (
+          // Squinty happy eyes when hovered
+          <>
+            <path d="M5 11.5 Q 7.5 7.5 10 11.5" strokeWidth="2.4" fill="none" />
+            <path d="M14 11.5 Q 16.5 7.5 19 11.5" strokeWidth="2.4" fill="none" />
+          </>
+        ) : isBlinking ? (
+          // Closed lines when blinking
+          <>
+            <line x1="5" y1="11" x2="10" y2="11" strokeWidth="2.4" />
+            <line x1="14" y1="11" x2="19" y2="11" strokeWidth="2.4" />
+          </>
+        ) : isTracking ? (
+          // Open eyes that follow the mouse
+          <>
+            {/* Left Eye */}
+            <circle cx="7.5" cy="11" r="2.4" strokeWidth="1.8" fill="#ffffff" />
+            <circle cx={7.5 + mousePos.x} cy={11 + mousePos.y} r="1.2" fill={strokeColor} stroke="none" />
+            
+            {/* Right Eye */}
+            <circle cx="16.5" cy="11" r="2.4" strokeWidth="1.8" fill="#ffffff" />
+            <circle cx={16.5 + mousePos.x} cy={11 + mousePos.y} r="1.2" fill={strokeColor} stroke="none" />
+          </>
+        ) : (
+          // Sleepy / Loop logo original eyes
+          <>
+            <path d="M5 9.5 Q 7.5 13.6 10 9.5" strokeWidth="2.4" fill="none" />
+            <path d="M14 9.5 Q 16.5 13.6 19 9.5" strokeWidth="2.4" fill="none" />
+          </>
+        )}
+      </svg>
+    </div>
+  )
+}
 
 export default function ContactFloatingButton() {
   const pathname = usePathname()
@@ -134,17 +275,7 @@ export default function ContactFloatingButton() {
           if (!isDismissed) setShowBubble(true)
         }}
       >
-        <img
-          src="/logo2.png"
-          alt="Contacto Loop"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-          }}
-          className="contact-logo-hover"
-        />
+        <DynamicFace />
         
         {/* Subtle pulsing background ring */}
         <div style={{
@@ -170,9 +301,6 @@ export default function ContactFloatingButton() {
           transform: translateY(-4px) scale(1.05);
           box-shadow: 0 12px 35px rgba(46, 61, 174, 0.32), 0 4px 12px rgba(0, 0, 0, 0.16);
           border-color: rgba(46, 61, 174, 0.4);
-        }
-        .contact-fab-hover:hover .contact-logo-hover {
-          transform: scale(1.08);
         }
         .contact-bubble-hover {
           transition: all 0.2s ease;

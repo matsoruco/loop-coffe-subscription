@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { firstOfNextMonth } from '@/lib/helpers'
 import { logger } from '@/lib/logger'
 import { parseBody } from '@/lib/api'
@@ -12,6 +14,10 @@ const WEIGHT_TO_ITEM: Record<string, string> = {
 }
 
 export async function POST(request: NextRequest) {
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const { data, error } = await parseBody(request, shipmentCreateSchema)
   if (error) return error
   const { subscription_id, carrier, tracking_number, pickup_point_id } = data

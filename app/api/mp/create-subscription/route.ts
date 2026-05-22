@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { createPreapproval } from '@/lib/mercadopago'
 import { firstOfNextMonth } from '@/lib/helpers'
 import { logger } from '@/lib/logger'
@@ -10,6 +12,10 @@ import { checkApiLimit } from '@/lib/ratelimit'
 export async function POST(request: NextRequest) {
   const rl = await checkApiLimit(request)
   if (rl.limited) return rl.response
+
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const forceRenew = request.nextUrl.searchParams.get('force_renew') === 'true'
   const { data, error } = await parseBody(request, createSubscriptionSchema)

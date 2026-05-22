@@ -211,6 +211,7 @@ export default function LandingPage() {
           <div className="foot-inner">
             <div>© 2026 Loop</div>
             <div className="legal">
+              <Link href="/faq">FAQ</Link>
               <Link href="/terminos">Términos</Link>
               <Link href="/privacidad">Privacidad</Link>
             </div>

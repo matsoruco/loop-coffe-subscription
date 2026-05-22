@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getOrgMembership } from '@/lib/org'
 import { parseBody } from '@/lib/api'
 import { pickupPointUpdateSchema } from '@/lib/validations'
 
@@ -7,6 +9,10 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const { id } = await params
   const { data: body, error: validationError } = await parseBody(request, pickupPointUpdateSchema)
   if (validationError) return validationError
@@ -19,6 +25,7 @@ export async function PUT(
     .from('pickup_points')
     .update({ name, phone: phone || null, hours: hours || null, address, active })
     .eq('id', id)
+    .eq('org_id', membership.org.id)
     .select()
     .single()
 
@@ -30,9 +37,13 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const userSupabase = await createClient()
+  const membership = await getOrgMembership(userSupabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
   const { id } = await params
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ ok: true })
-  await supabase.from('pickup_points').update({ active: false }).eq('id', id)
+  await supabase.from('pickup_points').update({ active: false }).eq('id', id).eq('org_id', membership.org.id)
   return NextResponse.json({ ok: true })
 }
