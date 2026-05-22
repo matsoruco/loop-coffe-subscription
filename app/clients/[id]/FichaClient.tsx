@@ -19,6 +19,7 @@ import {
   IconCircleCheck,
   IconAlertCircle,
   IconClock,
+  IconExternalLink,
 } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -464,6 +465,17 @@ export default function FichaClient({ client, payments, shipments }: Props) {
                     <span className={`badge-pill ${p.status === 'paid' ? 'active' : p.status === 'failed' ? 'failed' : 'pending'}`} style={{ fontSize: 10.5 }}>
                       {p.status === 'paid' ? 'pagado' : p.status === 'failed' ? 'fallido' : 'pendiente'}
                     </span>
+                    {p.mp_payment_id && (
+                      <a
+                        href={`https://www.mercadopago.com.ar/activities/payments/${p.mp_payment_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Ver en MercadoPago"
+                        style={{ color: 'var(--muted)', lineHeight: 1 }}
+                      >
+                        <IconExternalLink size={13} />
+                      </a>
+                    )}
                   </div>
                 ))
               )}

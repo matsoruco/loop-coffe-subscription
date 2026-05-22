@@ -3,6 +3,8 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { PRECIOS } from '@/lib/helpers'
 import { parseBody } from '@/lib/api'
 import { pricesUpdateSchema } from '@/lib/validations'
+import { updatePreapprovalAmount } from '@/lib/mercadopago'
+import { logger } from '@/lib/logger'
 
 export async function GET() {
   const supabase = createAdminClient()
@@ -32,18 +34,50 @@ export async function PUT(request: NextRequest) {
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ ok: true })
 
+  let mpFailures = 0
+
   for (const { weight, price } of data.prices) {
     await supabase
       .from('plan_prices')
       .upsert({ weight, price, updated_at: new Date().toISOString() }, { onConflict: 'weight' })
 
-    // Update price on all non-cancelled subscriptions with this weight
+    // Suscripciones pendientes: limpiar mp_link y mp_preapproval_id para forzar regeneración con nuevo precio
+    await supabase
+      .from('subscriptions')
+      .update({ price, mp_link: null, mp_preapproval_id: null })
+      .eq('weight', weight)
+      .eq('status', 'pending')
+
+    // Suscripciones activas: actualizar precio en DB y en el preapproval de MP
+    const { data: activeSubs } = await supabase
+      .from('subscriptions')
+      .select('id, mp_preapproval_id')
+      .eq('weight', weight)
+      .eq('status', 'active')
+      .not('mp_preapproval_id', 'is', null)
+
     await supabase
       .from('subscriptions')
       .update({ price })
       .eq('weight', weight)
-      .not('status', 'in', '("cancelled")')
+      .eq('status', 'active')
+
+    for (const sub of activeSubs ?? []) {
+      try {
+        await updatePreapprovalAmount(sub.mp_preapproval_id!, price)
+      } catch (err) {
+        mpFailures++
+        logger.error('[config/prices] falló actualizar preapproval en MP', { subscriptionId: sub.id, error: String(err) })
+      }
+    }
+
+    // Resto de estados no cancelados (paused, failed): solo actualizar precio en DB
+    await supabase
+      .from('subscriptions')
+      .update({ price })
+      .eq('weight', weight)
+      .in('status', ['paused', 'failed'])
   }
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, mpFailures })
 }
