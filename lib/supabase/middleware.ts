@@ -31,7 +31,7 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
 
-  const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept'])
+  const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept', '/terminos', '/privacidad'])
   const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
 
   if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {

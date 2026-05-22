@@ -461,6 +461,83 @@
 .landing-root .foot-inner .legal a { color: var(--text-3); }
 .landing-root .foot-inner .legal a:hover { color: var(--text); }
 
+/* ─── LEGAL PAGES ─── */
+.landing-root .legal-page {
+  padding: 80px 0 120px;
+}
+.landing-root .legal-content {
+  max-width: 680px;
+  margin: 0 auto;
+}
+.landing-root .legal-updated {
+  font-family: "Roboto Mono", monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+  margin: 0 0 24px;
+}
+.landing-root .legal-content h1 {
+  font-family: -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0 0 56px;
+  color: var(--text);
+}
+.landing-root .legal-content section {
+  padding-bottom: 36px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 36px;
+}
+.landing-root .legal-content section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+.landing-root .legal-content h2 {
+  font-family: -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 12px;
+}
+.landing-root .legal-content p {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0;
+}
+.landing-root .legal-content p + p { margin-top: 12px; }
+.landing-root .legal-content ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.landing-root .legal-content ul li {
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.7;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.landing-root .legal-content ul li::before {
+  content: "→";
+  color: var(--text-4);
+  font-family: "Roboto Mono", monospace;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.landing-root .legal-content strong { color: var(--text); font-weight: 500; }
+.landing-root .legal-content a { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.landing-root .legal-content a:hover { color: var(--text); }
+
 /* ─── responsive ─── */
 @media (max-width: 880px) {
   .landing-root { --gutter: 22px; }
