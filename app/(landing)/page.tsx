@@ -16,7 +16,7 @@ export default function LandingPage() {
             </span>
             <span className="brand-text">loop</span>
           </Link>
-          <Link href="/login" className="btn primary">
+          <Link href="/demo" className="btn primary">
             Ver demo <span className="arrow">→</span>
           </Link>
         </div>
@@ -34,7 +34,7 @@ export default function LandingPage() {
             Administrá tus suscripciones. Enfocate en el café.
           </p>
           <div className="ctas">
-            <Link href="/login" className="btn primary btn-lg">
+            <Link href="/demo" className="btn primary btn-lg">
               Probar demo <span className="arrow">→</span>
             </Link>
             <a href="#precios" className="btn btn-lg">Ver precios</a>
@@ -44,7 +44,7 @@ export default function LandingPage() {
 
       <section className="product">
         <div className="wrap">
-          <Link href="/login" aria-label="Abrir demo">
+          <Link href="/demo" aria-label="Abrir demo">
             <div className="product-frame">
               <div className="chrome">
                 <div className="dots"><span></span><span></span><span></span></div>
@@ -106,8 +106,8 @@ export default function LandingPage() {
                 <li>Soporte prioritario</li>
               </ul>
               <div className="cta">
-                <Link href="/login" className="btn primary">
-                  Probar ahora <span className="arrow">→</span>
+                <Link href="/signup" className="btn primary">
+                  Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
             </div>
@@ -128,8 +128,8 @@ export default function LandingPage() {
                 <li>Puntos de retiro configurables</li>
               </ul>
               <div className="cta">
-                <Link href="/login" className="btn primary">
-                  Probar ahora <span className="arrow">→</span>
+                <Link href="/signup" className="btn primary">
+                  Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
             </div>
@@ -149,8 +149,8 @@ export default function LandingPage() {
                 <li>Acceso anticipado a nuevas funciones</li>
               </ul>
               <div className="cta">
-                <Link href="/login" className="btn primary">
-                  Probar ahora <span className="arrow">→</span>
+                <Link href="/signup" className="btn primary">
+                  Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
             </div>
@@ -165,7 +165,7 @@ export default function LandingPage() {
           </h2>
           <p>Es la app real con datos de prueba. Tocá lo que quieras. Sin compromiso.</p>
           <div>
-            <Link href="/login" className="btn primary btn-lg">
+            <Link href="/demo" className="btn primary btn-lg">
               Abrir demo <span className="arrow">→</span>
             </Link>
           </div>

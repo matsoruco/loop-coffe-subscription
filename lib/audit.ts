@@ -12,6 +12,7 @@ export type AuditAction =
   | 'subscription.status_changed'
   | 'config.updated'
   | 'team.member_added'
+  | 'team.member_invited'
   | 'team.member_removed'
   | 'team.role_changed'
   | 'super_admin.org_status_changed'

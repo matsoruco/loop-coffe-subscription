@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient as createBrowserSupabase } from '@/lib/supabase/client'
 import {
   IconCheck, IconX, IconRefresh, IconKey, IconCopy, IconLogout,
   IconChartBar, IconBuildingStore, IconShieldCheck, IconUserScan,
@@ -109,8 +110,9 @@ export default function AdminClient({ email }: { email: string }) {
   useEffect(() => { loadOrgs() }, [])
 
   async function logout() {
-    await fetch('/api/admin/auth/logout', { method: 'POST' })
-    router.push('/admin/login')
+    const supabase = createBrowserSupabase()
+    await supabase.auth.signOut()
+    router.push('/login')
     router.refresh()
   }
 

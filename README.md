@@ -41,6 +41,23 @@ supabase db push
 
 Crear el primer usuario en **Supabase → Authentication → Users → Add user**.
 
+### Super admins de la plataforma
+
+El panel `/admin` lo usan usuarios listados en la tabla `platform_admins`. Login unificado en `/login`: si el usuario está en `platform_admins` se lo redirige a `/admin`, si está en `org_members` a `/dashboard`.
+
+Para dar de alta un nuevo super admin:
+
+1. Crear el usuario en Supabase Auth (mismo paso que arriba).
+2. Insertarlo en la tabla:
+
+```sql
+INSERT INTO platform_admins (user_id, role, notes)
+SELECT id, 'super_admin', 'Alta manual'
+FROM auth.users WHERE email = 'nuevo.admin@ejemplo.com';
+```
+
+La migration `20260522000005_platform_admins.sql` siembra al primer admin (`matias.soruco@loop.com`) si existe en `auth.users`.
+
 ## Precios
 
 Los precios se gestionan desde **Configuración → Precios** en el backoffice (tabla `plan_prices` en Supabase). Si la tabla está vacía, se usa el fallback en `lib/helpers.ts:PRECIOS`.

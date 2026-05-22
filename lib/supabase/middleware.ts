@@ -31,24 +31,36 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
 
-  const publicPaths = new Set(['/', '/login', '/signup', '/pending', '/change-password'])
+  const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept'])
   const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
-
-  // El panel admin tiene su propio login basado en cookie firmada (lib/admin-session.ts).
-  // No interfiere con la sesión Supabase de los negocios.
-  if (isAdminRoute) {
-    return supabaseResponse
-  }
 
   if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  if (user && (pathname === '/login' || pathname === '/signup')) {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
+  // Si no hay sesión y pegan a /api/admin/* devolvemos 401 explícito.
+  if (!user && pathname.startsWith('/api/admin')) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // For authenticated users on app routes, check org status and password change
+  if (user && (pathname === '/login' || pathname === '/signup')) {
+    // Si ya está logueado, lo mandamos al destino correcto.
+    // El page del login también lo hace, pero esto cubre el caso de visita directa.
+    const { data: pa } = await supabase
+      .from('platform_admins')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    return NextResponse.redirect(new URL(pa ? '/admin' : '/dashboard', request.url))
+  }
+
+  // Las rutas de /admin son chequeadas por cada page/endpoint con isPlatformAdmin/requireSuperAdmin.
+  // Acá no validamos rol — sólo aseguramos que haya sesión Supabase.
+  if (isAdminRoute) {
+    return supabaseResponse
+  }
+
+  // Chequeos de org status / password change sólo para usuarios de negocios.
   if (user && !pathname.startsWith('/api/') && !publicPaths.has(pathname)) {
     const { data: memberData } = await supabase
       .from('org_members')

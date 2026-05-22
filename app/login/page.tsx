@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { hasSupabaseEnv } from '@/lib/supabase/config'
+import Link from 'next/link'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -31,7 +32,17 @@ export default function LoginPage() {
       return
     }
 
-    router.push('/dashboard')
+    // Server decide a dónde ir: /admin si es platform admin, /dashboard si es org member.
+    const meRes = await fetch('/api/auth/me', { cache: 'no-store' })
+    if (!meRes.ok) {
+      await supabase.auth.signOut()
+      setError('Usuario sin acceso al sistema')
+      setLoading(false)
+      return
+    }
+    const { destination } = await meRes.json() as { destination: string }
+    router.push(destination ?? '/dashboard')
+    router.refresh()
   }
 
   return (
@@ -79,6 +90,9 @@ export default function LoginPage() {
           <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
             {loading ? 'Ingresando…' : 'Ingresar'}
           </button>
+          <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 12 }}>
+            <Link href="/forgot-password" style={{ color: 'var(--terracotta)' }}>Olvidé mi contraseña</Link>
+          </p>
         </form>
       </div>
     </div>

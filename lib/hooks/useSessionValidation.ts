@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 
-const PUBLIC_ROUTES = ['/', '/login', '/signup', '/forgot-password', '/pricing']
+const PUBLIC_ROUTES = ['/', '/login', '/signup', '/demo', '/forgot-password', '/pricing']
 
 export function useSessionValidation() {
   const router = useRouter()

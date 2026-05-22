@@ -1,9 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
-import { hasSupabaseEnv } from '@/lib/supabase/config'
 import Link from 'next/link'
 
 function slugify(text: string) {
@@ -17,12 +14,11 @@ function slugify(text: string) {
 }
 
 export default function SignupPage() {
-  const router = useRouter()
   const [businessName, setBusinessName] = useState('')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [sent, setSent] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -30,47 +26,26 @@ export default function SignupPage() {
 
     if (!businessName.trim()) { setError('El nombre del negocio es requerido'); return }
     if (!email.trim() || !email.includes('@')) { setError('Email inválido'); return }
-    if (password.length < 6) { setError('La contraseña debe tener al menos 6 caracteres'); return }
 
     setLoading(true)
 
-    if (!hasSupabaseEnv()) {
-      router.push('/configuracion')
-      return
-    }
-
-    const supabase = createClient()
-    const { error: authError } = await supabase.auth.signUp({ email, password })
-
-    if (authError) {
-      setError(authError.message)
-      setLoading(false)
-      return
-    }
-
-    // Loguear inmediatamente después del signup (en dev no se requiere confirmar email)
-    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
-    if (loginError) {
-      setError('Cuenta creada. Confirmá tu email para continuar.')
-      setLoading(false)
-      return
-    }
-
     const slug = slugify(businessName) || `negocio-${Date.now()}`
-    const res = await fetch('/api/onboarding', {
+    const res = await fetch('/api/signup/request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ business_name: businessName, slug }),
+      body: JSON.stringify({ email, business_name: businessName, slug }),
     })
 
+    const data = await res.json()
+
     if (!res.ok) {
-      const data = await res.json()
-      setError(data.error ?? 'Error al crear el negocio')
+      setError(data.error ?? 'Error al procesar el registro')
       setLoading(false)
       return
     }
 
-    router.push('/configuracion')
+    setSent(true)
+    setLoading(false)
   }
 
   return (
@@ -102,56 +77,68 @@ export default function SignupPage() {
           </div>
         </div>
 
-        <form className="login-form" onSubmit={handleSubmit}>
-          {error && <div className="login-error">{error}</div>}
-
-          <div className="form-field">
-            <label htmlFor="business-name">Nombre del negocio</label>
-            <input
-              id="business-name"
-              type="text"
-              className="input"
-              placeholder="Ej: Café de Especialidad"
-              value={businessName}
-              onChange={e => setBusinessName(e.target.value)}
-              required
-              autoComplete="organization"
-            />
+        {sent ? (
+          <div style={{ padding: '8px 0 16px' }}>
+            <div style={{
+              background: 'var(--bg-2, #f5f5f0)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm, 8px)',
+              padding: '16px 18px',
+              marginBottom: 20,
+            }}>
+              <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-2)' }}>
+                Te enviamos un link de confirmación a <strong>{email}</strong>.<br />
+                Hacé click en el link para elegir tu contraseña y crear la cuenta.
+              </p>
+            </div>
+            <p style={{ fontSize: 12.5, color: 'var(--text-3)', marginBottom: 0 }}>
+              ¿No llegó? Revisá la carpeta de spam o{' '}
+              <button
+                className="btn ghost"
+                style={{ display: 'inline', padding: 0, fontSize: 12.5, color: 'var(--terracotta)', textDecoration: 'underline' }}
+                onClick={() => { setSent(false) }}
+              >
+                volvé a intentarlo
+              </button>.
+            </p>
           </div>
+        ) : (
+          <form className="login-form" onSubmit={handleSubmit}>
+            {error && <div className="login-error">{error}</div>}
 
-          <div className="form-field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              className="input"
-              placeholder="usuario@ejemplo.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
-          </div>
+            <div className="form-field">
+              <label htmlFor="business-name">Nombre del negocio</label>
+              <input
+                id="business-name"
+                type="text"
+                className="input"
+                placeholder="Ej: Café de Especialidad"
+                value={businessName}
+                onChange={e => setBusinessName(e.target.value)}
+                required
+                autoComplete="organization"
+              />
+            </div>
 
-          <div className="form-field">
-            <label htmlFor="password">Contraseña</label>
-            <input
-              id="password"
-              type="password"
-              className="input"
-              placeholder="Mínimo 6 caracteres"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              autoComplete="new-password"
-              minLength={6}
-            />
-          </div>
+            <div className="form-field">
+              <label htmlFor="email">Email</label>
+              <input
+                id="email"
+                type="email"
+                className="input"
+                placeholder="usuario@ejemplo.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
 
-          <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-            {loading ? 'Creando cuenta…' : 'Crear cuenta'}
-          </button>
-        </form>
+            <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
+              {loading ? 'Enviando…' : 'Continuar'}
+            </button>
+          </form>
+        )}
 
         <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 16 }}>
           ¿Ya tenés cuenta?{' '}

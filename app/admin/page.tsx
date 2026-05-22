@@ -1,17 +1,17 @@
 import { redirect } from 'next/navigation'
-import { getAdminSession } from '@/lib/admin-session'
+import { createClient as createServerSupabase } from '@/lib/supabase/server'
+import { isPlatformAdmin } from '@/lib/admin-session'
 import AdminClient from './AdminClient'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminPage() {
-  const session = await getAdminSession()
-  if (!session) redirect('/admin/login')
+  const supabase = await createServerSupabase()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/login')
 
-  const expected = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase()
-  if (!expected || session.email.toLowerCase() !== expected) {
-    redirect('/admin/login')
-  }
+  const allowed = await isPlatformAdmin(user.id)
+  if (!allowed) redirect('/dashboard')
 
-  return <AdminClient email={session.email} />
+  return <AdminClient email={user.email ?? ''} />
 }
