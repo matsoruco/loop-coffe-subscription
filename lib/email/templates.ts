@@ -106,4 +106,46 @@ export function accountApprovedEmail(businessName: string) {
   `)
 }
 
+export function contactFormEmail({
+  name,
+  email,
+  roastery,
+  message,
+}: {
+  name: string
+  email: string
+  roastery?: string
+  message: string
+}) {
+  return base(`
+    ${header}
+    <div class="body">
+      <h2 style="margin: 0 0 16px; font-size: 18px; color: #1a1a1a;">Nuevo mensaje de contacto</h2>
+      <p>Has recibido un nuevo mensaje desde el formulario de contacto de la web de Loop:</p>
+      
+      <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+        <tr style="border-bottom: 1px solid #eee;">
+          <td style="padding: 8px 0; font-weight: bold; width: 120px; font-size: 14px; color: #666;">Nombre:</td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${name}</td>
+        </tr>
+        <tr style="border-bottom: 1px solid #eee;">
+          <td style="padding: 8px 0; font-weight: bold; font-size: 14px; color: #666;">Email:</td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;"><a href="mailto:${email}">${email}</a></td>
+        </tr>
+        ${roastery ? `
+        <tr style="border-bottom: 1px solid #eee;">
+          <td style="padding: 8px 0; font-weight: bold; font-size: 14px; color: #666;">Tostaduría:</td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${roastery}</td>
+        </tr>` : ''}
+      </table>
+      
+      <div style="background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 16px; margin-top: 16px;">
+        <p style="margin: 0; font-weight: bold; font-size: 12px; color: #888; text-transform: uppercase; margin-bottom: 8px;">Mensaje:</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #333; white-space: pre-wrap;">${message}</p>
+      </div>
+    </div>
+    <div class="footer">Loop Roasters · Formulario de contacto</div>
+  `)
+}
+
 export { BASE_URL }

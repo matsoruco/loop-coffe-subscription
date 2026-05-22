@@ -31,10 +31,12 @@ export async function updateSession(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const { pathname } = request.nextUrl
 
-  const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept', '/terminos', '/privacidad'])
+  const publicPaths = new Set(['/', '/login', '/signup', '/demo', '/pending', '/change-password', '/forgot-password', '/reset-password', '/signup/confirm', '/team/accept', '/terminos', '/privacidad', '/contacto'])
   const isAdminRoute = pathname.startsWith('/admin') || pathname.startsWith('/api/admin')
 
-  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon')) {
+  const isStaticFile = /\.(png|jpg|jpeg|gif|svg|ico|webp|woff2?|json)$/i.test(pathname)
+
+  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon') && !isStaticFile) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
