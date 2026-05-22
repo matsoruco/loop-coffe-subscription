@@ -7,7 +7,13 @@ export default function LandingPage() {
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
-            <span className="brand-mark">l</span>
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 9.5 Q 7.5 13.6 10 9.5" />
+                <path d="M14 9.5 Q 16.5 13.6 19 9.5" />
+                <path d="M7 15 Q 12 21 17 15" />
+              </svg>
+            </span>
             <span className="brand-text">loop</span>
           </Link>
           <Link href="/login" className="btn primary">

@@ -52,10 +52,16 @@ function readCachedBrand(): BrandState {
 
 export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, pendingShipmentsCount = 0 }: SidebarProps) {
   const pathname = usePathname()
-  const [brand, setBrand] = useState<BrandState>(() => readCachedBrand())
-  const [role, setRole] = useState<OrgRole | null>(() => readCachedRole())
+  const [brand, setBrand] = useState<BrandState>({ business_name: '', logo_url: null })
+  const [role, setRole] = useState<OrgRole | null>(null)
 
   useEffect(() => {
+    const cachedRole = readCachedRole()
+    if (cachedRole) setRole(cachedRole)
+
+    const cachedBrand = readCachedBrand()
+    if (cachedBrand.business_name) setBrand(cachedBrand)
+
     fetch('/api/config/business')
       .then(r => r.json())
       .then(({ business }) => {

@@ -86,7 +86,7 @@ a { color: var(--accent); text-decoration: none; }
   height: 30px;
   border-radius: 7px;
   background: var(--accent);
-  color: var(--bg);
+  color: #FFFFFF;
   display: grid;
   place-items: center;
   font-family: var(--font-script), cursive;

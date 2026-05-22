@@ -1,16 +1,29 @@
+import {
+  IconLayoutDashboard,
+  IconUsers,
+  IconTruck,
+  IconFlame,
+  IconCreditCard,
+  IconChartBar,
+  IconShieldCheck,
+  IconSettings,
+  IconBellRinging,
+  IconClockHour4,
+} from '@tabler/icons-react'
+
 const s: Record<string, React.CSSProperties> = {
-  root: { display: 'grid', gridTemplateColumns: '154px 1fr', background: '#FAF8F2', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: '12px', lineHeight: 1.4, color: '#1A237E', overflow: 'hidden' },
+  root: { display: 'grid', gridTemplateColumns: '164px 1fr', background: '#FAF8F2', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: '12px', lineHeight: 1.4, color: '#1A237E', overflow: 'hidden' },
   sidebar: { background: '#FFFFFF', borderRight: '1px solid rgba(26,35,126,0.10)', padding: '10px 8px', display: 'flex', flexDirection: 'column', gap: '1px' },
   brand: { display: 'flex', alignItems: 'center', gap: '7px', padding: '2px 6px 10px', borderBottom: '1px solid rgba(26,35,126,0.10)', marginBottom: '8px' },
-  brandMark: { width: '22px', height: '22px', borderRadius: '5px', background: '#2E3DAE', color: '#FAF8F2', display: 'grid', placeItems: 'center', fontSize: '11px', fontWeight: 700, flexShrink: 0 },
+  brandMark: { width: '22px', height: '22px', borderRadius: '5px', background: '#FFFFFF', color: '#2E3DAE', border: '1px solid rgba(26,35,126,0.18)', display: 'grid', placeItems: 'center', fontSize: '14px', fontWeight: 700, fontStyle: 'italic', fontFamily: 'var(--font-script), "Brush Script MT", cursive', lineHeight: 1, flexShrink: 0 },
   brandName: { fontSize: '10px', fontWeight: 600, color: '#1A237E', letterSpacing: '-0.01em' },
   brandSub: { display: 'block', fontSize: '7.5px', textTransform: 'uppercase', letterSpacing: '0.10em', color: '#8590B0', marginTop: '1px', fontFamily: 'monospace' },
   navSection: { fontSize: '7.5px', color: '#8590B0', textTransform: 'uppercase', letterSpacing: '0.12em', padding: '8px 8px 4px', fontFamily: 'monospace' },
-  navItem: { display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 8px', borderRadius: '3px', fontSize: '10px', color: '#4A5680', fontWeight: 500, position: 'relative' },
-  navItemActive: { display: 'flex', alignItems: 'center', gap: '6px', padding: '5px 8px', borderRadius: '3px', fontSize: '10px', color: '#1A237E', background: '#F4F1E7', fontWeight: 500, position: 'relative' },
+  navItem: { display: 'flex', alignItems: 'center', gap: '7px', padding: '5px 8px', borderRadius: '3px', fontSize: '10px', color: '#4A5680', fontWeight: 500, position: 'relative' },
+  navItemActive: { display: 'flex', alignItems: 'center', gap: '7px', padding: '5px 8px', borderRadius: '3px', fontSize: '10px', color: '#1A237E', background: '#F4F1E7', fontWeight: 500, position: 'relative' },
   navActivePip: { position: 'absolute', left: '-8px', top: '4px', bottom: '4px', width: '2px', background: '#2E3DAE', borderRadius: '0 2px 2px 0' },
-  navIcon: { width: '9px', height: '9px', borderRadius: '2px', background: '#8590B0', opacity: 0.6, flexShrink: 0 },
-  navIconActive: { width: '9px', height: '9px', borderRadius: '2px', background: '#2E3DAE', flexShrink: 0 },
+  navIcon: { width: '12px', height: '12px', color: '#8590B0', flexShrink: 0, display: 'inline-flex' },
+  navIconActive: { width: '12px', height: '12px', color: '#2E3DAE', flexShrink: 0, display: 'inline-flex' },
   main: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   topbar: { padding: '9px 14px', borderBottom: '1px solid rgba(26,35,126,0.10)', background: '#FAF8F2', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' },
   topbarTitle: { fontSize: '13px', fontWeight: 600, color: '#1A237E', letterSpacing: '-0.02em', margin: 0 },
@@ -42,11 +55,17 @@ const s: Record<string, React.CSSProperties> = {
 }
 
 const NAV_ITEMS = [
-  { label: 'Dashboard', active: true },
-  { label: 'Clientes', badge: '8' },
-  { label: 'Envíos' },
+  { label: 'Dashboard', Icon: IconLayoutDashboard, active: true },
+  { label: 'Clientes', Icon: IconUsers, badge: '8' },
+  { label: 'Envíos', Icon: IconTruck },
 ]
-const NAV_MORE = ['Inventario', 'Pagos', 'Reportes', 'Configuración']
+const NAV_MORE = [
+  { label: 'Inventario', Icon: IconFlame },
+  { label: 'Pagos', Icon: IconCreditCard },
+  { label: 'Reportes', Icon: IconChartBar },
+  { label: 'Auditoría', Icon: IconShieldCheck },
+  { label: 'Configuración', Icon: IconSettings },
+]
 
 const METRICS = [
   { label: 'Suscriptores', value: '4', sub: 'activos este mes' },
@@ -69,7 +88,7 @@ export function DashboardPreview() {
       {/* Sidebar */}
       <div style={s.sidebar}>
         <div style={s.brand}>
-          <div style={s.brandMark}>m</div>
+          <div style={s.brandMark}>c</div>
           <div>
             <div style={s.brandName}>Café</div>
             <small style={s.brandSub}>backoffice</small>
@@ -77,23 +96,30 @@ export function DashboardPreview() {
         </div>
 
         <div style={s.navSection}>Operaciones</div>
-        {NAV_ITEMS.map(item => (
-          <div key={item.label} style={item.active ? s.navItemActive : s.navItem}>
-            {item.active && <div style={s.navActivePip} />}
-            <div style={item.active ? s.navIconActive : s.navIcon} />
-            <span>{item.label}</span>
-            {item.badge && (
-              <span style={{ marginLeft: 'auto', fontSize: '8px', background: '#E8E2D2', color: '#4A5680', padding: '1px 5px', borderRadius: '999px' }}>
-                {item.badge}
+        {NAV_ITEMS.map(item => {
+          const Icon = item.Icon
+          return (
+            <div key={item.label} style={item.active ? s.navItemActive : s.navItem}>
+              {item.active && <div style={s.navActivePip} />}
+              <span style={item.active ? s.navIconActive : s.navIcon}>
+                <Icon size={12} stroke={2} />
               </span>
-            )}
-          </div>
-        ))}
+              <span>{item.label}</span>
+              {item.badge && (
+                <span style={{ marginLeft: 'auto', fontSize: '8px', background: '#E8E2D2', color: '#4A5680', padding: '1px 5px', borderRadius: '999px' }}>
+                  {item.badge}
+                </span>
+              )}
+            </div>
+          )
+        })}
 
         <div style={s.navSection}>Más</div>
-        {NAV_MORE.map(label => (
+        {NAV_MORE.map(({ label, Icon }) => (
           <div key={label} style={s.navItem}>
-            <div style={s.navIcon} />
+            <span style={s.navIcon}>
+              <Icon size={12} stroke={2} />
+            </span>
             <span>{label}</span>
           </div>
         ))}
@@ -116,7 +142,9 @@ export function DashboardPreview() {
             <div style={s.topbarSub}>Vista general · lunes, 19 de mayo de 2026</div>
           </div>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-            <div style={{ width: '22px', height: '22px', border: '1px solid rgba(26,35,126,0.18)', borderRadius: '3px', display: 'grid', placeItems: 'center', color: '#8590B0', fontSize: '11px' }}>🔔</div>
+            <div style={{ width: '22px', height: '22px', border: '1px solid rgba(26,35,126,0.18)', borderRadius: '3px', display: 'grid', placeItems: 'center', color: '#8590B0' }}>
+              <IconBellRinging size={12} stroke={2} />
+            </div>
             <div style={s.btnPrimary}>+ Nueva suscripción</div>
           </div>
         </div>
@@ -125,7 +153,9 @@ export function DashboardPreview() {
         <div style={s.content}>
           {/* Warning alert */}
           <div style={s.alertWarning}>
-            <div style={s.alertIcon}>⏰</div>
+            <div style={s.alertIcon}>
+              <IconClockHour4 size={13} stroke={2} />
+            </div>
             <div style={s.alertText}>
               <span style={s.alertStrong}>2 cobros en los próximos 3 días</span>
               Juan Perez, Juan Perez

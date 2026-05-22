@@ -77,7 +77,25 @@ export default function SignupPage() {
     <div className="login-page">
       <div className="login-card fade-in">
         <div className="login-brand">
-          <div className="brand-mark">·</div>
+          <div
+            className="brand-mark"
+            style={{ background: '#2E3DAE', color: '#FFFFFF' }}
+            aria-hidden="true"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ width: '70%', height: '70%' }}
+            >
+              <path d="M5 9.5 Q 7.5 13.6 10 9.5" />
+              <path d="M14 9.5 Q 16.5 13.6 19 9.5" />
+              <path d="M7 15 Q 12 21 17 15" />
+            </svg>
+          </div>
           <div>
             <h1>Crear cuenta</h1>
             <small>Registrá tu negocio</small>

@@ -26,20 +26,29 @@ export default async function Image() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <div
             style={{
-              width: 80,
-              height: 80,
-              borderRadius: 16,
+              width: 96,
+              height: 96,
+              borderRadius: 20,
               background: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: 56,
-              fontFamily: 'DancingScript',
-              color: '#2E3DAE',
-              lineHeight: 1,
             }}
           >
-            l
+            <svg
+              width="72"
+              height="72"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#2E3DAE"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 9.5 Q 7.5 13.6 10 9.5" />
+              <path d="M14 9.5 Q 16.5 13.6 19 9.5" />
+              <path d="M7 15 Q 12 21 17 15" />
+            </svg>
           </div>
           <span
             style={{

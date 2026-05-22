@@ -3,12 +3,26 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { parseBody } from '@/lib/api'
 import { businessConfigSchema } from '@/lib/validations'
+import { getOrgForUser } from '@/lib/org'
 
 export async function GET() {
-  // Usar admin client para que funcione sin sesión (ej: página de login)
-  const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ business: null })
-  const { data } = await supabase
+  // Si hay sesión, scopear por la org del usuario (multi-tenant)
+  const userClient = await createClient()
+  const org = await getOrgForUser(userClient)
+
+  if (org) {
+    const { data } = await userClient
+      .from('business_config')
+      .select('business_name, logo_url, tagline')
+      .eq('org_id', org.id)
+      .maybeSingle()
+    return NextResponse.json({ business: data })
+  }
+
+  // Sin sesión (ej: página de login) — admin client, primera fila disponible
+  const admin = createAdminClient()
+  if (!admin) return NextResponse.json({ business: null })
+  const { data } = await admin
     .from('business_config')
     .select('business_name, logo_url, tagline')
     .limit(1)

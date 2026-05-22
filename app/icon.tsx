@@ -1,13 +1,9 @@
 import { ImageResponse } from 'next/og'
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
 
 export const size = { width: 32, height: 32 }
 export const contentType = 'image/png'
 
-export default async function Icon() {
-  const font = await readFile(join(process.cwd(), 'public/fonts/DancingScript-Bold.ttf'))
-
+export default function Icon() {
   return new ImageResponse(
     (
       <div
@@ -19,17 +15,24 @@ export default async function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: 22,
-          fontFamily: 'DancingScript',
-          color: '#FFFFFF',
         }}
       >
-        l
+        <svg
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 9.5 Q 7.5 13.6 10 9.5" />
+          <path d="M14 9.5 Q 16.5 13.6 19 9.5" />
+          <path d="M7 15 Q 12 21 17 15" />
+        </svg>
       </div>
     ),
-    {
-      ...size,
-      fonts: [{ name: 'DancingScript', data: font, style: 'normal', weight: 700 }],
-    }
+    { ...size }
   )
 }
