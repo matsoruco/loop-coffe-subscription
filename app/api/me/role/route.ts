@@ -9,5 +9,6 @@ export async function GET() {
   return NextResponse.json({
     role: membership.role,
     forcePasswordChange: membership.forcePasswordChange,
+    plan: membership.org.plan,
   })
 }

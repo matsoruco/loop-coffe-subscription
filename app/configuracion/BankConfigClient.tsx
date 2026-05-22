@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { IconCheck } from '@tabler/icons-react'
 import type { BankConfig } from '@/lib/types'
+import Toast from '@/components/Toast'
 
 interface Props {
   initial: BankConfig | null
@@ -17,6 +18,7 @@ export default function BankConfigClient({ initial }: Props) {
   })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
 
   function set(key: string, val: string) {
     setForm(prev => ({ ...prev, [key]: val }))
@@ -25,17 +27,31 @@ export default function BankConfigClient({ initial }: Props) {
 
   async function handleSave() {
     setSaving(true)
-    const res = await fetch('/api/config/bank', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    const data = await res.json()
-    if (data.bank) {
+    setSaved(false)
+    try {
+      const res = await fetch('/api/config/bank', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.bank) {
+        throw new Error(data.error || 'Error al guardar los datos bancarios')
+      }
       setSaved(true)
+      setToast('Datos bancarios guardados correctamente')
       setTimeout(() => setSaved(false), 3000)
+    } catch (err: any) {
+      console.error('Error al guardar datos bancarios:', err)
+      const trace = 'tr-bank-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   const canSave = form.nombre_cuenta.trim() && form.numero_cuenta.trim() && form.cbu.trim() && form.cuit.trim()
@@ -89,6 +105,14 @@ export default function BankConfigClient({ initial }: Props) {
           </button>
         </div>
       </div>
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </div>
   )
 }

@@ -53,14 +53,16 @@ export const bankConfigSchema = z.object({
   cuit: z.string().min(11).max(13),
 })
 
+const emptyToNull = (val: unknown) => (val === '' ? null : val)
+
 export const businessConfigSchema = z.object({
-  business_name: z.string().min(1),
-  tagline: z.string().nullable().optional(),
-  address: z.string().nullable().optional(),
-  phone: z.string().nullable().optional(),
-  contact_email: z.string().email().nullable().optional(),
-  website: z.string().url().nullable().optional(),
-  logo_url: z.string().url().nullable().optional(),
+  business_name: z.string().min(1, 'El nombre del negocio es obligatorio'),
+  phone: z.string().min(1, 'El número de teléfono es obligatorio'),
+  contact_email: z.string().min(1, 'El email de contacto es obligatorio').email('El email de contacto no es válido'),
+  tagline: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  address: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  website: z.preprocess(emptyToNull, z.string().url('El sitio web debe ser una URL válida').nullable().optional()),
+  logo_url: z.preprocess(emptyToNull, z.string().url('El logo debe ser una URL válida').nullable().optional()),
 })
 
 export const pickupPointSchema = z.object({

@@ -9,6 +9,7 @@ export interface Organization {
   status: 'pending' | 'active' | 'suspended'
   mp_access_token: string | null
   mp_webhook_secret: string | null
+  plan: 'mini' | 'grow' | 'pro'
 }
 
 export interface OrgMembership {

@@ -24,7 +24,7 @@ interface DraftPlan {
 export default function PlansClient() {
   const [plans, setPlans] = useState<DraftPlan[]>([])
   const [loading, setLoading] = useState(true)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
 
   useEffect(() => {
     fetch('/api/config/plans')
@@ -64,15 +64,18 @@ export default function PlansClient() {
 
     setPlans(prev => prev.map((p, i) => i === index ? { ...p, saving: true } : p))
 
-    if (plan.isNew || !plan.id) {
-      // Crear nuevo plan
-      const res = await fetch('/api/config/plans', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: plan.label.trim(), price, sort_order: plan.sort_order }),
-      })
-      const data = await res.json()
-      if (data.plan) {
+    try {
+      if (plan.isNew || !plan.id) {
+        // Crear nuevo plan
+        const res = await fetch('/api/config/plans', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label: plan.label.trim(), price, sort_order: plan.sort_order }),
+        })
+        const data = await res.json()
+        if (!res.ok || !data.plan) {
+          throw new Error(data.error || 'Error al crear el plan')
+        }
         setPlans(prev => prev.map((p, i) => i === index ? {
           id: data.plan.id,
           label: data.plan.label,
@@ -82,18 +85,16 @@ export default function PlansClient() {
         } : p))
         setToast('Plan creado')
       } else {
-        setPlans(prev => prev.map((p, i) => i === index ? { ...p, saving: false } : p))
-        setToast(data.error ?? 'Error al crear el plan')
-      }
-    } else {
-      // Actualizar plan existente
-      const res = await fetch(`/api/config/plans/${plan.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ label: plan.label.trim(), price, sort_order: plan.sort_order }),
-      })
-      const data = await res.json()
-      if (data.plan) {
+        // Actualizar plan existente
+        const res = await fetch(`/api/config/plans/${plan.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label: plan.label.trim(), price, sort_order: plan.sort_order }),
+        })
+        const data = await res.json()
+        if (!res.ok || !data.plan) {
+          throw new Error(data.error || 'Error al actualizar el plan')
+        }
         setPlans(prev => prev.map((p, i) => i === index ? {
           ...p,
           label: data.plan.label,
@@ -101,10 +102,16 @@ export default function PlansClient() {
           saving: false,
         } : p))
         setToast('Plan actualizado')
-      } else {
-        setPlans(prev => prev.map((p, i) => i === index ? { ...p, saving: false } : p))
-        setToast(data.error ?? 'Error al actualizar el plan')
       }
+    } catch (err: any) {
+      console.error('Error al guardar plan:', err)
+      setPlans(prev => prev.map((p, i) => i === index ? { ...p, saving: false } : p))
+      const trace = 'tr-pl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
     }
   }
 
@@ -117,9 +124,23 @@ export default function PlansClient() {
       return
     }
 
-    await fetch(`/api/config/plans/${plan.id}`, { method: 'DELETE' })
-    setPlans(prev => prev.filter((_, i) => i !== index))
-    setToast('Plan eliminado')
+    try {
+      const res = await fetch(`/api/config/plans/${plan.id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Error al eliminar el plan')
+      }
+      setPlans(prev => prev.filter((_, i) => i !== index))
+      setToast('Plan eliminado')
+    } catch (err: any) {
+      console.error('Error al eliminar plan:', err)
+      const trace = 'tr-pld-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    }
   }
 
   if (loading) {
@@ -192,7 +213,14 @@ export default function PlansClient() {
         </p>
       </div>
 
-      {toast && <Toast message={toast} onDone={() => setToast('')} />}
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </>
   )
 }

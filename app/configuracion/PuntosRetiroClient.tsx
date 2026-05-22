@@ -47,41 +47,85 @@ export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[]
   const [editId, setEditId] = useState<string | null>(null)
   const [editForm, setEditForm] = useState(BLANK)
   const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
 
   async function add() {
     if (!addForm.name.trim() || !addForm.address.trim()) return
     setSaving(true)
-    const res = await fetch('/api/pickup-points', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(addForm),
-    })
-    const { point } = await res.json()
-    if (point) { setPoints(prev => [...prev, point]); setAdding(false); setAddForm(BLANK) }
-    setSaving(false)
-    setToast('Pickup point agregado')
+    try {
+      const res = await fetch('/api/pickup-points', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(addForm),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.point) {
+        throw new Error(data.error || 'Error al guardar el punto de retiro')
+      }
+      setPoints(prev => [...prev, data.point])
+      setAdding(false)
+      setAddForm(BLANK)
+      setToast('Punto de retiro agregado')
+    } catch (err: any) {
+      console.error('Error al agregar punto de retiro:', err)
+      const trace = 'tr-ppa-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function save(id: string) {
     setSaving(true)
-    const res = await fetch(`/api/pickup-points/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...editForm, active: true }),
-    })
-    const { point } = await res.json()
-    if (point) setPoints(prev => prev.map(p => p.id === id ? point : p))
-    setEditId(null)
-    setSaving(false)
-    setToast('Pickup point actualizado')
+    try {
+      const res = await fetch(`/api/pickup-points/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...editForm, active: true }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.point) {
+        throw new Error(data.error || 'Error al actualizar el punto de retiro')
+      }
+      setPoints(prev => prev.map(p => p.id === id ? data.point : p))
+      setEditId(null)
+      setToast('Punto de retiro actualizado')
+    } catch (err: any) {
+      console.error('Error al guardar punto de retiro:', err)
+      const trace = 'tr-ppe-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function remove(id: string) {
     if (!confirm('¿Eliminar este pickup point?')) return
-    await fetch(`/api/pickup-points/${id}`, { method: 'DELETE' })
-    setPoints(prev => prev.filter(p => p.id !== id))
-    setToast('Pickup point eliminado')
+    try {
+      const res = await fetch(`/api/pickup-points/${id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'Error al eliminar el punto de retiro')
+      }
+      setPoints(prev => prev.filter(p => p.id !== id))
+      setToast('Punto de retiro eliminado')
+    } catch (err: any) {
+      console.error('Error al eliminar punto de retiro:', err)
+      const trace = 'tr-ppd-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    }
   }
 
   return (
@@ -151,7 +195,14 @@ export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[]
         ))}
       </div>
 
-      {toast && <Toast message={toast} onDone={() => setToast('')} />}
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </>
   )
 }

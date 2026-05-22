@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { IconCheck, IconCopy, IconExternalLink } from '@tabler/icons-react'
+import Toast from '@/components/Toast'
 
 interface MpStatus {
   has_mp_access_token: boolean
@@ -16,6 +17,7 @@ export default function MercadoPagoClient() {
   const [saved, setSaved] = useState(false)
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
 
   useEffect(() => {
     fetch('/api/config/mp-credentials')
@@ -33,21 +35,33 @@ export default function MercadoPagoClient() {
     }
     setSaving(true)
     setError(null)
-    const res = await fetch('/api/config/mp-credentials', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    })
-    const data = await res.json()
-    if (data.ok) {
+    setSaved(false)
+    try {
+      const res = await fetch('/api/config/mp-credentials', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Error al guardar credenciales')
+      }
       setSaved(true)
       setStatus(prev => prev ? { ...prev, has_mp_access_token: true, has_mp_webhook_secret: true } : prev)
       setForm({ mp_access_token: '', mp_webhook_secret: '' })
+      setToast('Credenciales guardadas correctamente')
       setTimeout(() => setSaved(false), 3000)
-    } else {
-      setError(data.error ?? 'Error al guardar')
+    } catch (err: any) {
+      console.error('Error al guardar credenciales de MercadoPago:', err)
+      const trace = 'tr-mpc-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   async function copyWebhookUrl() {
@@ -191,6 +205,14 @@ export default function MercadoPagoClient() {
           </button>
         </div>
       </div>
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </div>
   )
 }

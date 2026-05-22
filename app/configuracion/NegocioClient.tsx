@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { IconCheck, IconPhoto, IconTrash } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
 import type { BusinessConfig } from '@/lib/types'
+import Toast from '@/components/Toast'
 
 interface Props {
   initial: BusinessConfig | null
@@ -23,6 +24,7 @@ export default function NegocioClient({ initial }: Props) {
   const [saved, setSaved] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   function set(key: string, val: string) {
@@ -44,22 +46,31 @@ export default function NegocioClient({ initial }: Props) {
     setError(null)
 
     const ext = file.name.split('.').pop()
-    const supabase = createClient()
-    const { data, error: uploadError } = await supabase.storage
-      .from('logos')
-      .upload(`logo.${ext}`, file, { upsert: true })
+    try {
+      const supabase = createClient()
+      const { data, error: uploadError } = await supabase.storage
+        .from('logos')
+        .upload(`logo.${ext}`, file, { upsert: true })
 
-    if (uploadError) {
-      setError(uploadError.message)
+      if (uploadError) {
+        throw uploadError
+      }
+
+      const { data: { publicUrl } } = supabase.storage.from('logos').getPublicUrl(data.path)
+      // Append cache-buster so el sidebar muestre el nuevo logo aunque la URL base no cambie
+      const urlWithBust = `${publicUrl}?t=${Date.now()}`
+      set('logo_url', urlWithBust)
+    } catch (err: any) {
+      console.error('Error al subir logo:', err)
+      const trace = 'tr-logo-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
       setUploading(false)
-      return
     }
-
-    const { data: { publicUrl } } = supabase.storage.from('logos').getPublicUrl(data.path)
-    // Append cache-buster so el sidebar muestre el nuevo logo aunque la URL base no cambie
-    const urlWithBust = `${publicUrl}?t=${Date.now()}`
-    set('logo_url', urlWithBust)
-    setUploading(false)
   }
 
   async function handleRemoveLogo() {
@@ -69,27 +80,66 @@ export default function NegocioClient({ initial }: Props) {
 
   async function handleSave() {
     if (!form.business_name.trim()) {
-      setError('El nombre del negocio es requerido')
+      setError('El nombre del negocio es obligatorio')
       return
     }
+    if (!form.phone.trim()) {
+      setError('El número de teléfono es obligatorio')
+      return
+    }
+    if (!form.contact_email.trim()) {
+      setError('El email de contacto es obligatorio')
+      return
+    }
+    if (!/\S+@\S+\.\S+/.test(form.contact_email.trim())) {
+      setError('El email de contacto no es válido')
+      return
+    }
+    if (form.website.trim() && !/^https?:\/\/\S+/.test(form.website.trim())) {
+      setError('El sitio web debe ser una URL válida (ej: https://ejemplo.com)')
+      return
+    }
+
     setSaving(true)
     setError(null)
-    const res = await fetch('/api/config/business', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ...form,
-        logo_url: form.logo_url || null,
-      }),
-    })
-    const data = await res.json()
-    if (data.business) {
+    setSaved(false)
+
+    try {
+      const res = await fetch('/api/config/business', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          business_name: form.business_name.trim(),
+          phone: form.phone.trim(),
+          contact_email: form.contact_email.trim(),
+          tagline: form.tagline.trim() || null,
+          address: form.address.trim() || null,
+          website: form.website.trim() || null,
+          logo_url: form.logo_url || null,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok || !data.business) {
+        throw new Error(data.error || 'Error al guardar los datos del negocio')
+      }
+
       setSaved(true)
+      setToast('Datos del negocio guardados correctamente')
       setTimeout(() => setSaved(false), 3000)
-    } else {
-      setError(data.error ?? 'Error al guardar')
+    } catch (err: any) {
+      console.error('Error al guardar datos de negocio:', err)
+      const trace = 'tr-neg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: 'ops! tuvimos un error, en caso de persistir,',
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   return (
@@ -194,7 +244,7 @@ export default function NegocioClient({ initial }: Props) {
 
           <div>
             <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 5, fontWeight: 500 }}>
-              Teléfono
+              Teléfono <span style={{ color: 'var(--terracotta)' }}>*</span>
             </label>
             <input
               className="input"
@@ -207,7 +257,7 @@ export default function NegocioClient({ initial }: Props) {
 
           <div>
             <label style={{ display: 'block', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 5, fontWeight: 500 }}>
-              Email de contacto
+              Email de contacto <span style={{ color: 'var(--terracotta)' }}>*</span>
             </label>
             <input
               className="input"
@@ -253,6 +303,14 @@ export default function NegocioClient({ initial }: Props) {
           </button>
         </div>
       </div>
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </div>
   )
 }

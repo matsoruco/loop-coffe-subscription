@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   IconUsers,
@@ -10,6 +10,7 @@ import {
   IconChartBar,
   IconBrandWhatsapp,
   IconRefresh,
+  IconLock,
 } from '@tabler/icons-react'
 import { fmtMoney, fmtDate, whatsappUrl, whatsappMsgLink, planLabel } from '@/lib/helpers'
 import type { ClientWithSubscription, SubscriptionWithClient } from '@/lib/types'
@@ -40,6 +41,25 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
   const [currentDate] = useState(() =>
     new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   )
+  const [plan, setPlan] = useState<'mini' | 'grow' | 'pro' | null>(null)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const cached = window.sessionStorage.getItem('sidebar:plan')
+      if (cached === 'mini' || cached === 'grow' || cached === 'pro') {
+        setPlan(cached)
+      }
+    }
+    fetch('/api/me/role')
+      .then(r => r.json())
+      .then(({ plan: p }) => {
+        if (p) {
+          setPlan(p)
+          try { window.sessionStorage.setItem('sidebar:plan', p) } catch {}
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   // Metrics
   const allSubs = clients.flatMap(c => c.subscriptions)

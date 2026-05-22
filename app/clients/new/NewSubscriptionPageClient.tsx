@@ -2,11 +2,12 @@
 
 import { type ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
-import { IconBrandWhatsapp, IconCheck, IconCopy, IconTruck, IconBuildingStore, IconCreditCard, IconBuildingBank } from '@tabler/icons-react'
+import { IconBrandWhatsapp, IconCheck, IconCopy, IconTruck, IconBuildingStore, IconCreditCard, IconBuildingBank, IconLock } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
 import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
 import TopBar from '@/components/TopBar'
 import type { PickupPoint, BankConfig } from '@/lib/types'
+import Toast from '@/components/Toast'
 
 interface Plan { id: string; label: string; price: number }
 
@@ -41,6 +42,38 @@ export default function NewSubscriptionPageClient() {
   const [plans, setPlans] = useState<Plan[]>([])
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([])
   const [bankConfig, setBankConfig] = useState<BankConfig | null>(null)
+  
+  // Plan limits states
+  const [checkingPlan, setCheckingPlan] = useState(true)
+  const [orgPlan, setOrgPlan] = useState<'mini' | 'grow' | 'pro'>('grow')
+  const [activeSubsCount, setActiveSubsCount] = useState(0)
+
+  useEffect(() => {
+    async function checkPlanAndLimits() {
+      try {
+        const roleRes = await fetch('/api/me/role')
+        const { plan: p } = await roleRes.json()
+        if (p) {
+          setOrgPlan(p)
+        }
+
+        const supabase = createClient()
+        const { count, error } = await supabase
+          .from('subscriptions')
+          .select('*', { count: 'exact', head: true })
+          .eq('status', 'active')
+        
+        if (!error && typeof count === 'number') {
+          setActiveSubsCount(count)
+        }
+      } catch (err) {
+        console.error('Error checking plan limits:', err)
+      } finally {
+        setCheckingPlan(false)
+      }
+    }
+    checkPlanAndLimits()
+  }, [])
 
   useEffect(() => {
     fetch('/api/config/plans')
@@ -73,6 +106,7 @@ export default function NewSubscriptionPageClient() {
   const [createdClient, setCreatedClient] = useState<{ id: string; name: string; email: string; phone: string | null } | null>(null)
   const [mpLink, setMpLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [toast, setToast] = useState<{ message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
 
   const precio = plans.find(p => p.label === form.weight)?.price ?? 0
 
@@ -98,65 +132,121 @@ export default function NewSubscriptionPageClient() {
     setLoading(true)
     const supabase = createClient()
 
-    const { data: clientData, error: clientErr } = await supabase
-      .from('clients')
-      .insert({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || null,
-        street: form.street.trim() || null,
-        neighborhood: form.neighborhood.trim() || null,
-        city: form.city.trim() || null,
-        province: form.province.trim() || null,
-        postal_code: form.postal_code.trim() || null,
-        delivery_notes: form.delivery_notes.trim() || null,
-        internal_notes: form.internal_notes.trim() || null,
-      })
-      .select('id, name, email, phone')
-      .single()
-
-    if (clientErr || !clientData) { setLoading(false); return }
-
-    const { data: subData } = await supabase
-      .from('subscriptions')
-      .insert({
-        client_id: clientData.id,
-        weight: form.weight,
-        grind_type: form.grind_type,
-        frequency: form.frequency,
-        start_mode: form.start_mode,
-        price: precio,
-        status: form.payment_method === 'transferencia' && form.already_paid ? 'active' : 'pending',
-        payment_method: form.payment_method,
-        delivery_preference: form.delivery_preference,
-        preferred_pickup_point_id: form.delivery_preference === 'retiro' && form.preferred_pickup_point_id ? form.preferred_pickup_point_id : null,
-      })
-      .select('id')
-      .single()
-
-    if (subData) {
-      if (form.payment_method === 'mercadopago') {
-        // MercadoPago flow: generate preapproval link
-        const res = await fetch('/api/mp/create-subscription', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ client_id: clientData.id, subscription_id: subData.id }),
+    try {
+      const { data: clientData, error: clientErr } = await supabase
+        .from('clients')
+        .insert({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim() || null,
+          street: form.street.trim() || null,
+          neighborhood: form.neighborhood.trim() || null,
+          city: form.city.trim() || null,
+          province: form.province.trim() || null,
+          postal_code: form.postal_code.trim() || null,
+          delivery_notes: form.delivery_notes.trim() || null,
+          internal_notes: form.internal_notes.trim() || null,
         })
-        const mpData = await res.json()
-        setMpLink(mpData.mp_link ?? null)
-      } else if (form.payment_method === 'transferencia' && form.already_paid) {
-        // Transfer with already paid: register manual payment
-        await fetch('/api/payments/manual', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription_id: subData.id, amount: precio }),
+        .select('id, name, email, phone')
+        .single()
+
+      if (clientErr || !clientData) {
+        setLoading(false)
+        const trace = 'tr-cl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+        setToast({
+          message: `No se pudo registrar el cliente: ${clientErr?.message || 'Error desconocido'}.`,
+          type: 'error',
+          traceId: trace
         })
+        return
       }
-    }
 
-    setCreatedClient(clientData)
-    setLoading(false)
-    setStep(2)
+      const { data: subData, error: subErr } = await supabase
+        .from('subscriptions')
+        .insert({
+          client_id: clientData.id,
+          weight: form.weight,
+          grind_type: form.grind_type,
+          frequency: form.frequency,
+          start_mode: form.start_mode,
+          price: precio,
+          status: form.payment_method === 'transferencia' && form.already_paid ? 'active' : 'pending',
+          payment_method: form.payment_method,
+          delivery_preference: form.delivery_preference,
+          preferred_pickup_point_id: form.delivery_preference === 'retiro' && form.preferred_pickup_point_id ? form.preferred_pickup_point_id : null,
+        })
+        .select('id')
+        .single()
+
+      if (subErr || !subData) {
+        setLoading(false)
+        const trace = 'tr-sb-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+        setToast({
+          message: `Cliente registrado, pero no se pudo crear la suscripción: ${subErr?.message || 'Error desconocido'}.`,
+          type: 'error',
+          traceId: trace
+        })
+        return
+      }
+
+      if (form.payment_method === 'mercadopago') {
+        try {
+          const res = await fetch('/api/mp/create-subscription', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_id: clientData.id, subscription_id: subData.id }),
+          })
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}))
+            throw new Error(errData.error || 'Error al generar preaprobación de MercadoPago')
+          }
+          const mpData = await res.json()
+          setMpLink(mpData.mp_link ?? null)
+        } catch (mpErr: any) {
+          setLoading(false)
+          const trace = 'tr-mp-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+          setToast({
+            message: `Suscripción creada, pero falló el enlace de MercadoPago: ${mpErr.message || 'Error de red o MercadoPago'}.`,
+            type: 'error',
+            traceId: trace
+          })
+          return
+        }
+      } else if (form.payment_method === 'transferencia' && form.already_paid) {
+        try {
+          const res = await fetch('/api/payments/manual', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscription_id: subData.id, amount: precio }),
+          })
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}))
+            throw new Error(errData.error || 'Error al registrar el pago de la transferencia')
+          }
+        } catch (payErr: any) {
+          setLoading(false)
+          const trace = 'tr-py-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+          setToast({
+            message: `Suscripción creada, pero no se pudo asentar el pago manual: ${payErr.message || 'Error de red'}.`,
+            type: 'error',
+            traceId: trace
+          })
+          return
+        }
+      }
+
+      setCreatedClient(clientData)
+      setLoading(false)
+      setStep(2)
+    } catch (err: any) {
+      setLoading(false)
+      const trace = 'tr-gl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `Ocurrió un error inesperado al procesar la suscripción: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    }
   }
 
   async function copyLink() {
@@ -178,6 +268,17 @@ export default function NewSubscriptionPageClient() {
         bankConfig
       )
     : ''
+
+  const PLAN_LIMITS = {
+    mini: 5,
+    grow: 50,
+    pro: 200,
+  }
+
+  const limit = PLAN_LIMITS[orgPlan]
+  const limitReached = activeSubsCount >= limit
+  const progressPercent = Math.min(100, (activeSubsCount / limit) * 100)
+  const targetPlan = orgPlan === 'mini' ? 'grow' : 'pro'
 
   return (
     <>
@@ -203,21 +304,115 @@ export default function NewSubscriptionPageClient() {
           {/* Body */}
           <div className="nsub-body">
             {step === 1 ? (
-              <div className="nsub-panels">
-                {/* LEFT — datos personales + dirección */}
-                <div className="nsub-panel">
-                  <p className="nsub-section-label">Datos personales</p>
-                  <div className="nsub-grid-3">
-                    <Field label="Nombre completo *" error={errors.name}>
-                      <input className={`input ${errors.name ? 'invalid' : ''}`} value={form.name} onChange={e => set('name', e.target.value)} placeholder="Camila Rodríguez" />
-                    </Field>
-                    <Field label="Email *" error={errors.email}>
-                      <input className={`input ${errors.email ? 'invalid' : ''}`} value={form.email} onChange={e => set('email', e.target.value)} placeholder="cami@gmail.com" />
-                    </Field>
-                    <Field label="Teléfono">
-                      <input className="input" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+54 9 11 5555-5555" />
-                    </Field>
+              checkingPlan ? (
+                <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--text-3)' }}>
+                  <div className="spinner" style={{ margin: '0 auto 12px' }} />
+                  <p style={{ fontSize: 13.5 }}>Verificando límites del plan...</p>
+                </div>
+              ) : limitReached ? (
+                <div style={{
+                  padding: '32px 24px',
+                  borderRadius: 12,
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  boxShadow: 'var(--shadow-md)',
+                  textAlign: 'center',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 20,
+                  maxWidth: 580,
+                  margin: '20px auto',
+                  animation: 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                }}>
+                  <div style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: '50%',
+                    background: 'var(--warning-bg)',
+                    color: 'var(--warning)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    border: '1px solid rgba(184, 134, 11, 0.15)',
+                  }}>
+                    <IconLock size={26} />
                   </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <h3 className="serif" style={{ fontSize: 22, margin: 0, color: 'var(--text)' }}>
+                      Límite de suscripciones alcanzado
+                    </h3>
+                    <p style={{ color: 'var(--text-2)', fontSize: 14.5, margin: 0, lineHeight: 1.6, maxWidth: '42ch' }}>
+                      Tu organización está en el plan <strong style={{ textTransform: 'capitalize' }}>{orgPlan}</strong> y ha alcanzado el límite de <strong>{limit}</strong> suscripciones activas.
+                    </p>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div style={{ width: '100%', maxWidth: 360, background: 'var(--bg)', padding: '16px', borderRadius: 8, border: '1px solid var(--border)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontWeight: 600, color: 'var(--text-2)', marginBottom: 8 }}>
+                      <span>Suscripciones Activas</span>
+                      <span>{activeSubsCount} / {limit}</span>
+                    </div>
+                    <div style={{ width: '100%', height: 8, background: 'var(--border, #e2e8f0)', borderRadius: 4, overflow: 'hidden' }}>
+                      <div style={{
+                        width: `${progressPercent}%`,
+                        height: '100%',
+                        background: 'var(--accent)',
+                        borderRadius: 4,
+                        transition: 'width 0.5s ease',
+                      }} />
+                    </div>
+                  </div>
+
+                  <p style={{ fontSize: 13.5, color: 'var(--text-2)', maxWidth: '42ch', margin: '0 0 10px', lineHeight: 1.5 }}>
+                    Para seguir sumando clientes y expandir tu tostaduría, podés actualizar tu suscripción a un plan superior en cualquier momento.
+                  </p>
+
+                  <div style={{ display: 'flex', gap: 12, width: '100%', maxWidth: 360, flexDirection: 'column' }}>
+                    <Link
+                      href={`/contacto?plan=${targetPlan}&upgrade=true`}
+                      className="btn primary"
+                      style={{
+                        padding: '12px 20px',
+                        fontSize: 14,
+                        fontWeight: 600,
+                        justifyContent: 'center',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}
+                    >
+                      Contactarnos
+                    </Link>
+                    <Link
+                      href="/clients"
+                      className="btn ghost"
+                      style={{
+                        padding: '10px 20px',
+                        fontSize: 13,
+                        justifyContent: 'center',
+                      }}
+                    >
+                      Volver a clientes
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+                <div className="nsub-panels">
+                  {/* LEFT — datos personales + dirección */}
+                  <div className="nsub-panel">
+                    <p className="nsub-section-label">Datos personales</p>
+                    <div className="nsub-grid-3">
+                      <Field label="Nombre completo *" error={errors.name}>
+                        <input className={`input ${errors.name ? 'invalid' : ''}`} value={form.name} onChange={e => set('name', e.target.value)} placeholder="Camila Rodríguez" />
+                      </Field>
+                      <Field label="Email *" error={errors.email}>
+                        <input className={`input ${errors.email ? 'invalid' : ''}`} value={form.email} onChange={e => set('email', e.target.value)} placeholder="cami@gmail.com" />
+                      </Field>
+                      <Field label="Teléfono">
+                        <input className="input" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+54 9 11 5555-5555" />
+                      </Field>
+                    </div>
 
                   <p className="nsub-section-label" style={{ marginTop: 12 }}>Modalidad de entrega</p>
                   <div className="carrier-grid" style={{ gridTemplateColumns: '1fr 1fr', marginBottom: 12 }}>
@@ -412,7 +607,7 @@ export default function NewSubscriptionPageClient() {
                   </div>
                 </div>
               </div>
-            ) : (
+            )) : (
               /* Step 2 */
               <div className="nsub-success">
                 <div className="success-banner" style={{ marginBottom: 14 }}>
@@ -489,6 +684,14 @@ export default function NewSubscriptionPageClient() {
           </div>
         </div>
       </div>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          traceId={toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </>
   )
 }

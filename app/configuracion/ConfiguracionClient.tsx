@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { IconMapPin, IconBuildingBank, IconBuildingStore, IconPackage, IconKey, IconUsers } from '@tabler/icons-react'
 import PlansClient from './PlansClient'
 import PuntosRetiroClient from './PuntosRetiroClient'
@@ -10,6 +10,7 @@ import MercadoPagoClient from './MercadoPagoClient'
 import TeamClient from './TeamClient'
 import type { PickupPoint, BankConfig, BusinessConfig } from '@/lib/types'
 import type { OrgRole } from '@/lib/org'
+import Link from 'next/link'
 
 type Tab = 'negocio' | 'planes' | 'pickup-points' | 'bank' | 'mercadopago' | 'equipo'
 
@@ -34,6 +35,25 @@ interface Props {
 export default function ConfiguracionClient({ initialPickupPoints, initialBankConfig, initialBusinessConfig, role }: Props) {
   const visibleTabs = TABS.filter(t => !t.adminOnly || role === 'admin')
   const [tab, setTab] = useState<Tab>(visibleTabs[0]?.id ?? 'pickup-points')
+  const [plan, setPlan] = useState<'mini' | 'grow' | 'pro' | null>(null)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const cached = window.sessionStorage.getItem('sidebar:plan')
+      if (cached === 'mini' || cached === 'grow' || cached === 'pro') {
+        setPlan(cached)
+      }
+    }
+    fetch('/api/me/role')
+      .then(r => r.json())
+      .then(({ plan: p }) => {
+        if (p) {
+          setPlan(p)
+          try { window.sessionStorage.setItem('sidebar:plan', p) } catch {}
+        }
+      })
+      .catch(() => {})
+  }, [])
 
   return (
     <div className="content config-content">
@@ -41,19 +61,27 @@ export default function ConfiguracionClient({ initialPickupPoints, initialBankCo
 
         {/* Nav lateral */}
         <div className="card config-sidenav">
-          {visibleTabs.map(t => (
-            <button
-              key={t.id}
-              className={`config-nav-btn ${tab === t.id ? 'active' : ''}`}
-              onClick={() => setTab(t.id)}
-            >
-              <span className="config-nav-icon">{t.icon}</span>
-              <span className="config-nav-text">
-                <span className="config-nav-label">{t.label}</span>
-                <span className="config-nav-desc">{t.desc}</span>
-              </span>
-            </button>
-          ))}
+          {visibleTabs.map(t => {
+            return (
+              <button
+                key={t.id}
+                className={`config-nav-btn ${tab === t.id ? 'active' : ''}`}
+                onClick={() => setTab(t.id)}
+              >
+                <span className="config-nav-icon">
+                  {t.icon}
+                </span>
+                <span className="config-nav-text" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                  <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left' }}>
+                    <span className="config-nav-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      {t.label}
+                    </span>
+                    <span className="config-nav-desc">{t.desc}</span>
+                  </span>
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         {/* Contenido */}

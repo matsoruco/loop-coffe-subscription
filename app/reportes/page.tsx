@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/server'
 import { hasSupabaseEnv } from '@/lib/supabase/config'
 import { getOrgMembership } from '@/lib/org'
 import ReportesClient from './ReportesClient'
+import { IconLock } from '@tabler/icons-react'
+import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 
@@ -44,6 +46,7 @@ export default async function ReportesPage() {
     .flatMap((c: { subscriptions: { status: string }[] }) => c.subscriptions)
     .filter(s => s.status === 'failed').length
   const clientsCount = (clients ?? []).length
+
 
   const allSubs = subscriptions ?? []
   const active = allSubs.filter(s => s.status === 'active').length

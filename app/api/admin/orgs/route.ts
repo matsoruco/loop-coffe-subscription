@@ -16,7 +16,7 @@ export async function GET() {
 
   const { data: orgs } = await admin
     .from('organizations')
-    .select('id, name, slug, status, created_at, billing_status, paid_until, billing_notes')
+    .select('id, name, slug, status, created_at, billing_status, paid_until, billing_notes, plan')
     .order('created_at', { ascending: false })
 
   if (!orgs?.length) return NextResponse.json({ orgs: [] })
@@ -82,8 +82,9 @@ const updateSchema = z.object({
   billing_status: z.enum(['up_to_date', 'overdue', 'free']).optional(),
   paid_until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
   billing_notes: z.string().max(2000).nullable().optional(),
+  plan: z.enum(['mini', 'grow', 'pro']).optional(),
 }).refine(
-  v => v.status !== undefined || v.billing_status !== undefined || v.paid_until !== undefined || v.billing_notes !== undefined,
+  v => v.status !== undefined || v.billing_status !== undefined || v.paid_until !== undefined || v.billing_notes !== undefined || v.plan !== undefined,
   { message: 'Sin campos para actualizar' }
 )
 
@@ -102,6 +103,7 @@ export async function PATCH(request: NextRequest) {
   if (data.billing_status !== undefined) update.billing_status = data.billing_status
   if (data.paid_until !== undefined) update.paid_until = data.paid_until
   if (data.billing_notes !== undefined) update.billing_notes = data.billing_notes
+  if (data.plan !== undefined) update.plan = data.plan
 
   // Si se está activando la organización, obtenemos su nombre y miembros para notificarles
   let shouldNotify = false
@@ -168,7 +170,7 @@ export async function PATCH(request: NextRequest) {
       metadata: { new_status: data.status },
     })
   }
-  if (data.billing_status !== undefined || data.paid_until !== undefined || data.billing_notes !== undefined) {
+  if (data.billing_status !== undefined || data.paid_until !== undefined || data.billing_notes !== undefined || data.plan !== undefined) {
     await logAudit(admin, {
       orgId: data.orgId,
       userId: null,
@@ -179,6 +181,7 @@ export async function PATCH(request: NextRequest) {
       metadata: {
         billing_status: data.billing_status,
         paid_until: data.paid_until,
+        plan: data.plan,
         billing_notes: data.billing_notes ? '(set)' : undefined,
       },
     })

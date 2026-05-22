@@ -608,6 +608,11 @@ a { color: var(--accent); text-decoration: none; }
 /* Toast */
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--surface); color: var(--text); padding: 10px 18px; border-radius: 999px; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-strong); box-shadow: var(--shadow-lg); z-index: 100; font-weight: 500; pointer-events: none; }
 .toast svg { width: 17px; height: 17px; color: var(--accent); }
+.toast.toast-error { border-color: rgba(192, 57, 43, 0.35); background: var(--surface); color: var(--danger); pointer-events: auto; border-radius: 12px; max-width: min(420px, 90vw); font-weight: 500; box-shadow: 0 10px 30px rgba(192, 57, 43, 0.12), var(--shadow-lg); align-items: flex-start; padding: 12px 16px; }
+.toast.toast-error svg { color: var(--danger); margin-top: 1px; }
+.toast.toast-error a { color: var(--danger); text-decoration: underline; font-weight: 600; cursor: pointer; transition: color 100ms; }
+.toast.toast-error a:hover { color: #8e281b; }
+
 
 /* ─── Envíos section ─── */
 .envios-tabs { display: flex; gap: 0; margin-bottom: 18px; border-bottom: 1px solid var(--border); overflow-x: auto; -webkit-overflow-scrolling: touch; }

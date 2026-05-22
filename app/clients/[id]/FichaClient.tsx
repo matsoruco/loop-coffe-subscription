@@ -59,7 +59,7 @@ export default function FichaClient({ client, payments, shipments }: Props) {
   const [notes, setNotes] = useState(client.internal_notes ?? '')
   const [savedAt, setSavedAt] = useState<Date | null>(null)
   const [showTracking, setShowTracking] = useState(false)
-  const [toast, setToast] = useState('')
+  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [generatingLink, setGeneratingLink] = useState(false)
   const [pausing, setPausing] = useState(false)
@@ -91,47 +91,93 @@ export default function FichaClient({ client, payments, shipments }: Props) {
   async function eliminarCliente() {
     if (!confirm(`¿Eliminar a ${localClient.name}? Podés restaurarlo desde Auditoría.`)) return
     setDeleting(true)
-    await fetch(`/api/clients/${client.id}`, { method: 'DELETE' })
-    router.push('/clients')
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error del servidor al eliminar')
+      }
+      router.push('/clients')
+    } catch (err: any) {
+      setDeleting(false)
+      const trace = 'tr-del-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo eliminar el cliente: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    }
   }
 
   async function markDelivered(shipment: Shipment) {
     setDeliveringId(shipment.id)
-    const res = await fetch(`/api/shipments/${shipment.id}`, { method: 'PATCH' })
-    const { shipment: updated } = await res.json()
-    if (updated) {
-      setLocalShipments(prev => prev.map(s => s.id === updated.id ? updated : s))
-      setToast('Envío marcado como entregado')
-      if (localClient.phone && localSub) {
-        const plan = planLabel(localSub.weight, localSub.grind_type, localSub.frequency)
-        let msg = ''
-        const isPickup = shipment.carrier === 'Punto de retiro'
-        if (isPickup && shipment.pickup_points) {
-          const pt = shipment.pickup_points
-          msg = whatsappPickupReadyMsg(localClient.name, plan, pt.name, pt.address, pt.hours)
-        } else {
-          msg = whatsappDeliveredMsg(localClient.name, plan)
-        }
-        if (msg) setWaConfirm({ title: isPickup ? 'Listo para retirar' : 'Entrega registrada', message: msg })
+    try {
+      const res = await fetch(`/api/shipments/${shipment.id}`, { method: 'PATCH' })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error al actualizar el envío')
       }
+      const { shipment: updated } = await res.json()
+      if (updated) {
+        setLocalShipments(prev => prev.map(s => s.id === updated.id ? updated : s))
+        setToast('Envío marcado como entregado')
+        if (localClient.phone && localSub) {
+          const plan = planLabel(localSub.weight, localSub.grind_type, localSub.frequency)
+          let msg = ''
+          const isPickup = shipment.carrier === 'Punto de retiro'
+          if (isPickup && shipment.pickup_points) {
+            const pt = shipment.pickup_points
+            msg = whatsappPickupReadyMsg(localClient.name, plan, pt.name, pt.address, pt.hours)
+          } else {
+            msg = whatsappDeliveredMsg(localClient.name, plan)
+          }
+          if (msg) setWaConfirm({ title: isPickup ? 'Listo para retirar' : 'Entrega registrada', message: msg })
+        }
+      } else {
+        throw new Error('No se recibió la actualización del envío')
+      }
+    } catch (err: any) {
+      const trace = 'tr-sh-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo marcar como entregado: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setDeliveringId(null)
     }
-    setDeliveringId(null)
   }
 
   async function generateLink() {
     if (!sub) return
     setGeneratingLink(true)
-    const res = await fetch('/api/mp/create-subscription', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_id: client.id, subscription_id: sub.id }),
-    })
-    const data = await res.json()
-    if (data.mp_link) {
-      setMpLink(data.mp_link)
-      setToast('Link de MercadoPago generado')
+    try {
+      const res = await fetch('/api/mp/create-subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_id: client.id, subscription_id: sub.id }),
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error al conectar con MercadoPago')
+      }
+      const data = await res.json()
+      if (data.mp_link) {
+        setMpLink(data.mp_link)
+        setToast('Link de MercadoPago generado')
+      } else {
+        throw new Error('La respuesta de MercadoPago no contiene el enlace')
+      }
+    } catch (err: any) {
+      const trace = 'tr-mpg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo generar el enlace: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setGeneratingLink(false)
     }
-    setGeneratingLink(false)
   }
 
   async function copyLink() {
@@ -149,6 +195,10 @@ export default function FichaClient({ client, payments, shipments }: Props) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ subscription_id: sub.id, action }),
     })
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}))
+      throw new Error(errData.error || `Fallo al ejecutar acción ${action}`)
+    }
     const data = await res.json()
     return data.status as string | undefined
   }
@@ -156,86 +206,174 @@ export default function FichaClient({ client, payments, shipments }: Props) {
   async function pausar() {
     if (!sub || !localSub) return
     setPausing(true)
-    const newStatus = await callUpdateSub('pause')
-    if (newStatus) setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-    setPausing(false)
-    setToast('Suscripción pausada')
+    try {
+      const newStatus = await callUpdateSub('pause')
+      if (newStatus) {
+        setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
+        setToast('Suscripción pausada')
+      } else {
+        throw new Error('No se recibió la actualización del estado')
+      }
+    } catch (err: any) {
+      const trace = 'tr-pau-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo pausar la suscripción: ${err.message || 'Error desconocido'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setPausing(false)
+    }
   }
 
   async function reactivar() {
     if (!sub || !localSub) return
     setReactivating(true)
-    const newStatus = await callUpdateSub('resume')
-    if (newStatus) setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-    setReactivating(false)
-    setToast('Suscripción reactivada')
+    try {
+      const newStatus = await callUpdateSub('resume')
+      if (newStatus) {
+        setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
+        setToast('Suscripción reactivada')
+      } else {
+        throw new Error('No se recibió la actualización del estado')
+      }
+    } catch (err: any) {
+      const trace = 'tr-rea-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo reactivar la suscripción: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setReactivating(false)
+    }
   }
 
   async function cancelar() {
     if (!sub || !localSub) return
     if (!confirm('¿Cancelar la suscripción? Esta acción no se puede deshacer.')) return
     setCancelling(true)
-    const newStatus = await callUpdateSub('cancel')
-    if (newStatus) setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-    setCancelling(false)
-    setToast('Suscripción cancelada')
+    try {
+      const newStatus = await callUpdateSub('cancel')
+      if (newStatus) {
+        setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
+        setToast('Suscripción cancelada')
+      } else {
+        throw new Error('No se recibió la actualización del estado')
+      }
+    } catch (err: any) {
+      const trace = 'tr-can-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo cancelar la suscripción: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setCancelling(false)
+    }
   }
 
   async function retryPayment() {
     if (!sub) return
     setRetrying(true)
-    // Usar force_renew=true para que el server invalide el link viejo y genere uno nuevo
-    const res = await fetch('/api/mp/create-subscription?force_renew=true', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_id: client.id, subscription_id: sub.id }),
-    })
-    const data = await res.json()
-    if (data.mp_link) {
-      setMpLink(data.mp_link)
-      setLocalSub(prev => prev ? { ...prev, mp_link: data.mp_link } : prev)
-      setToast('Nuevo link de pago generado')
-      // Registrar intento de dunning
-      await fetch('/api/dunning', {
+    try {
+      const res = await fetch('/api/mp/create-subscription?force_renew=true', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subscription_id: sub.id, channel: 'whatsapp' }),
+        body: JSON.stringify({ client_id: client.id, subscription_id: sub.id }),
       })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error al generar nuevo link de pago')
+      }
+      const data = await res.json()
+      if (data.mp_link) {
+        setMpLink(data.mp_link)
+        setLocalSub(prev => prev ? { ...prev, mp_link: data.mp_link } : prev)
+        setToast('Nuevo link de pago generado')
+        await fetch('/api/dunning', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subscription_id: sub.id, channel: 'whatsapp' }),
+        })
+      } else {
+        throw new Error('La respuesta de MercadoPago no contiene el enlace')
+      }
+    } catch (err: any) {
+      const trace = 'tr-ret-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo generar nuevo link: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setRetrying(false)
     }
-    setRetrying(false)
   }
 
   async function registerManualPayment() {
     if (!localSub) return
     setRegisteringPayment(true)
-    const res = await fetch('/api/payments/manual', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription_id: localSub.id, amount: localSub.price }),
-    })
-    const data = await res.json()
-    if (data.payment) {
-      setLocalPayments(prev => [data.payment, ...prev])
-      setLocalSub(prev => prev ? { ...prev, status: 'active' } : prev)
-      setToast('Pago registrado correctamente')
+    try {
+      const res = await fetch('/api/payments/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription_id: localSub.id, amount: localSub.price }),
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error al registrar pago manual')
+      }
+      const data = await res.json()
+      if (data.payment) {
+        setLocalPayments(prev => [data.payment, ...prev])
+        setLocalSub(prev => prev ? { ...prev, status: 'active' } : prev)
+        setToast('Pago registrado correctamente')
+      } else {
+        throw new Error('La respuesta no contiene el pago registrado')
+      }
+    } catch (err: any) {
+      const trace = 'tr-man-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudo registrar el pago: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setRegisteringPayment(false)
     }
-    setRegisteringPayment(false)
   }
 
   async function saveEdit() {
     setEditSaving(true)
-    const res = await fetch(`/api/clients/${client.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(editForm),
-    })
-    const data = await res.json()
-    if (data.client) {
-      setLocalClient(data.client)
-      setToast('Datos actualizados')
-      setShowEdit(false)
+    try {
+      const res = await fetch(`/api/clients/${client.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(editForm),
+      })
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Error al guardar los cambios del cliente')
+      }
+      const data = await res.json()
+      if (data.client) {
+        setLocalClient(data.client)
+        setToast('Datos actualizados')
+        setShowEdit(false)
+      } else {
+        throw new Error('La respuesta no contiene los datos del cliente actualizados')
+      }
+    } catch (err: any) {
+      const trace = 'tr-sav-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      setToast({
+        message: `No se pudieron guardar los cambios: ${err.message || 'Error de red'}.`,
+        type: 'error',
+        traceId: trace
+      })
+    } finally {
+      setEditSaving(false)
     }
-    setEditSaving(false)
   }
 
   const handleNotesChange = useCallback((val: string) => {
@@ -639,7 +777,14 @@ export default function FichaClient({ client, payments, shipments }: Props) {
         />
       )}
 
-      {toast && <Toast message={toast} onDone={() => setToast('')} />}
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </>
   )
 }

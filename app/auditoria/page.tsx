@@ -5,6 +5,8 @@ import Sidebar from '@/components/Sidebar'
 import TopBar from '@/components/TopBar'
 import AuditoriaClient from './AuditoriaClient'
 import { hasSupabaseEnv } from '@/lib/supabase/config'
+import { IconLock } from '@tabler/icons-react'
+import Link from 'next/link'
 
 export const dynamic = 'force-dynamic'
 

@@ -36,14 +36,21 @@ export async function PUT(request: NextRequest) {
   if (error) return error
 
   const supabase = await createClient()
+  const org = await getOrgForUser(supabase)
+
+  if (!org) {
+    return NextResponse.json({ error: 'No autorizado o no pertenece a una organización' }, { status: 401 })
+  }
 
   const { data: existing } = await supabase
     .from('business_config')
     .select('id')
+    .eq('org_id', org.id)
     .limit(1)
     .maybeSingle()
 
   const payload = {
+    org_id: org.id,
     business_name: body.business_name,
     tagline: body.tagline ?? null,
     address: body.address ?? null,
@@ -59,6 +66,7 @@ export async function PUT(request: NextRequest) {
       .from('business_config')
       .update(payload)
       .eq('id', existing.id)
+      .eq('org_id', org.id)
       .select('*')
       .single()
 

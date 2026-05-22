@@ -78,13 +78,42 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="steps-sec">
+        <div className="wrap">
+          <span className="eyebrow">
+            <span className="dot"></span>¿Cómo empezamos?
+          </span>
+          <h2>
+            Tu portal listo en <span className="amber">3 pasos.</span>
+          </h2>
+
+          <div className="steps-grid">
+            <div className="step-card">
+              <span className="step-num">01 · El contacto</span>
+              <h3>Hablemos</h3>
+              <p>Agendamos una charla breve para conocer tu negocio.</p>
+            </div>
+            <div className="step-card">
+              <span className="step-num">02 · La migración</span>
+              <h3>Configuración</h3>
+              <p>Armamos tu portal a medida y migramos todos tus suscriptores actuales desde tus planillas sin costo.</p>
+            </div>
+            <div className="step-card">
+              <span className="step-num">03 · El despegue</span>
+              <h3>Más café</h3>
+              <p>¡Listo! Tus cobros se automatizan, generás envíos en un click y te enfocás en tostar excelente café.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="precios" className="pricing-sec">
         <div className="wrap">
           <h2>
             Planes simples. <span className="dim">Sin sorpresas.</span>
           </h2>
           <p className="sub">
-            Sin comisiones por venta. Sin contrato de permanencia. Cancelás cuando quieras.
+            Aprovechá un <strong className="marker-highlight">30% OFF por lanzamiento</strong>. Sin comisiones por venta, sin contrato de permanencia.
           </p>
 
           <div className="price-grid">
@@ -92,10 +121,16 @@ export default function LandingPage() {
               <div className="head">
                 <span className="name">Mini</span>
               </div>
-              <div className="price">
-                <span className="currency">ARS$</span>
-                <span className="amount">X</span>
-                <span className="per">/ mes</span>
+              <div className="price-container">
+                <div className="price-old">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">71.999</span>
+                </div>
+                <div className="price">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">49.999</span>
+                  <span className="per">/ mes</span>
+                </div>
               </div>
               <ul>
                 <li>Hasta 5 suscripciones</li>
@@ -106,7 +141,7 @@ export default function LandingPage() {
                 <li>Soporte prioritario</li>
               </ul>
               <div className="cta">
-                <Link href="/signup" className="btn primary">
+                <Link href="/contacto?plan=mini" className="btn primary">
                   Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
@@ -115,11 +150,18 @@ export default function LandingPage() {
             <div className="price-card featured">
               <div className="head">
                 <span className="name">Grow</span>
+                <span className="badge-promo featured-badge">Recomendado</span>
               </div>
-              <div className="price">
-                <span className="currency">ARS$</span>
-                <span className="amount">X</span>
-                <span className="per">/ mes</span>
+              <div className="price-container">
+                <div className="price-old">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">106.999</span>
+                </div>
+                <div className="price">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">74.999</span>
+                  <span className="per">/ mes</span>
+                </div>
               </div>
               <p className="includes">Todo lo de Mini, y además:</p>
               <ul>
@@ -128,7 +170,7 @@ export default function LandingPage() {
                 <li>Puntos de retiro configurables</li>
               </ul>
               <div className="cta">
-                <Link href="/signup" className="btn primary">
+                <Link href="/contacto?plan=grow" className="btn primary">
                   Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
@@ -138,10 +180,16 @@ export default function LandingPage() {
               <div className="head">
                 <span className="name">Pro</span>
               </div>
-              <div className="price">
-                <span className="currency">ARS$</span>
-                <span className="amount">X</span>
-                <span className="per">/ mes</span>
+              <div className="price-container">
+                <div className="price-old">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">169.999</span>
+                </div>
+                <div className="price">
+                  <span className="currency">ARS$</span>
+                  <span className="amount">119.999</span>
+                  <span className="per">/ mes</span>
+                </div>
               </div>
               <p className="includes">Todo lo de Grow, y además:</p>
               <ul>
@@ -149,25 +197,11 @@ export default function LandingPage() {
                 <li>Acceso anticipado a nuevas funciones</li>
               </ul>
               <div className="cta">
-                <Link href="/signup" className="btn primary">
+                <Link href="/contacto?plan=pro" className="btn primary">
                   Empezar ahora <span className="arrow">→</span>
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="closer">
-        <div className="wrap">
-          <h2>
-            Probá el <span className="amber">demo.</span>
-          </h2>
-          <p>Es la app real con datos de prueba. Tocá lo que quieras. Sin compromiso.</p>
-          <div>
-            <Link href="/demo" className="btn primary btn-lg">
-              Abrir demo <span className="arrow">→</span>
-            </Link>
           </div>
         </div>
       </section>

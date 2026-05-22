@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 
 export default function ContactoPage() {
@@ -11,6 +11,27 @@ export default function ContactoPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [submittedEmail, setSubmittedEmail] = useState('')
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      const plan = params.get('plan')
+      const isUpgrade = params.get('upgrade') === 'true'
+      const isError = params.get('error') === 'true'
+      const traceId = params.get('traceId')
+
+      if (isError) {
+        setMessage(`¡Hola! Ocurrió un error inesperado al utilizar el sistema (Trace ID: ${traceId || 'no provisto'}). Me gustaría recibir asistencia técnica para resolverlo.`)
+      } else if (plan) {
+        const planName = plan.charAt(0).toUpperCase() + plan.slice(1)
+        if (isUpgrade) {
+          setMessage(`¡Hola! Me interesa Loop. Escribo porque me gustaría hacer un upgrade de mi plan actual al plan ${planName}.`)
+        } else {
+          setMessage(`¡Hola! Me interesa sumarme a Loop con el plan ${planName}.`)
+        }
+      }
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()

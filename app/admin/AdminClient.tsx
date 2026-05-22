@@ -27,6 +27,7 @@ interface Org {
   failed_subs: number
   mrr: number
   last_payment_at: string | null
+  plan?: 'mini' | 'grow' | 'pro'
 }
 
 interface OrgMember {
@@ -74,6 +75,18 @@ function billingBadge(o: Org): { label: string; color: string; bg: string } {
     return { label: 'Atrasado', color: '#fff', bg: 'var(--danger, #e53e3e)' }
   }
   return { label: 'Al día', color: '#fff', bg: 'var(--success, #16a34a)' }
+}
+
+function planBadge(p: 'mini' | 'grow' | 'pro'): { label: string; color: string; bg: string; border?: string; gradient?: string } {
+  if (p === 'mini') return { label: 'Mini', color: '#475569', bg: '#f1f5f9', border: '1px solid #cbd5e1' }
+  if (p === 'grow') return { label: 'Grow', color: '#1e3a8a', bg: '#eff6ff', border: '1px solid #bfdbfe' }
+  return {
+    label: '★ Pro',
+    color: '#78350f',
+    bg: '#fef3c7',
+    border: '1px solid #fde68a',
+    gradient: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)'
+  }
 }
 
 function isOverdue(o: Org): boolean {
@@ -285,6 +298,7 @@ function OrgsTab({ orgs, onSelect }: { orgs: Org[]; onSelect: (id: string) => vo
               <tr style={{ background: 'var(--bg-2)', textAlign: 'left' }}>
                 <Th>Negocio</Th>
                 <Th>Estado</Th>
+                <Th>Plan</Th>
                 <Th>Pago SaaS</Th>
                 <Th>Paga hasta</Th>
                 <Th right>Usuarios</Th>
@@ -297,6 +311,7 @@ function OrgsTab({ orgs, onSelect }: { orgs: Org[]; onSelect: (id: string) => vo
             <tbody>
               {filtered.map(o => {
                 const bb = billingBadge(o)
+                const pb = planBadge(o.plan ?? 'grow')
                 return (
                   <tr key={o.id} style={{ borderTop: '1px solid var(--border)', cursor: 'pointer' }} onClick={() => onSelect(o.id)}>
                     <td style={{ padding: '10px 12px' }}>
@@ -305,6 +320,12 @@ function OrgsTab({ orgs, onSelect }: { orgs: Org[]; onSelect: (id: string) => vo
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <Pill color={statusColor(o.status)}>{statusLabel(o.status)}</Pill>
+                    </td>
+                    <td style={{ padding: '10px 12px' }}>
+                      <span style={{
+                        fontSize: 11, fontWeight: 600, padding: '2px 8px',
+                        background: pb.gradient || pb.bg, color: pb.color, border: pb.border, borderRadius: 4,
+                      }}>{pb.label}</span>
                     </td>
                     <td style={{ padding: '10px 12px' }}>
                       <span style={{
@@ -361,13 +382,15 @@ function OrgDetailDrawer({ org, onClose, onChanged }: { org: Org; onClose: () =>
   const [billingStatus, setBillingStatus] = useState<BillingStatus>(org.billing_status)
   const [paidUntil, setPaidUntil] = useState<string>(org.paid_until ?? '')
   const [notes, setNotes] = useState<string>(org.billing_notes ?? '')
+  const [selectedPlan, setSelectedPlan] = useState<'mini' | 'grow' | 'pro'>(org.plan ?? 'grow')
   const [savingBilling, setSavingBilling] = useState(false)
 
   useEffect(() => {
     setBillingStatus(org.billing_status)
     setPaidUntil(org.paid_until ?? '')
     setNotes(org.billing_notes ?? '')
-  }, [org.id, org.billing_status, org.paid_until, org.billing_notes])
+    setSelectedPlan(org.plan ?? 'grow')
+  }, [org.id, org.billing_status, org.paid_until, org.billing_notes, org.plan])
 
   useEffect(() => {
     fetch(`/api/admin/orgs/${org.id}/members`).then(r => r.json()).then(d => setMembers(d.members ?? []))
@@ -395,6 +418,7 @@ function OrgDetailDrawer({ org, onClose, onChanged }: { org: Org; onClose: () =>
         billing_status: billingStatus,
         paid_until: paidUntil || null,
         billing_notes: notes || null,
+        plan: selectedPlan,
       }),
     })
     setSavingBilling(false)
@@ -487,33 +511,68 @@ function OrgDetailDrawer({ org, onClose, onChanged }: { org: Org; onClose: () =>
           </div>
         </Section>
 
-        {/* Billing */}
-        <Section title="Pago del SaaS (manual)">
-          <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+        {/* Billing & Plan */}
+        <Section title="Plan y Facturación SaaS">
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ display: 'block', fontSize: 11, color: 'var(--text-3)', marginBottom: 6 }}>Plan Contratado</label>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {(['mini', 'grow', 'pro'] as const).map(p => {
+                const pb = planBadge(p)
+                const isSelected = selectedPlan === p
+                return (
+                  <label key={p} style={{
+                    flex: 1, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 12px',
+                    border: isSelected ? `2px solid ${pb.color}` : '1px solid var(--border)',
+                    borderRadius: 8, fontSize: 13, cursor: 'pointer',
+                    background: isSelected ? pb.gradient || pb.bg : 'transparent',
+                    color: isSelected ? pb.color : 'var(--text)',
+                    fontWeight: isSelected ? 600 : 400,
+                    transition: 'all 0.15s ease',
+                    boxShadow: isSelected ? '0 2px 4px rgba(0,0,0,0.05)' : 'none',
+                  }}>
+                    <input
+                      type="radio"
+                      name="selectedPlan"
+                      checked={selectedPlan === p}
+                      onChange={() => setSelectedPlan(p)}
+                      style={{ margin: 0 }}
+                    />
+                    <span style={{ flex: 1, textAlign: 'center' }}>{pb.label}</span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+
+          <label style={{ display: 'block', fontSize: 11, color: 'var(--text-3)', marginBottom: 6 }}>Estado del Pago</label>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
             {(['up_to_date', 'overdue', 'free'] as const).map(bs => (
               <label key={bs} style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 10px',
+                flex: 1, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 12px',
                 border: `1px solid ${billingStatus === bs ? 'var(--terracotta)' : 'var(--border)'}`,
                 borderRadius: 6, fontSize: 12, cursor: 'pointer',
                 background: billingStatus === bs ? 'var(--terracotta-soft, #f5ede8)' : 'transparent',
+                transition: 'all 0.15s ease',
               }}>
                 <input type="radio" name="bs" checked={billingStatus === bs} onChange={() => setBillingStatus(bs)} style={{ margin: 0 }} />
-                {bs === 'up_to_date' ? 'Al día' : bs === 'overdue' ? 'Atrasado' : 'Gratis'}
+                <span style={{ flex: 1, textAlign: 'center' }}>
+                  {bs === 'up_to_date' ? 'Al día' : bs === 'overdue' ? 'Atrasado' : 'Gratis'}
+                </span>
               </label>
             ))}
           </div>
-          <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+          <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
             <div style={{ flex: 1 }}>
               <label style={{ display: 'block', fontSize: 11, color: 'var(--text-3)', marginBottom: 4 }}>Paga hasta</label>
               <input type="date" className="input" value={paidUntil} onChange={e => setPaidUntil(e.target.value)} style={{ width: '100%' }} />
             </div>
           </div>
-          <div style={{ marginBottom: 10 }}>
-            <label style={{ display: 'block', fontSize: 11, color: 'var(--text-3)', marginBottom: 4 }}>Notas</label>
+          <div style={{ marginBottom: 12 }}>
+            <label style={{ display: 'block', fontSize: 11, color: 'var(--text-3)', marginBottom: 4 }}>Notas de Facturación</label>
             <textarea className="input" value={notes} onChange={e => setNotes(e.target.value)} rows={2} style={{ width: '100%', resize: 'vertical' }} placeholder="Detalles del cobro, comprobante, etc." />
           </div>
-          <button className="btn primary" style={{ padding: '6px 14px', fontSize: 13 }} disabled={savingBilling} onClick={saveBilling}>
-            {savingBilling ? 'Guardando…' : 'Guardar pago'}
+          <button className="btn primary" style={{ padding: '8px 18px', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 6 }} disabled={savingBilling} onClick={saveBilling}>
+            {savingBilling ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </Section>
 

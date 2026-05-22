@@ -313,7 +313,7 @@
 }
 .landing-root .price-card .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 20px;
@@ -334,6 +334,65 @@
   padding: 3px 9px;
   border: 1px solid rgba(255, 255, 255, 0.36);
   border-radius: 4px;
+}
+.landing-root .price-card .head .badge-promo {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #2E3DAE;
+  background: #FFD166; /* Color manteca/dorado vibrante */
+  padding: 3px 8px;
+  border-radius: 9999px;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+.landing-root .price-card .head .badge-promo.featured-badge {
+  background: #FFFFFF;
+  color: #2E3DAE;
+}
+.landing-root .marker-highlight {
+  background: #FFFFFF !important;
+  color: #2E3DAE !important;
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+.landing-root .price-card .price-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.landing-root .price-card .price-old {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 18px;
+  color: var(--text-3);
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.landing-root .price-card .price-old .currency {
+  font-size: 13px;
+  font-family: var(--font-geist-mono), monospace;
+  color: var(--text-3);
+}
+.landing-root .price-card .price-old .amount {
+  font-family: var(--font-geist), sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.landing-root .price-card .price-old .discount-pill {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: #FFD166;
+  text-decoration: none !important;
+  display: inline-block;
+  margin-left: 6px;
+  text-transform: uppercase;
 }
 .landing-root .price-card .price {
   display: flex;
@@ -413,32 +472,89 @@
   margin-top: 4px;
 }
 
-/* ─── CLOSER ─── */
-.landing-root .closer {
-  padding: 100px 0 120px;
+/* ─── STEPS ─── */
+.landing-root .steps-sec {
+  padding: 80px 0;
   border-top: 1px solid var(--border);
   text-align: center;
 }
-.landing-root .closer h2 {
+.landing-root .steps-sec h2 {
   font-family: -apple-system, sans-serif;
   font-weight: 500;
-  font-size: clamp(36px, 5vw, 60px);
-  line-height: 1.0;
-  letter-spacing: -0.03em;
-  margin: 0 0 18px;
+  font-size: clamp(32px, 4vw, 48px);
+  letter-spacing: -0.028em;
+  line-height: 1.05;
+  margin: 0 0 16px;
   color: var(--text);
   text-wrap: balance;
   max-width: 22ch;
   margin-left: auto;
   margin-right: auto;
 }
-.landing-root .closer h2 .amber { color: #B8C4FF; }
-.landing-root .closer p {
+.landing-root .steps-sec h2 .amber { color: #B8C4FF; }
+.landing-root .steps-sec p {
   color: var(--text-2);
   font-size: 16px;
   max-width: 44ch;
   margin: 0 auto 32px;
   line-height: 1.6;
+}
+
+.landing-root .steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  text-align: left;
+  margin-top: 48px;
+}
+
+.landing-root .step-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.landing-root .step-card:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+.landing-root .step-card .step-num {
+  font-family: "Roboto Mono", monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: #FFFFFF !important;
+  color: #2E3DAE !important;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.landing-root .step-card h3 {
+  font-family: -apple-system, sans-serif;
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--text);
+}
+
+.landing-root .step-card p {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: none;
 }
 
 /* ─── FOOTER ─── */
@@ -548,5 +664,6 @@
   .landing-root .closer { padding: 64px 0; }
   .landing-root .bullets-grid { grid-template-columns: 1fr; gap: 36px; }
   .landing-root .price-grid { grid-template-columns: 1fr; }
+  .landing-root .steps-grid { grid-template-columns: 1fr; gap: 20px; }
   .landing-root .foot-inner { flex-direction: column; gap: 14px; }
 }
