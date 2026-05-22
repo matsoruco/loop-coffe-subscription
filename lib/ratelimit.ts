@@ -47,3 +47,52 @@ export async function checkApiLimit(request: NextRequest): Promise<RateLimitResu
   if (!success) return { limited: true, response: NextResponse.json({ error: 'Too many requests' }, { status: 429 }) }
   return { limited: false }
 }
+
+/** 1 req / 5 min por IP/Sesión — para evitar abuso en envío de correos (contacto, forgot password, etc.) */
+export async function checkEmailLimit(request: NextRequest, prefix: string): Promise<RateLimitResult> {
+  // 1. Validar por cookie de sesión (funciona local y producción, 100% "por sesión")
+  const cookieName = `rl_email_${prefix}`
+  if (request.cookies.has(cookieName)) {
+    return {
+      limited: true,
+      response: NextResponse.json(
+        { error: '¡Ups! Ya enviaste una solicitud hace muy poco. Por favor, esperá 5 minutos antes de volver a intentar.' },
+        { status: 429 }
+      )
+    }
+  }
+
+  // 2. Validar por IP con Upstash Redis si está configurado
+  const upstash = await getUpstash()
+  if (!upstash) return { limited: false }
+
+  const { Ratelimit, redis } = upstash
+  const limiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(1, '5 m'), prefix: `rl:email:${prefix}` })
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const { success } = await limiter.limit(ip)
+
+  if (!success) {
+    return {
+      limited: true,
+      response: NextResponse.json(
+        { error: '¡Ups! Ya enviaste una solicitud hace muy poco. Por favor, esperá 5 minutos antes de volver a intentar.' },
+        { status: 429 }
+      )
+    }
+  }
+  return { limited: false }
+}
+
+/**
+ * Setea una cookie de rate limit por 5 minutos para la sesión actual.
+ */
+export function setEmailLimitCookie(response: NextResponse, prefix: string) {
+  response.cookies.set(`rl_email_${prefix}`, 'true', {
+    maxAge: 300, // 5 minutos en segundos
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+  })
+}
+

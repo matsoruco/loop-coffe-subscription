@@ -4,18 +4,23 @@ import { sendMail } from '@/lib/email/resend'
 import { forgotPasswordEmail, BASE_URL } from '@/lib/email/templates'
 import { z } from 'zod'
 import { parseBody } from '@/lib/api'
+import { checkEmailLimit, setEmailLimitCookie } from '@/lib/ratelimit'
 
 const schema = z.object({ email: z.string().email() })
 
 export async function POST(request: NextRequest) {
+  const limit = await checkEmailLimit(request, 'forgot-password')
+  if (limit.limited) return limit.response
+
   const { data, error } = await parseBody(request, schema)
   if (error) return error
 
   // Siempre responder igual para no filtrar si el email existe
-  const ok = NextResponse.json({ ok: true })
+  const response = NextResponse.json({ ok: true })
+  setEmailLimitCookie(response, 'forgot-password')
 
   const admin = createAdminClient()
-  if (!admin) return ok
+  if (!admin) return response
 
   const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({
     type: 'recovery',
@@ -23,7 +28,7 @@ export async function POST(request: NextRequest) {
     options: { redirectTo: `${BASE_URL}/reset-password` },
   })
 
-  if (linkError || !linkData?.properties?.action_link) return ok
+  if (linkError || !linkData?.properties?.action_link) return response
 
   try {
     await sendMail({
@@ -35,5 +40,6 @@ export async function POST(request: NextRequest) {
     // No exponer errores de envío al cliente
   }
 
-  return ok
+  return response
 }
+

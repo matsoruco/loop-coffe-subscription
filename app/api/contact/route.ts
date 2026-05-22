@@ -3,6 +3,7 @@ import { sendMail } from '@/lib/email/resend'
 import { contactFormEmail } from '@/lib/email/templates'
 import { z } from 'zod'
 import { parseBody } from '@/lib/api'
+import { checkEmailLimit, setEmailLimitCookie } from '@/lib/ratelimit'
 
 const schema = z.object({
   name: z.string().min(1, 'Por favor, contanos tu nombre para saber cómo llamarte.'),
@@ -12,6 +13,9 @@ const schema = z.object({
 })
 
 export async function POST(request: NextRequest) {
+  const limit = await checkEmailLimit(request, 'contact')
+  if (limit.limited) return limit.response
+
   const { data, error } = await parseBody(request, schema)
   if (error) return error
 
@@ -26,7 +30,9 @@ export async function POST(request: NextRequest) {
         message: data.message,
       }),
     })
-    return NextResponse.json({ ok: true })
+    const response = NextResponse.json({ ok: true })
+    setEmailLimitCookie(response, 'contact')
+    return response
   } catch (err) {
     console.error('Error sending contact email:', err)
     return NextResponse.json(
@@ -35,3 +41,4 @@ export async function POST(request: NextRequest) {
     )
   }
 }
+
