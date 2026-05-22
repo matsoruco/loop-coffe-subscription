@@ -1,7 +1,6 @@
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
 
-const LOGO_DATA_URI =
-  'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJFM0RBRSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik01IDkuNSBRIDcuNSAxMy42IDEwIDkuNSIvPjxwYXRoIGQ9Ik0xNCA5LjUgUSAxNi41IDEzLjYgMTkgOS41Ii8+PHBhdGggZD0iTTcgMTUgUSAxMiAyMSAxNyAxNSIvPjwvc3ZnPg=='
+const LOGO_URL = `${BASE_URL}/logo2.png`
 
 const header = `
   <div class="header">
@@ -9,7 +8,7 @@ const header = `
       <tr>
         <td style="vertical-align:middle">
           <div style="width:40px;height:40px;background:#fff;border-radius:8px;text-align:center;line-height:40px">
-            <img src="${LOGO_DATA_URI}" width="24" height="24" alt="Loop" style="vertical-align:middle;display:inline-block">
+            <img src="${LOGO_URL}" width="24" height="24" alt="Loop" style="vertical-align:middle;display:inline-block">
           </div>
         </td>
         <td style="vertical-align:middle;padding-left:14px">
@@ -87,6 +86,21 @@ export function teamInviteEmail({
       <p class="note">Este link expira en 48 horas.</p>
       <hr class="divider">
       <p class="note">Si el botón no funciona, copiá y pegá este link:<br><a href="${acceptLink}" style="color:#2E3DAE;word-break:break-all">${acceptLink}</a></p>
+    </div>
+    <div class="footer">Loop Roasters · Este es un email automático, no respondas a este mensaje.</div>
+  `)
+}
+
+export function accountApprovedEmail(businessName: string) {
+  const dashboardLink = `${BASE_URL}/dashboard`
+  return base(`
+    ${header}
+    <div class="body">
+      <p>¡Buenas noticias! Tu cuenta para <strong>${businessName}</strong> ha sido aprobada y ya está activa en Loop.</p>
+      <p>Ya podés ingresar a tu panel para configurar tu negocio y empezar a gestionar tus suscripciones.</p>
+      <a href="${dashboardLink}" class="btn">Ir al Dashboard</a>
+      <hr class="divider">
+      <p class="note">Si el botón no funciona, copiá y pegá este link en tu navegador:<br><a href="${dashboardLink}" style="color:#2E3DAE;word-break:break-all">${dashboardLink}</a></p>
     </div>
     <div class="footer">Loop Roasters · Este es un email automático, no respondas a este mensaje.</div>
   `)

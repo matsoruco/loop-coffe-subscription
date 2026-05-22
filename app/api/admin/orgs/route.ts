@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { parseBody } from '@/lib/api'
 import { requireSuperAdmin } from '@/lib/admin-session'
 import { logAudit } from '@/lib/audit'
+import { sendMail } from '@/lib/email/resend'
+import { accountApprovedEmail } from '@/lib/email/templates'
 
 export async function GET() {
   const auth = await requireSuperAdmin()
@@ -101,8 +103,58 @@ export async function PATCH(request: NextRequest) {
   if (data.paid_until !== undefined) update.paid_until = data.paid_until
   if (data.billing_notes !== undefined) update.billing_notes = data.billing_notes
 
+  // Si se está activando la organización, obtenemos su nombre y miembros para notificarles
+  let shouldNotify = false
+  let orgName = ''
+  const membersEmails: string[] = []
+
+  if (data.status === 'active') {
+    const { data: orgData } = await admin
+      .from('organizations')
+      .select('name, status')
+      .eq('id', data.orgId)
+      .single()
+
+    if (orgData && orgData.status !== 'active') {
+      shouldNotify = true
+      orgName = orgData.name
+
+      const { data: members } = await admin
+        .from('org_members')
+        .select('user_id')
+        .eq('org_id', data.orgId)
+
+      if (members && members.length > 0) {
+        for (const m of members) {
+          const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
+          const email = userData?.user?.email
+          if (email) {
+            membersEmails.push(email)
+          }
+        }
+      }
+    }
+  }
+
   const { error: dbError } = await admin.from('organizations').update(update).eq('id', data.orgId)
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 })
+
+  // Enviar correos si la base de datos se actualizó correctamente y se debe notificar
+  if (shouldNotify && membersEmails.length > 0) {
+    await Promise.all(
+      membersEmails.map(async (email) => {
+        try {
+          await sendMail({
+            to: email,
+            subject: `¡Tu cuenta de ${orgName} ha sido activada!`,
+            html: accountApprovedEmail(orgName),
+          })
+        } catch (mailError) {
+          console.error(`Error al enviar mail de activación a ${email}:`, mailError)
+        }
+      })
+    )
+  }
 
   // Audit
   if (data.status !== undefined) {
