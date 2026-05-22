@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { parseBody } from '@/lib/api'
+import { pickupPointSchema } from '@/lib/validations'
 
 export async function GET() {
   const supabase = createAdminClient()
@@ -13,18 +15,14 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const { name, phone, hours, address } = body
-
-  if (!name?.trim() || !address?.trim()) {
-    return NextResponse.json({ error: 'name and address required' }, { status: 400 })
-  }
+  const { data: body, error: validationError } = await parseBody(request, pickupPointSchema)
+  if (validationError) return validationError
 
   const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ point: { id: 'demo', name: name.trim(), phone: phone?.trim() || null, hours: hours?.trim() || null, address: address.trim(), active: true } })
+  if (!supabase) return NextResponse.json({ point: { id: 'demo', ...body, active: true } })
   const { data, error } = await supabase
     .from('pickup_points')
-    .insert({ name: name.trim(), phone: phone?.trim() || null, hours: hours?.trim() || null, address: address.trim(), active: true })
+    .insert({ name: body.name.trim(), phone: body.phone?.trim() || null, hours: body.hours?.trim() || null, address: body.address.trim(), active: true })
     .select()
     .single()
 

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { parseBody } from '@/lib/api'
+import { bankConfigSchema } from '@/lib/validations'
 
 export async function GET() {
   const supabase = await createClient()
@@ -13,12 +15,9 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  const body = await request.json()
-  const { nombre_cuenta, numero_cuenta, cbu, cuit } = body
-
-  if (!nombre_cuenta || !numero_cuenta || !cbu || !cuit) {
-    return NextResponse.json({ error: 'Todos los campos son requeridos' }, { status: 400 })
-  }
+  const { data, error } = await parseBody(request, bankConfigSchema)
+  if (error) return error
+  const { nombre_cuenta, numero_cuenta, cbu, cuit } = data
 
   const supabase = await createClient()
 

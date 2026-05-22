@@ -7,8 +7,8 @@ export default function LandingPage() {
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
-            <span className="brand-mark">L</span>
-            <span className="brand-text">Loop</span>
+            <span className="brand-mark">l</span>
+            <span className="brand-text">loop</span>
           </Link>
           <Link href="/login" className="btn primary">
             Ver demo <span className="arrow">→</span>
@@ -75,35 +75,79 @@ export default function LandingPage() {
       <section id="precios" className="pricing-sec">
         <div className="wrap">
           <h2>
-            Un precio simple. <span className="dim">Sin sorpresas.</span>
+            Planes simples. <span className="dim">Sin sorpresas.</span>
           </h2>
           <p className="sub">
-            Sin comisiones por transacción. Probás 30 días gratis, después decidís. Cancelás cuando quieras.
+            Sin comisiones por venta. Sin contrato de permanencia. Cancelás cuando quieras.
           </p>
 
-          <div className="price-card">
-            <div className="head">
-              <span className="name">Plan Tostador</span>
-              <span className="badge">30 días gratis</span>
+          <div className="price-grid">
+            <div className="price-card">
+              <div className="head">
+                <span className="name">Mini</span>
+              </div>
+              <div className="price">
+                <span className="currency">ARS$</span>
+                <span className="amount">X</span>
+                <span className="per">/ mes</span>
+              </div>
+              <ul>
+                <li>Hasta 5 suscripciones</li>
+                <li>Sin comisión por venta</li>
+                <li>Suscripciones automáticas</li>
+                <li>Envíos con tracking</li>
+                <li>Gestión de clientes</li>
+                <li>Soporte prioritario</li>
+              </ul>
+              <div className="cta">
+                <Link href="/login" className="btn primary">
+                  Probar ahora <span className="arrow">→</span>
+                </Link>
+              </div>
             </div>
-            <div className="price">
-              <span className="currency">ARS$</span>
-              <span className="amount">X</span>
-              <span className="per">/ mes</span>
+
+            <div className="price-card featured">
+              <div className="head">
+                <span className="name">Grow</span>
+              </div>
+              <div className="price">
+                <span className="currency">ARS$</span>
+                <span className="amount">X</span>
+                <span className="per">/ mes</span>
+              </div>
+              <p className="includes">Todo lo de Mini, y además:</p>
+              <ul>
+                <li>Hasta 50 suscripciones</li>
+                <li>Reportes y métricas</li>
+                <li>Puntos de retiro configurables</li>
+              </ul>
+              <div className="cta">
+                <Link href="/login" className="btn primary">
+                  Probar ahora <span className="arrow">→</span>
+                </Link>
+              </div>
             </div>
-            <ul>
-              <li>Suscripciones automáticas</li>
-              <li>Envíos con tracking</li>
-              <li>Gestión de clientes y reportes</li>
-              <li>Puntos de retiro configurables</li>
-              <li>Soporte por email</li>
-            </ul>
-            <div className="cta">
-              <Link href="/login" className="btn primary">
-                Probar ahora <span className="arrow">→</span>
-              </Link>
+
+            <div className="price-card">
+              <div className="head">
+                <span className="name">Pro</span>
+              </div>
+              <div className="price">
+                <span className="currency">ARS$</span>
+                <span className="amount">X</span>
+                <span className="per">/ mes</span>
+              </div>
+              <p className="includes">Todo lo de Grow, y además:</p>
+              <ul>
+                <li>Hasta 200 suscripciones</li>
+                <li>Acceso anticipado a nuevas funciones</li>
+              </ul>
+              <div className="cta">
+                <Link href="/login" className="btn primary">
+                  Probar ahora <span className="arrow">→</span>
+                </Link>
+              </div>
             </div>
-            <div className="foot">Sin tarjeta al inicio · Cancelás cuando quieras</div>
           </div>
         </div>
       </section>

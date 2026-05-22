@@ -89,10 +89,9 @@ a { color: var(--accent); text-decoration: none; }
   color: var(--bg);
   display: grid;
   place-items: center;
-  font-family: var(--font-sans), sans-serif;
-  font-size: 14px;
+  font-family: var(--font-script), cursive;
+  font-size: 18px;
   font-weight: 700;
-  letter-spacing: -0.02em;
   flex-shrink: 0;
 }
 .brand-name {

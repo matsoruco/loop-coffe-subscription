@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { firstOfNextMonth } from '@/lib/helpers'
+import { logger } from '@/lib/logger'
+import { parseBody } from '@/lib/api'
+import { shipmentCreateSchema } from '@/lib/validations'
 
 const WEIGHT_TO_ITEM: Record<string, string> = {
   '250g': 'Bolsas 250g',
@@ -9,11 +12,9 @@ const WEIGHT_TO_ITEM: Record<string, string> = {
 }
 
 export async function POST(request: NextRequest) {
-  const { subscription_id, carrier, tracking_number, pickup_point_id } = await request.json()
-
-  if (!subscription_id || (!tracking_number && !pickup_point_id)) {
-    return NextResponse.json({ error: 'subscription_id and either tracking_number or pickup_point_id required' }, { status: 400 })
-  }
+  const { data, error } = await parseBody(request, shipmentCreateSchema)
+  if (error) return error
+  const { subscription_id, carrier, tracking_number, pickup_point_id } = data
 
   const supabase = createAdminClient()
   if (!supabase) return NextResponse.json({ ok: true })
@@ -35,6 +36,7 @@ export async function POST(request: NextRequest) {
   }).select('*, pickup_points(*)').single()
 
   if (shipmentError) {
+    logger.error('[shipments] error al insertar envío', { subscription_id, error: shipmentError.message })
     return NextResponse.json({ error: shipmentError.message }, { status: 500 })
   }
 
@@ -76,5 +78,6 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  logger.info('[shipments] envío registrado', { subscription_id, shipmentId: shipment.id })
   return NextResponse.json({ ok: true, shipment })
 }

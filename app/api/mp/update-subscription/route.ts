@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { updatePreapproval } from '@/lib/mercadopago'
+import { logger } from '@/lib/logger'
+import { parseBody } from '@/lib/api'
+import { updateSubscriptionSchema } from '@/lib/validations'
+import { checkApiLimit } from '@/lib/ratelimit'
 
 type Action = 'pause' | 'resume' | 'cancel'
 
@@ -17,13 +21,16 @@ const DB_STATUS: Record<Action, string> = {
 }
 
 export async function PUT(request: NextRequest) {
-  const { subscription_id, action } = await request.json() as { subscription_id: string; action: Action }
+  const rl = await checkApiLimit(request)
+  if (rl.limited) return rl.response
 
-  if (!subscription_id || !action || !MP_STATUS[action]) {
-    return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
-  }
+  const { data, error } = await parseBody(request, updateSubscriptionSchema)
+  if (error) return error
+  const { subscription_id, action } = data
 
   const supabase = createAdminClient()
+  if (!supabase) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
+
   const { data: sub } = await supabase
     .from('subscriptions')
     .select('mp_preapproval_id')
@@ -35,8 +42,9 @@ export async function PUT(request: NextRequest) {
   if (sub.mp_preapproval_id) {
     try {
       await updatePreapproval(sub.mp_preapproval_id, MP_STATUS[action])
-    } catch {
-      // Log but don't fail — keep DB in sync regardless
+    } catch (err) {
+      logger.error('[mp/update-subscription] MP API falló', { subscription_id, action, error: String(err) })
+      return NextResponse.json({ error: 'MercadoPago update failed' }, { status: 502 })
     }
   }
 
@@ -45,5 +53,6 @@ export async function PUT(request: NextRequest) {
     .update({ status: DB_STATUS[action] })
     .eq('id', subscription_id)
 
+  logger.info('[mp/update-subscription] ok', { subscription_id, action, newStatus: DB_STATUS[action] })
   return NextResponse.json({ ok: true, status: DB_STATUS[action] })
 }

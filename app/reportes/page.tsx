@@ -43,13 +43,37 @@ export default async function ReportesPage() {
     .filter(s => s.status === 'failed').length
   const clientsCount = (clients ?? []).length
 
-  const active = (subscriptions ?? []).filter(s => s.status === 'active').length
-  const projected = (subscriptions ?? [])
+  const allSubs = subscriptions ?? []
+  const active = allSubs.filter(s => s.status === 'active').length
+  const projected = allSubs
     .filter(s => s.status === 'active' || s.status === 'pending')
     .reduce((sum, s) => sum + s.price, 0)
   const paidTotal = (payments ?? [])
     .filter(p => p.status === 'paid')
     .reduce((sum, p) => sum + p.amount, 0)
+
+  // MRR: suma de precios de suscripciones activas
+  const mrr = allSubs.filter(s => s.status === 'active').reduce((sum, s) => sum + s.price, 0)
+
+  // Churn mensual: canceladas este mes / total activas al inicio del mes
+  const startOfMonth = new Date()
+  startOfMonth.setDate(1)
+  startOfMonth.setHours(0, 0, 0, 0)
+  const cancelledThisMonth = allSubs.filter(
+    s => s.status === 'cancelled' && s.created_at && new Date(s.created_at) >= startOfMonth
+  ).length
+  const churnRate = active + cancelledThisMonth > 0
+    ? Math.round((cancelledThisMonth / (active + cancelledThisMonth)) * 100)
+    : 0
+
+  // Tasa de activación: activas / total creadas en últimos 30 días
+  const thirtyDaysAgo = new Date()
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
+  const createdLast30 = allSubs.filter(s => s.created_at && new Date(s.created_at) >= thirtyDaysAgo).length
+  const activatedLast30 = allSubs.filter(
+    s => s.status === 'active' && s.created_at && new Date(s.created_at) >= thirtyDaysAgo
+  ).length
+  const activationRate = createdLast30 > 0 ? Math.round((activatedLast30 / createdLast30) * 100) : 0
 
   // Group payments by month (YYYY-MM)
   const monthlyMap: Record<string, { paid: number; failed: number }> = {}
@@ -76,7 +100,7 @@ export default async function ReportesPage() {
       <div className="main">
         <TopBar title="Reportes" subtitle="Indicadores clave de suscripciones" />
         <ReportesClient
-          kpis={{ active, projected, paidTotal, failedCount }}
+          kpis={{ active, projected, paidTotal, failedCount, mrr, churnRate, activationRate }}
           monthly={monthly}
           payments={payments ?? []}
         />

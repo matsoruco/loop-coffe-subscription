@@ -1,3 +1,8 @@
+/**
+ * Fallback de precios — solo se usa si la tabla `plan_prices` en Supabase está vacía.
+ * En producción estos valores deberían estar en DB (Configuración → Precios).
+ * TODO: eliminar este fallback una vez confirmado que plan_prices siempre tiene datos.
+ */
 export const PRECIOS: Record<string, number> = {
   '250g': 8500,
   '500g': 15000,

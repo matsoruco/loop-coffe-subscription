@@ -2,15 +2,22 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createPreapproval } from '@/lib/mercadopago'
 import { firstOfNextMonth } from '@/lib/helpers'
+import { logger } from '@/lib/logger'
+import { parseBody } from '@/lib/api'
+import { createSubscriptionSchema } from '@/lib/validations'
+import { checkApiLimit } from '@/lib/ratelimit'
 
 export async function POST(request: NextRequest) {
-  const { client_id, subscription_id } = await request.json()
+  const rl = await checkApiLimit(request)
+  if (rl.limited) return rl.response
 
-  if (!client_id || !subscription_id) {
-    return NextResponse.json({ error: 'client_id and subscription_id required' }, { status: 400 })
-  }
+  const forceRenew = request.nextUrl.searchParams.get('force_renew') === 'true'
+  const { data, error } = await parseBody(request, createSubscriptionSchema)
+  if (error) return error
+  const { client_id, subscription_id } = data
 
   const supabase = createAdminClient()
+  if (!supabase) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   // Fetch subscription + client
   const { data: sub } = await supabase
@@ -25,8 +32,9 @@ export async function POST(request: NextRequest) {
 
   const client = sub.clients
 
-  // If we already have a link, return it
-  if (sub.mp_link) {
+  // Devolver link cacheado salvo que se pida explícitamente uno nuevo
+  if (sub.mp_link && !forceRenew) {
+    logger.info('[mp/create-subscription] devolviendo link cacheado', { subscription_id })
     return NextResponse.json({ mp_link: sub.mp_link })
   }
 
@@ -53,8 +61,10 @@ export async function POST(request: NextRequest) {
       .update({ mp_link, mp_preapproval_id })
       .eq('id', subscription_id)
 
+    logger.info('[mp/create-subscription] preapproval creado', { subscription_id, mp_preapproval_id, forceRenew })
     return NextResponse.json({ mp_link })
   } catch (err) {
+    logger.error('[mp/create-subscription] falló crear preapproval', { subscription_id, error: String(err) })
     return NextResponse.json({ error: String(err) }, { status: 500 })
   }
 }
