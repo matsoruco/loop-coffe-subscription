@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import {
   IconChevronLeft,
   IconBrandWhatsapp,
@@ -20,6 +21,7 @@ import {
   IconAlertCircle,
   IconClock,
   IconExternalLink,
+  IconTrash,
 } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
 import {
@@ -51,6 +53,7 @@ interface Props {
 }
 
 export default function FichaClient({ client, payments, shipments }: Props) {
+  const router = useRouter()
   const sub = client.subscriptions[0]
   const [mpLink, setMpLink] = useState<string | null>(sub?.mp_link ?? null)
   const [notes, setNotes] = useState(client.internal_notes ?? '')
@@ -82,7 +85,15 @@ export default function FichaClient({ client, payments, shipments }: Props) {
   const [waConfirm, setWaConfirm] = useState<{ title: string; message: string } | null>(null)
   const [registeringPayment, setRegisteringPayment] = useState(false)
   const [localPayments, setLocalPayments] = useState(payments)
+  const [deleting, setDeleting] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  async function eliminarCliente() {
+    if (!confirm(`¿Eliminar a ${localClient.name}? Podés restaurarlo desde Auditoría.`)) return
+    setDeleting(true)
+    await fetch(`/api/clients/${client.id}`, { method: 'DELETE' })
+    router.push('/clients')
+  }
 
   async function markDelivered(shipment: Shipment) {
     setDeliveringId(shipment.id)
@@ -435,6 +446,21 @@ export default function FichaClient({ client, payments, shipments }: Props) {
                   {cancelling ? 'Cancelando…' : 'Cancelar suscripción'}
                 </button>
               )}
+
+              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                <button
+                  className="btn ghost btn-block"
+                  style={{ color: 'var(--danger, #e53e3e)', borderColor: 'var(--danger, #e53e3e)', opacity: 0.8 }}
+                  onClick={eliminarCliente}
+                  disabled={deleting}
+                >
+                  <IconTrash size={15} />
+                  {deleting ? 'Eliminando…' : 'Eliminar cliente'}
+                </button>
+                <p style={{ fontSize: 11, color: 'var(--text-3)', textAlign: 'center', marginTop: 5 }}>
+                  Podés restaurarlo desde Auditoría
+                </p>
+              </div>
             </div>
           </FichaLeft>
 

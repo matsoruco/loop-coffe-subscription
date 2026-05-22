@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Instrument_Sans, Instrument_Serif, JetBrains_Mono, Dancing_Script } from 'next/font/google'
+import SessionExpiredModal from '@/components/SessionExpiredModal'
 import './globals.css'
 
 const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans' })
@@ -15,7 +16,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es">
-      <body className={`${sans.variable} ${serif.variable} ${mono.variable} ${script.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${serif.variable} ${mono.variable} ${script.variable}`}>
+        {children}
+        <SessionExpiredModal />
+      </body>
     </html>
   )
 }

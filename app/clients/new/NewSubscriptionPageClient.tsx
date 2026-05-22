@@ -4,15 +4,17 @@ import { type ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { IconBrandWhatsapp, IconCheck, IconCopy, IconTruck, IconBuildingStore, IconCreditCard, IconBuildingBank } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
-import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, PRECIOS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
+import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
 import TopBar from '@/components/TopBar'
 import type { PickupPoint, BankConfig } from '@/lib/types'
+
+interface Plan { id: string; label: string; price: number }
 
 const BLANK = {
   name: '', email: '', phone: '',
   street: '', neighborhood: '', city: '', province: '', postal_code: '', delivery_notes: '',
   internal_notes: '',
-  weight: '500g' as '250g' | '500g' | '1kg',
+  weight: '',
   grind_type: 'espresso',
   frequency: 'monthly' as const,
   start_mode: 'express' as 'express' | 'batch',
@@ -21,8 +23,6 @@ const BLANK = {
   payment_method: 'mercadopago' as 'mercadopago' | 'transferencia',
   already_paid: false,
 }
-
-const WEIGHTS: Array<'250g' | '500g' | '1kg'> = ['250g', '500g', '1kg']
 
 const CITIES = ['Córdoba Capital', 'Gran Córdoba', 'Villa Carlos Paz', 'Río Cuarto', 'Otra']
 
@@ -38,18 +38,17 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 
 export default function NewSubscriptionPageClient() {
   const [step, setStep] = useState(1)
-  const [precios, setPrecios] = useState(PRECIOS)
+  const [plans, setPlans] = useState<Plan[]>([])
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([])
   const [bankConfig, setBankConfig] = useState<BankConfig | null>(null)
 
   useEffect(() => {
-    fetch('/api/config/prices')
+    fetch('/api/config/plans')
       .then(r => r.json())
-      .then(({ prices }) => {
-        if (Array.isArray(prices)) {
-          const map: Record<string, number> = {}
-          for (const { weight, price } of prices) map[weight] = price
-          setPrecios(map)
+      .then(({ plans: data }) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setPlans(data)
+          setForm(prev => prev.weight ? prev : { ...prev, weight: data[0].label })
         }
       })
       .catch(() => {})
@@ -74,6 +73,8 @@ export default function NewSubscriptionPageClient() {
   const [createdClient, setCreatedClient] = useState<{ id: string; name: string; email: string; phone: string | null } | null>(null)
   const [mpLink, setMpLink] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+
+  const precio = plans.find(p => p.label === form.weight)?.price ?? 0
 
   function set(key: string, val: string) {
     setForm(prev => ({ ...prev, [key]: val }))
@@ -124,7 +125,7 @@ export default function NewSubscriptionPageClient() {
         grind_type: form.grind_type,
         frequency: form.frequency,
         start_mode: form.start_mode,
-        price: precios[form.weight] ?? PRECIOS[form.weight],
+        price: precio,
         status: form.payment_method === 'transferencia' && form.already_paid ? 'active' : 'pending',
         payment_method: form.payment_method,
         delivery_preference: form.delivery_preference,
@@ -148,7 +149,7 @@ export default function NewSubscriptionPageClient() {
         await fetch('/api/payments/manual', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription_id: subData.id, amount: precios[form.weight] ?? PRECIOS[form.weight] }),
+          body: JSON.stringify({ subscription_id: subData.id, amount: precio }),
         })
       }
     }
@@ -173,12 +174,10 @@ export default function NewSubscriptionPageClient() {
     ? whatsappTransferMsg(
         createdClient.name,
         planLabel(form.weight, form.grind_type, form.frequency),
-        precios[form.weight] ?? PRECIOS[form.weight],
+        precio,
         bankConfig
       )
     : ''
-
-  const precio = precios[form.weight] ?? PRECIOS[form.weight]
 
   return (
     <>
@@ -301,14 +300,19 @@ export default function NewSubscriptionPageClient() {
                   <p className="nsub-section-label">Plan</p>
 
                   <div className="weight-picker" style={{ marginBottom: 12 }}>
-                    {WEIGHTS.map(w => (
-                      <button key={w} type="button"
-                        className={`weight-opt ${form.weight === w ? 'active' : ''}`}
-                        onClick={() => set('weight', w)}
+                    {plans.length === 0 ? (
+                      <p style={{ fontSize: 13, color: 'var(--text-3)', padding: '4px 0 8px' }}>
+                        No hay planes configurados.{' '}
+                        <a href="/configuracion" target="_blank" style={{ color: 'var(--terracotta)' }}>Agregar en Configuración →</a>
+                      </p>
+                    ) : plans.map(p => (
+                      <button key={p.id} type="button"
+                        className={`weight-opt ${form.weight === p.label ? 'active' : ''}`}
+                        onClick={() => set('weight', p.label)}
                         style={{ padding: '8px 6px' }}
                       >
-                        <div className="w" style={{ fontSize: 16 }}>{w}</div>
-                        <div className="p">{fmtMoney(precios[w] ?? PRECIOS[w])}</div>
+                        <div className="w" style={{ fontSize: 16 }}>{p.label}</div>
+                        <div className="p">{fmtMoney(p.price)}</div>
                       </button>
                     ))}
                   </div>

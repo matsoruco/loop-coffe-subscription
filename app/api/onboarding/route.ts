@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
   // Crear la organización
   const { data: org, error: orgError } = await admin
     .from('organizations')
-    .insert({ name: data.business_name, slug: data.slug })
+    .insert({ name: data.business_name, slug: data.slug, status: 'pending' })
     .select()
     .single()
 

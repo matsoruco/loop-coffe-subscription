@@ -1,51 +1,39 @@
 'use client'
 
 import { useState } from 'react'
-import { IconCurrencyDollar, IconMapPin, IconBuildingBank, IconBuildingStore } from '@tabler/icons-react'
-import PreciosClient from './PreciosClient'
+import { IconMapPin, IconBuildingBank, IconBuildingStore, IconPackage, IconKey, IconUsers } from '@tabler/icons-react'
+import PlansClient from './PlansClient'
 import PuntosRetiroClient from './PuntosRetiroClient'
 import BankConfigClient from './BankConfigClient'
 import NegocioClient from './NegocioClient'
+import MercadoPagoClient from './MercadoPagoClient'
+import TeamClient from './TeamClient'
 import type { PickupPoint, BankConfig, BusinessConfig } from '@/lib/types'
+import type { OrgRole } from '@/lib/org'
 
-type Tab = 'negocio' | 'precios' | 'pickup-points' | 'bank'
+type Tab = 'negocio' | 'planes' | 'pickup-points' | 'bank' | 'mercadopago' | 'equipo'
+
+interface TabDef { id: Tab; label: string; desc: string; icon: React.ReactNode; adminOnly: boolean }
+
+const TABS: TabDef[] = [
+  { id: 'negocio',      label: 'Negocio',        desc: 'Nombre, logo y contacto',    icon: <IconBuildingStore size={16} />, adminOnly: true },
+  { id: 'bank',         label: 'Datos bancarios', desc: 'Cuenta para transferencias', icon: <IconBuildingBank size={16} />,  adminOnly: true },
+  { id: 'planes',       label: 'Planes',          desc: 'Productos y precios libres', icon: <IconPackage size={16} />,       adminOnly: true },
+  { id: 'pickup-points',label: 'Pickup points',   desc: 'Comercios para retiro',      icon: <IconMapPin size={16} />,        adminOnly: false },
+  { id: 'mercadopago',  label: 'MercadoPago',     desc: 'Credenciales y webhook',     icon: <IconKey size={16} />,           adminOnly: true },
+  { id: 'equipo',       label: 'Equipo',          desc: 'Usuarios del negocio',       icon: <IconUsers size={16} />,         adminOnly: true },
+]
 
 interface Props {
-  initialPrices: Record<string, number>
   initialPickupPoints: PickupPoint[]
   initialBankConfig: BankConfig | null
   initialBusinessConfig: BusinessConfig | null
+  role: OrgRole
 }
 
-const TABS: { id: Tab; label: string; desc: string; icon: React.ReactNode }[] = [
-  {
-    id: 'negocio',
-    label: 'Negocio',
-    desc: 'Nombre, logo y contacto',
-    icon: <IconBuildingStore size={16} />,
-  },
-  {
-    id: 'bank',
-    label: 'Datos bancarios',
-    desc: 'Cuenta para transferencias',
-    icon: <IconBuildingBank size={16} />,
-  },
-  {
-    id: 'precios',
-    label: 'Precios',
-    desc: 'Precios por peso de plan',
-    icon: <IconCurrencyDollar size={16} />,
-  },
-  {
-    id: 'pickup-points',
-    label: 'Pickup points',
-    desc: 'Comercios para retiro',
-    icon: <IconMapPin size={16} />,
-  },
-]
-
-export default function ConfiguracionClient({ initialPrices, initialPickupPoints, initialBankConfig, initialBusinessConfig }: Props) {
-  const [tab, setTab] = useState<Tab>('negocio')
+export default function ConfiguracionClient({ initialPickupPoints, initialBankConfig, initialBusinessConfig, role }: Props) {
+  const visibleTabs = TABS.filter(t => !t.adminOnly || role === 'admin')
+  const [tab, setTab] = useState<Tab>(visibleTabs[0]?.id ?? 'pickup-points')
 
   return (
     <div className="content config-content">
@@ -53,7 +41,7 @@ export default function ConfiguracionClient({ initialPrices, initialPickupPoints
 
         {/* Nav lateral */}
         <div className="card config-sidenav">
-          {TABS.map(t => (
+          {visibleTabs.map(t => (
             <button
               key={t.id}
               className={`config-nav-btn ${tab === t.id ? 'active' : ''}`}
@@ -71,9 +59,11 @@ export default function ConfiguracionClient({ initialPrices, initialPickupPoints
         {/* Contenido */}
         <div className="config-body">
           {tab === 'negocio' && <NegocioClient initial={initialBusinessConfig} />}
-          {tab === 'precios' && <PreciosClient initialPrices={initialPrices} />}
+          {tab === 'planes' && <PlansClient />}
           {tab === 'pickup-points' && <PuntosRetiroClient initial={initialPickupPoints} />}
           {tab === 'bank' && <BankConfigClient initial={initialBankConfig} />}
+          {tab === 'mercadopago' && <MercadoPagoClient />}
+          {tab === 'equipo' && <TeamClient />}
         </div>
 
       </div>

@@ -25,6 +25,7 @@ export default async function DashboardPage() {
   const { data: clients } = await supabase
     .from('clients')
     .select('*, subscriptions(*)')
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
 
   // Subscriptions due for shipping this week

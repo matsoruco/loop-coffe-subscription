@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { Fragment, useEffect, useState } from 'react'
 import {
   IconLayoutDashboard,
@@ -12,8 +12,10 @@ import {
   IconSettings,
   IconLogout,
   IconTruck,
+  IconShieldCheck,
 } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
+import type { OrgRole } from '@/lib/org'
 
 interface SidebarProps {
   userEmail?: string
@@ -29,8 +31,8 @@ interface BrandState {
 
 export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, pendingShipmentsCount = 0 }: SidebarProps) {
   const pathname = usePathname()
-  const router = useRouter()
   const [brand, setBrand] = useState<BrandState>({ business_name: '', logo_url: null })
+  const [role, setRole] = useState<OrgRole | null>(null)
 
   useEffect(() => {
     fetch('/api/config/business')
@@ -38,6 +40,10 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
       .then(({ business }) => {
         if (business) setBrand({ business_name: business.business_name, logo_url: business.logo_url })
       })
+      .catch(() => {})
+    fetch('/api/me/role')
+      .then(r => r.json())
+      .then(({ role: r }) => { if (r) setRole(r) })
       .catch(() => {})
   }, [])
 
@@ -50,6 +56,9 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
   const initials = userEmail ? userEmail.slice(0, 2).toUpperCase() : 'MO'
   const isActive = (path: string) =>
     path === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(path)
+  // null = cargando, ocultamos items restringidos hasta saber el rol
+  const isAdmin = role === 'admin'
+  const roleKnown = role !== null
 
   function close() {
     const el = document.querySelector('.sidebar')
@@ -82,9 +91,7 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
       <Link href="/dashboard" className={`nav-item ${isActive('/dashboard') ? 'active' : ''}`}>
         <IconLayoutDashboard size={18} />
         Dashboard
-        {failedCount > 0 && (
-          <span className="badge">{failedCount}</span>
-        )}
+        {failedCount > 0 && <span className="badge">{failedCount}</span>}
       </Link>
 
       <Link href="/clients" className={`nav-item ${isActive('/clients') ? 'active' : ''}`}>
@@ -96,9 +103,7 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
       <Link href="/envios" className={`nav-item ${isActive('/envios') ? 'active' : ''}`}>
         <IconTruck size={18} />
         Envíos
-        {pendingShipmentsCount > 0 && (
-          <span className="badge">{pendingShipmentsCount}</span>
-        )}
+        {pendingShipmentsCount > 0 && <span className="badge">{pendingShipmentsCount}</span>}
       </Link>
 
       <span className="nav-section">Más</span>
@@ -113,10 +118,19 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
         Pagos
       </Link>
 
-      <Link href="/reportes" className={`nav-item ${isActive('/reportes') ? 'active' : ''}`}>
-        <IconChartBar size={18} />
-        Reportes
-      </Link>
+      {roleKnown && isAdmin && (
+        <Link href="/reportes" className={`nav-item ${isActive('/reportes') ? 'active' : ''}`}>
+          <IconChartBar size={18} />
+          Reportes
+        </Link>
+      )}
+
+      {roleKnown && isAdmin && (
+        <Link href="/auditoria" className={`nav-item ${isActive('/auditoria') ? 'active' : ''}`}>
+          <IconShieldCheck size={18} />
+          Auditoría
+        </Link>
+      )}
 
       <Link href="/configuracion" className={`nav-item ${isActive('/configuracion') ? 'active' : ''}`}>
         <IconSettings size={18} />
@@ -127,7 +141,7 @@ export default function Sidebar({ userEmail, failedCount = 0, clientsCount = 0, 
         <div className="avatar">{initials}</div>
         <div className="user-meta">
           <span>{userEmail?.split('@')[0]}</span>
-          <small>Admin</small>
+          <small>{!roleKnown ? '' : isAdmin ? 'Admin' : 'Usuario'}</small>
         </div>
         <button
           onClick={handleLogout}

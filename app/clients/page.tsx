@@ -28,6 +28,7 @@ export default async function ClientsPage({
   const { data: clients } = await supabase
     .from('clients')
     .select('*, subscriptions(*)')
+    .is('deleted_at', null)
     .order('created_at', { ascending: false })
 
   const allSubs = (clients as ClientWithSubscription[] ?? []).flatMap(c => c.subscriptions)

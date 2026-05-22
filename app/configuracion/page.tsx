@@ -4,7 +4,7 @@ import Sidebar from '@/components/Sidebar'
 import TopBar from '@/components/TopBar'
 import ConfiguracionClient from './ConfiguracionClient'
 import { hasSupabaseEnv } from '@/lib/supabase/config'
-import { PRECIOS } from '@/lib/helpers'
+import { getOrgMembership } from '@/lib/org'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,20 +22,15 @@ export default async function ConfiguracionPage() {
   }
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const membership = await getOrgMembership(supabase)
+  if (!membership) redirect('/login')
+  const { userEmail, role } = membership
 
   const { data: clients } = await supabase.from('clients').select('subscriptions(status)')
   const failedCount = (clients ?? [])
     .flatMap((c: { subscriptions: { status: string }[] }) => c.subscriptions)
     .filter(s => s.status === 'failed').length
   const clientsCount = (clients ?? []).length
-
-  const { data: dbPrices } = await supabase.from('plan_prices').select('weight, price')
-  const pricesMap: Record<string, number> = { ...PRECIOS }
-  if (dbPrices && dbPrices.length > 0) {
-    for (const row of dbPrices) pricesMap[row.weight] = row.price
-  }
 
   const { data: pickupPoints } = await supabase
     .from('pickup_points')
@@ -57,14 +52,14 @@ export default async function ConfiguracionPage() {
 
   return (
     <div className="app">
-      <Sidebar userEmail={user.email} failedCount={failedCount} clientsCount={clientsCount} />
+      <Sidebar userEmail={userEmail ?? ''} failedCount={failedCount} clientsCount={clientsCount} />
       <div className="main">
         <TopBar title="Configuración" subtitle="Precios y ajustes del sistema" />
         <ConfiguracionClient
-          initialPrices={pricesMap}
           initialPickupPoints={pickupPoints ?? []}
           initialBankConfig={bankConfig}
           initialBusinessConfig={businessConfig}
+          role={role}
         />
       </div>
     </div>

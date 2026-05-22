@@ -3,6 +3,7 @@ import Sidebar from '@/components/Sidebar'
 import TopBar from '@/components/TopBar'
 import { createClient } from '@/lib/supabase/server'
 import { hasSupabaseEnv } from '@/lib/supabase/config'
+import { getOrgMembership } from '@/lib/org'
 import ReportesClient from './ReportesClient'
 
 export const dynamic = 'force-dynamic'
@@ -21,8 +22,9 @@ export default async function ReportesPage() {
   }
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  const membership = await getOrgMembership(supabase)
+  if (!membership) redirect('/login')
+  if (membership.role !== 'admin') redirect('/dashboard')
 
   const sixMonthsAgo = new Date()
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5)
@@ -96,7 +98,7 @@ export default async function ReportesPage() {
 
   return (
     <div className="app">
-      <Sidebar userEmail={user.email} failedCount={failedCount} clientsCount={clientsCount} />
+      <Sidebar userEmail={membership.userEmail ?? ''} failedCount={failedCount} clientsCount={clientsCount} />
       <div className="main">
         <TopBar title="Reportes" subtitle="Indicadores clave de suscripciones" />
         <ReportesClient

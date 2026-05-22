@@ -30,7 +30,7 @@ export interface PickupPoint {
 export interface Subscription {
   id: string
   client_id: string
-  weight: '250g' | '500g' | '1kg'
+  weight: string
   grind_type: 'grano' | 'espresso' | 'filtro' | 'aeropress' | 'prensa'
   frequency: 'monthly'
   start_mode: 'express' | 'batch'
