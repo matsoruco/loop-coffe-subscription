@@ -49,7 +49,13 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-card fade-in">
         <div className="login-brand">
-          <div className="brand-mark">l</div>
+          <div className="brand-mark" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
+                <path d="M5 9.5 Q 7.5 13.6 10 9.5" />
+                <path d="M14 9.5 Q 16.5 13.6 19 9.5" />
+                <path d="M7 15 Q 12 21 17 15" />
+              </svg>
+            </div>
           <div>
             <h1>Loop</h1>
             <small>Backoffice</small>
@@ -92,6 +98,10 @@ export default function LoginPage() {
           </button>
           <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 12 }}>
             <Link href="/forgot-password" style={{ color: 'var(--terracotta)' }}>Olvidé mi contraseña</Link>
+          </p>
+          <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 8 }}>
+            ¿No tenés cuenta?{' '}
+            <Link href="/signup" style={{ color: 'var(--terracotta)', fontWeight: 500 }}>Registrate</Link>
           </p>
         </form>
       </div>
