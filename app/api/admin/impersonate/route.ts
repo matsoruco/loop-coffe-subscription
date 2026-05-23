@@ -7,7 +7,7 @@ import { logAudit } from '@/lib/audit'
 
 const schema = z.object({
   userId: z.string().uuid(),
-  orgId: z.string().uuid(),
+  orgId: z.string().uuid().optional(),
 })
 
 export async function POST(request: NextRequest) {
@@ -20,12 +20,17 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
-  const { data: member } = await admin
+  const memberQuery = admin
     .from('org_members')
     .select('org_id, role')
-    .eq('org_id', data.orgId)
     .eq('user_id', data.userId)
-    .single()
+    .limit(1)
+
+  const { data: rows } = data.orgId
+    ? await memberQuery.eq('org_id', data.orgId)
+    : await memberQuery
+
+  const member = rows?.[0] ?? null
 
   if (!member) return NextResponse.json({ error: 'Usuario no pertenece a ningún negocio' }, { status: 404 })
 
