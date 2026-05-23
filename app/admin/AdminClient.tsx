@@ -443,7 +443,7 @@ function OrgDetailDrawer({ org, onClose, onChanged }: { org: Org; onClose: () =>
     const res = await fetch('/api/admin/impersonate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: m.userId }),
+      body: JSON.stringify({ userId: m.userId, orgId: org.id }),
     })
     const data = await res.json()
     if (data.link) setImpersonateLink({ email: m.email, link: data.link })

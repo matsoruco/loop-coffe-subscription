@@ -7,6 +7,7 @@ import { logAudit } from '@/lib/audit'
 
 const schema = z.object({
   userId: z.string().uuid(),
+  orgId: z.string().uuid(),
 })
 
 export async function POST(request: NextRequest) {
@@ -22,6 +23,7 @@ export async function POST(request: NextRequest) {
   const { data: member } = await admin
     .from('org_members')
     .select('org_id, role')
+    .eq('org_id', data.orgId)
     .eq('user_id', data.userId)
     .single()
 
