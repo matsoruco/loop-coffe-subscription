@@ -751,6 +751,7 @@ export default function FichaClient({ client, payments, shipments }: Props) {
           subscriptionId={localSub.id}
           clientName={client.name}
           clientPhone={client.phone}
+          clientEmail={client.email}
           weight={localSub.weight}
           grindType={localSub.grind_type}
           frequency={localSub.frequency}

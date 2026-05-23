@@ -83,6 +83,25 @@ export async function checkEmailLimit(request: NextRequest, prefix: string): Pro
   return { limited: false }
 }
 
+/** Sliding window genérico por IP — para endpoints públicos sin auth. */
+export async function checkPublicLimit(
+  request: NextRequest,
+  prefix: string,
+  max: number,
+  window: `${number} ${'ms' | 's' | 'm' | 'h' | 'd'}`
+): Promise<RateLimitResult> {
+  const upstash = await getUpstash()
+  if (!upstash) return { limited: false }
+
+  const { Ratelimit, redis } = upstash
+  const limiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(max, window), prefix: `rl:pub:${prefix}` })
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  const { success } = await limiter.limit(ip)
+
+  if (!success) return { limited: true, response: NextResponse.json({ error: 'Demasiados intentos. Esperá un momento.' }, { status: 429 }) }
+  return { limited: false }
+}
+
 /**
  * Setea una cookie de rate limit por 5 minutos para la sesión actual.
  */

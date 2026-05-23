@@ -260,6 +260,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
           subscriptionId={trackingSub.id}
           clientName={trackingSub.clients.name}
           clientPhone={trackingSub.clients.phone}
+          clientEmail={trackingSub.clients.email}
           weight={trackingSub.weight}
           grindType={trackingSub.grind_type}
           frequency={trackingSub.frequency}

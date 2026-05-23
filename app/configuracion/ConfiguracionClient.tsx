@@ -1,18 +1,19 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { IconMapPin, IconBuildingBank, IconBuildingStore, IconPackage, IconKey, IconUsers } from '@tabler/icons-react'
+import { IconMapPin, IconBuildingBank, IconBuildingStore, IconPackage, IconKey, IconUsers, IconWorld } from '@tabler/icons-react'
 import PlansClient from './PlansClient'
 import PuntosRetiroClient from './PuntosRetiroClient'
 import BankConfigClient from './BankConfigClient'
 import NegocioClient from './NegocioClient'
 import MercadoPagoClient from './MercadoPagoClient'
 import TeamClient from './TeamClient'
+import PaginaPublicaClient from './PaginaPublicaClient'
 import type { PickupPoint, BankConfig, BusinessConfig } from '@/lib/types'
 import type { OrgRole } from '@/lib/org'
 import Link from 'next/link'
 
-type Tab = 'negocio' | 'planes' | 'pickup-points' | 'bank' | 'mercadopago' | 'equipo'
+type Tab = 'negocio' | 'planes' | 'pickup-points' | 'bank' | 'mercadopago' | 'equipo' | 'pagina-publica'
 
 interface TabDef { id: Tab; label: string; desc: string; icon: React.ReactNode; adminOnly: boolean }
 
@@ -22,6 +23,7 @@ const TABS: TabDef[] = [
   { id: 'planes',       label: 'Planes',          desc: 'Productos y precios libres', icon: <IconPackage size={16} />,       adminOnly: true },
   { id: 'pickup-points',label: 'Pickup points',   desc: 'Comercios para retiro',      icon: <IconMapPin size={16} />,        adminOnly: false },
   { id: 'mercadopago',  label: 'MercadoPago',     desc: 'Credenciales y webhook',     icon: <IconKey size={16} />,           adminOnly: true },
+  { id: 'pagina-publica', label: 'Página pública', desc: 'Link de auto-suscripción', icon: <IconWorld size={16} />,         adminOnly: true },
   { id: 'equipo',       label: 'Equipo',          desc: 'Usuarios del negocio',       icon: <IconUsers size={16} />,         adminOnly: true },
 ]
 
@@ -30,9 +32,11 @@ interface Props {
   initialBankConfig: BankConfig | null
   initialBusinessConfig: BusinessConfig | null
   role: OrgRole
+  orgSlug: string
+  hasMp: boolean
 }
 
-export default function ConfiguracionClient({ initialPickupPoints, initialBankConfig, initialBusinessConfig, role }: Props) {
+export default function ConfiguracionClient({ initialPickupPoints, initialBankConfig, initialBusinessConfig, role, orgSlug, hasMp }: Props) {
   const visibleTabs = TABS.filter(t => !t.adminOnly || role === 'admin')
   const [tab, setTab] = useState<Tab>(visibleTabs[0]?.id ?? 'pickup-points')
   const [plan, setPlan] = useState<'mini' | 'grow' | 'pro' | null>(null)
@@ -91,6 +95,7 @@ export default function ConfiguracionClient({ initialPickupPoints, initialBankCo
           {tab === 'pickup-points' && <PuntosRetiroClient initial={initialPickupPoints} />}
           {tab === 'bank' && <BankConfigClient initial={initialBankConfig} />}
           {tab === 'mercadopago' && <MercadoPagoClient />}
+          {tab === 'pagina-publica' && <PaginaPublicaClient initial={initialBusinessConfig} slug={orgSlug} hasMp={hasMp} />}
           {tab === 'equipo' && <TeamClient />}
         </div>
 

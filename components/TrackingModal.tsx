@@ -9,6 +9,7 @@ interface Props {
   subscriptionId: string
   clientName: string
   clientPhone?: string | null
+  clientEmail?: string | null
   weight?: string
   grindType?: string
   frequency?: string
@@ -31,12 +32,13 @@ type ShipmentResult = {
 
 type Mode = 'correo' | 'retiro'
 
-export default function TrackingModal({ subscriptionId, clientName, clientPhone, weight, grindType, frequency, deliveryPreference, preferredPickupPointId, onClose, onSuccess }: Props) {
+export default function TrackingModal({ subscriptionId, clientName, clientPhone, clientEmail, weight, grindType, frequency, deliveryPreference, preferredPickupPointId, onClose, onSuccess }: Props) {
   const [mode, setMode] = useState<Mode>(deliveryPreference === 'retiro' ? 'retiro' : 'correo')
   const [tracking, setTracking] = useState('')
   const [points, setPoints] = useState<PickupPoint[]>([])
   const [selectedPoint, setSelectedPoint] = useState<string>('')
   const [loading, setLoading] = useState(false)
+  const [sendingEmail, setSendingEmail] = useState(false)
   const [pendingMsg, setPendingMsg] = useState<string | null>(null)
   const [pendingShipment, setPendingShipment] = useState<ShipmentResult | null>(null)
 
@@ -79,7 +81,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
 
     setLoading(false)
 
-    if (clientPhone) {
+    if (clientPhone || clientEmail) {
       let msg = ''
       if (mode === 'correo') {
         msg = whatsappShipmentMsg(clientName, plan, tracking.trim(), 'Correo')
@@ -105,15 +107,37 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
     onSuccess(pendingShipment ?? undefined)
   }
 
-  function skipWhatsApp() {
+  async function sendEmail() {
+    if (!clientEmail || !pendingShipment) return
+    setSendingEmail(true)
+    const pt = mode === 'retiro' ? points.find(p => p.id === selectedPoint) : null
+    await fetch('/api/email/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: clientEmail,
+        clientName,
+        plan,
+        tracking: mode === 'correo' ? tracking.trim() : undefined,
+        carrier: mode === 'correo' ? 'Correo' : undefined,
+        pickupPointName: pt?.name,
+      }),
+    }).catch(() => {})
+    setSendingEmail(false)
+    setPendingMsg(null)
+    onSuccess(pendingShipment)
+  }
+
+  function skipNotification() {
     setPendingMsg(null)
     onSuccess(pendingShipment ?? undefined)
   }
 
-  // Pantalla de confirmación WhatsApp
+  // Pantalla de confirmación: WhatsApp o Email
   if (pendingMsg) {
+    const firstName = clientName.split(' ')[0]
     return (
-      <div className="modal-backdrop" onClick={skipWhatsApp}>
+      <div className="modal-backdrop" onClick={skipNotification}>
         <div className="modal" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
           <div className="modal-head">
             <div className="spread">
@@ -123,32 +147,30 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
                 </span>
                 <h3 style={{ margin: 0 }}>Envío registrado</h3>
               </div>
-              <button className="btn ghost btn-icon" onClick={skipWhatsApp}><IconX size={18} /></button>
+              <button className="btn ghost btn-icon" onClick={skipNotification}><IconX size={18} /></button>
             </div>
           </div>
           <div className="modal-body">
-            <p style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 8 }}>
-              ¿Querés avisarle a <strong>{clientName.split(' ')[0]}</strong> por WhatsApp? Podés editar el mensaje:
+            <p style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 16 }}>
+              ¿Cómo querés notificar a <strong>{firstName}</strong>?
             </p>
-            <textarea
-              className="textarea-input"
-              rows={5}
-              value={pendingMsg}
-              onChange={e => setPendingMsg(e.target.value)}
-              style={{
-                width: '100%',
-                fontSize: 12.5,
-                lineHeight: 1.5,
-                resize: 'vertical',
-              }}
-            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {clientPhone && (
+                <button className="btn whatsapp" style={{ justifyContent: 'center' }} onClick={sendWhatsApp}>
+                  <IconBrandWhatsapp size={16} />
+                  Enviar por WhatsApp
+                </button>
+              )}
+              {clientEmail && (
+                <button className="btn primary" style={{ justifyContent: 'center' }} onClick={sendEmail} disabled={sendingEmail}>
+                  <IconMail size={16} />
+                  {sendingEmail ? 'Enviando…' : 'Enviar por Email'}
+                </button>
+              )}
+            </div>
           </div>
           <div className="modal-foot">
-            <button className="btn" onClick={skipWhatsApp}>Omitir</button>
-            <button className="btn whatsapp" onClick={sendWhatsApp}>
-              <IconBrandWhatsapp size={16} />
-              Enviar a {clientName.split(' ')[0]}
-            </button>
+            <button className="btn" onClick={skipNotification}>Omitir sin notificar</button>
           </div>
         </div>
       </div>

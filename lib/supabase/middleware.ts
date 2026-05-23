@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { hasSupabaseEnv } from './config'
+import { RESERVED_SLUGS } from '@/lib/reserved-slugs'
 
 export async function updateSession(request: NextRequest) {
   if (!hasSupabaseEnv()) {
@@ -36,7 +37,12 @@ export async function updateSession(request: NextRequest) {
 
   const isStaticFile = /\.(png|jpg|jpeg|gif|svg|ico|webp|woff2?|json)$/i.test(pathname)
 
-  if (!user && !publicPaths.has(pathname) && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon') && !isStaticFile) {
+  // Rutas públicas de suscripción: /[slug] y /[slug]/[subpath]
+  // Si el primer segmento no está en los slugs reservados del app, es una página pública de negocio.
+  const firstSegment = pathname.split('/')[1] ?? ''
+  const isPublicBusinessPage = firstSegment !== '' && !RESERVED_SLUGS.has(firstSegment)
+
+  if (!user && !publicPaths.has(pathname) && !isPublicBusinessPage && !pathname.startsWith('/demo') && !pathname.startsWith('/api/') && !pathname.startsWith('/opengraph-image') && !pathname.startsWith('/icon') && !isStaticFile) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 

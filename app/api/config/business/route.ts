@@ -3,12 +3,14 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { parseBody } from '@/lib/api'
 import { businessConfigSchema } from '@/lib/validations'
-import { getOrgForUser } from '@/lib/org'
+import { getOrgMembership } from '@/lib/org'
+import { logAudit } from '@/lib/audit'
 
 export async function GET() {
   // Si hay sesión, scopear por la org del usuario (multi-tenant)
   const userClient = await createClient()
-  const org = await getOrgForUser(userClient)
+  const membership = await getOrgMembership(userClient)
+  const org = membership?.org ?? null
 
   if (org) {
     const { data } = await userClient
@@ -36,7 +38,8 @@ export async function PUT(request: NextRequest) {
   if (error) return error
 
   const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
+  const membership = await getOrgMembership(supabase)
+  const org = membership?.org ?? null
 
   if (!org) {
     return NextResponse.json({ error: 'No autorizado o no pertenece a una organización' }, { status: 401 })
@@ -61,6 +64,8 @@ export async function PUT(request: NextRequest) {
     updated_at: new Date().toISOString(),
   }
 
+  const admin = createAdminClient()
+
   if (existing) {
     const { data, error } = await supabase
       .from('business_config')
@@ -71,6 +76,15 @@ export async function PUT(request: NextRequest) {
       .single()
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (admin) await logAudit(admin, {
+      orgId: org.id,
+      userId: membership?.userId ?? null,
+      userEmail: membership?.userEmail ?? null,
+      action: 'config.updated',
+      entityType: 'business_config',
+      entityId: existing.id,
+      metadata: { business_name: body.business_name },
+    })
     return NextResponse.json({ business: data })
   } else {
     const { data, error } = await supabase
@@ -80,6 +94,15 @@ export async function PUT(request: NextRequest) {
       .single()
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (admin && data) await logAudit(admin, {
+      orgId: org.id,
+      userId: membership?.userId ?? null,
+      userEmail: membership?.userEmail ?? null,
+      action: 'config.updated',
+      entityType: 'business_config',
+      entityId: data.id,
+      metadata: { business_name: body.business_name },
+    })
     return NextResponse.json({ business: data })
   }
 }

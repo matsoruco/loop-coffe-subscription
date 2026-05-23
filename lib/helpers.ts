@@ -51,6 +51,14 @@ export function fmtDateFull(s: string | null | undefined): string {
   return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
+export function fmtDateTime(s: string | null | undefined): string {
+  if (!s) return '—'
+  const d = new Date(s)
+  const h = String(d.getUTCHours()).padStart(2, '0')
+  const m = String(d.getUTCMinutes()).padStart(2, '0')
+  return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()} ${h}:${m}`
+}
+
 export function initials(name: string): string {
   return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
 }

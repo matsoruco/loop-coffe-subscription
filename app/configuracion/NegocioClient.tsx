@@ -27,6 +27,7 @@ export default function NegocioClient({ initial }: Props) {
   const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
+
   function set(key: string, val: string) {
     setForm(prev => ({ ...prev, [key]: val }))
     setSaved(false)
@@ -282,6 +283,7 @@ export default function NegocioClient({ initial }: Props) {
               placeholder="Ej: https://minegocio.com"
             />
           </div>
+
         </div>
 
         {error && (

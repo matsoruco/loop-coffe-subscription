@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
-import { getOrgForUser } from '@/lib/org'
+import { getOrgMembership } from '@/lib/org'
+import { logAudit } from '@/lib/audit'
 import { z } from 'zod'
 import { parseBody } from '@/lib/api'
 
@@ -15,19 +16,30 @@ export async function PUT(request: NextRequest) {
   if (error) return error
 
   const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
-  if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const membership = await getOrgMembership(supabase)
+  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const org = membership.org
 
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   await admin.from('organizations').update(data).eq('id', org.id)
+  await logAudit(admin, {
+    orgId: org.id,
+    userId: membership.userId,
+    userEmail: membership.userEmail,
+    action: 'config.updated',
+    entityType: 'mp_credentials',
+    entityId: org.id,
+    metadata: { fields_updated: Object.keys(data) },
+  })
   return NextResponse.json({ ok: true })
 }
 
 export async function GET() {
   const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
+  const membership = await getOrgMembership(supabase)
+  const org = membership?.org ?? null
   if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Devolver solo si tienen valores seteados (no exponer los tokens)

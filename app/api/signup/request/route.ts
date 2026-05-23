@@ -6,6 +6,7 @@ import { parseBody } from '@/lib/api'
 import { z } from 'zod'
 import { createHash, randomBytes } from 'crypto'
 import { checkEmailLimit, setEmailLimitCookie } from '@/lib/ratelimit'
+import { RESERVED_SLUGS } from '@/lib/reserved-slugs'
 
 const schema = z.object({
   email: z.string().email(),
@@ -19,6 +20,10 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await parseBody(request, schema)
   if (error) return error
+
+  if (RESERVED_SLUGS.has(data.slug)) {
+    return NextResponse.json({ error: 'Ese nombre no está disponible. Elegí otro.' }, { status: 409 })
+  }
 
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })

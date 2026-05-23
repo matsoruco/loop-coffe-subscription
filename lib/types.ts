@@ -97,5 +97,7 @@ export interface BusinessConfig {
   contact_email: string | null
   website: string | null
   logo_url: string | null
+  public_subscription_enabled: boolean
+  public_subscription_path: string | null
   updated_at: string
 }

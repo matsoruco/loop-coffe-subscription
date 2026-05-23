@@ -1,6 +1,6 @@
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
 
-const LOGO_URL = `${BASE_URL}/logo2.png`
+const LOGO_B64 = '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'
 
 const header = `
   <div class="header">
@@ -8,7 +8,7 @@ const header = `
       <tr>
         <td style="vertical-align:middle">
           <div style="width:40px;height:40px;background:#fff;border-radius:8px;text-align:center;line-height:40px">
-            <img src="${LOGO_URL}" width="24" height="24" alt="Loop" style="vertical-align:middle;display:inline-block">
+            <img src="data:image/png;base64,${LOGO_B64}" width="40" height="40" alt="Loop" style="display:block;border-radius:8px">
           </div>
         </td>
         <td style="vertical-align:middle;padding-left:14px">
@@ -145,6 +145,51 @@ export function contactFormEmail({
       </div>
     </div>
     <div class="footer">Loop Roasters · Formulario de contacto</div>
+  `)
+}
+
+export function shipmentNotificationEmail({
+  clientName,
+  plan,
+  tracking,
+  carrier,
+  pickupPointName,
+}: {
+  clientName: string
+  plan: string
+  tracking?: string
+  carrier?: string
+  pickupPointName?: string
+}) {
+  const firstName = clientName.split(' ')[0]
+  const body = pickupPointName
+    ? `Tu café <strong>${plan}</strong> ya está en camino hacia <strong>${pickupPointName}</strong>. En breve te avisamos cuando esté listo para retirar.`
+    : `Tu café <strong>${plan}</strong> ya está en camino con ${carrier ?? 'el correo'}. Tu número de seguimiento es: <strong>${tracking}</strong>.`
+
+  return base(`
+    ${header}
+    <div class="body">
+      <p>¡Hola ${firstName}! ☕</p>
+      <p>${body}</p>
+      <p>¡Que lo disfrutes!</p>
+    </div>
+    <div class="footer">Loop Roasters · Este es un email automático, no respondas a este mensaje.</div>
+  `)
+}
+
+export function publicSignupCodeEmail(code: string, businessName: string) {
+  return base(`
+    ${header}
+    <div class="body">
+      <p>Tu código de verificación para suscribirte a <strong>${businessName}</strong>:</p>
+      <div style="text-align:center;margin:28px 0">
+        <span style="font-size:40px;font-weight:700;letter-spacing:10px;color:#1a1a1a;font-family:monospace">${code}</span>
+      </div>
+      <p class="note">Ingresá este código en el formulario. Expira en 10 minutos.</p>
+      <hr class="divider">
+      <p class="note">Si no solicitaste esta suscripción, ignorá este mail.</p>
+    </div>
+    <div class="footer">Loop Roasters · Este es un email automático, no respondas a este mensaje.</div>
   `)
 }
 

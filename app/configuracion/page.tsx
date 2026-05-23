@@ -60,6 +60,8 @@ export default async function ConfiguracionPage() {
           initialBankConfig={bankConfig}
           initialBusinessConfig={businessConfig}
           role={role}
+          orgSlug={membership.org.slug}
+          hasMp={!!membership.org.mp_access_token}
         />
       </div>
     </div>

@@ -11,6 +11,8 @@ import {
   IconBrandWhatsapp,
   IconRefresh,
   IconLock,
+  IconTrendingDown,
+  IconTrendingUp,
 } from '@tabler/icons-react'
 import { fmtMoney, fmtDate, whatsappUrl, whatsappMsgLink, planLabel } from '@/lib/helpers'
 import type { ClientWithSubscription, SubscriptionWithClient } from '@/lib/types'
@@ -66,6 +68,20 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
   const activeSubs = allSubs.filter(s => s.status === 'active')
   const ingresoMes = activeSubs.reduce((sum, s) => sum + s.price, 0)
   const ingresoProyectado = ingresoMes + allSubs.filter(s => s.status === 'pending').reduce((sum, s) => sum + s.price, 0)
+
+  const cancelledSubs = allSubs.filter(s => s.status === 'cancelled')
+  const nonPendingSubs = allSubs.filter(s => s.status !== 'pending')
+  const churnRate = nonPendingSubs.length > 0
+    ? Math.round(cancelledSubs.length / nonPendingSubs.length * 100)
+    : 0
+
+  const monthMs = 1000 * 60 * 60 * 24 * 30
+  const now = Date.now()
+  const avgMonths = activeSubs.length > 0
+    ? activeSubs.reduce((sum, s) => sum + (now - new Date(s.created_at).getTime()) / monthMs, 0) / activeSubs.length
+    : 0
+  const avgPrice = activeSubs.length > 0 ? ingresoMes / activeSubs.length : 0
+  const ltv = Math.round(avgPrice * Math.max(avgMonths, 1))
 
   const checkedCount = weekShipments.filter(s => envChecks[s.id]).length
   const weekLabel = weekShipments.length > 0
@@ -162,6 +178,8 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
           <MetricCard label="Ingreso proyectado" icon={<IconChartBar size={14} />} value={<span className="mono">{fmtMoney(ingresoProyectado)}</span>} foot="incluyendo pendientes" />
           <MetricCard label="Envíos esta semana" icon={<IconTruck size={14} />} value={<>{weekShipments.length}<small>{checkedCount > 0 ? `${checkedCount} listos` : 'pendientes'}</small></>} foot="próximos 7 días" />
           <MetricCard label="Pagos fallidos" icon={<IconAlertCircle size={14} />} value={failedWithDunning.length} foot={failedWithDunning.length > 0 ? 'requieren atención' : 'todo en orden'} alert={failedWithDunning.length > 0} down={failedWithDunning.length > 0} />
+          <MetricCard label="Churn" icon={<IconTrendingDown size={14} />} value={`${churnRate}%`} foot="canceladas del total" down={churnRate > 10} />
+          <MetricCard label="LTV estimado" icon={<IconTrendingUp size={14} />} value={<span className="mono">{ltv > 0 ? fmtMoney(ltv) : '—'}</span>} foot="valor por suscriptor" />
         </div>
 
         {/* Forecast próximos 7 días */}
@@ -194,6 +212,7 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
           subscriptionId={trackingSub.id}
           clientName={trackingSub.clients.name}
           clientPhone={trackingSub.clients.phone}
+          clientEmail={trackingSub.clients.email}
           weight={trackingSub.weight}
           grindType={trackingSub.grind_type}
           frequency={trackingSub.frequency}
