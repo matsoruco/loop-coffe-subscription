@@ -16,6 +16,7 @@ export default async function DemoFichaPage({ params }: { params: Promise<{ id: 
       client={client}
       payments={payments}
       shipments={shipments}
+      backHref="/demo/clients"
     />
   )
 }

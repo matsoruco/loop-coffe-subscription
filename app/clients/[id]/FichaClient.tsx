@@ -50,9 +50,10 @@ interface Props {
   client: ClientWithSubscription
   payments: Payment[]
   shipments: Shipment[]
+  backHref?: string
 }
 
-export default function FichaClient({ client, payments, shipments }: Props) {
+export default function FichaClient({ client, payments, shipments, backHref = '/clients' }: Props) {
   const router = useRouter()
   const sub = client.subscriptions[0]
   const [mpLink, setMpLink] = useState<string | null>(sub?.mp_link ?? null)
@@ -406,14 +407,14 @@ export default function FichaClient({ client, payments, shipments }: Props) {
       <div className="topbar">
         <div>
           <div className="crumb">
-            <Link href="/clients">Clientes</Link>
+            <Link href={backHref}>Clientes</Link>
             <span>/</span>
             <span>{client.name}</span>
           </div>
           <h1 className="serif" style={{ fontSize: 24, marginTop: 2 }}>Ficha de cliente</h1>
         </div>
         <div className="topbar-actions">
-          <Link href="/clients" className="btn ghost">
+          <Link href={backHref} className="btn ghost">
             <IconChevronLeft size={16} />
             Volver
           </Link>

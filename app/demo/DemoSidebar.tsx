@@ -20,9 +20,13 @@ export default function DemoSidebar() {
   const isActive = (path: string) =>
     path === '/demo' ? pathname === '/demo' : pathname.startsWith(path)
 
+  function close() {
+    document.querySelector('.sidebar')?.classList.remove('open')
+  }
+
   return (
     <Fragment>
-      <div className="sidebar-overlay" aria-hidden="true" />
+      <div className="sidebar-overlay" onClick={close} aria-hidden="true" />
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">c</div>

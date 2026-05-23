@@ -5,7 +5,7 @@ import { IconBrandWhatsapp, IconCalendar, IconChevronRight, IconTruck } from '@t
 import { fmtDate, fmtMoney, initials, MOLIENDA_LABELS, statusLabel, whatsappUrl } from '@/lib/helpers'
 import type { ClientWithSubscription, Subscription } from '@/lib/types'
 
-export default function ClientCard({ client }: { client: ClientWithSubscription }) {
+export default function ClientCard({ client, basePath = '/clients' }: { client: ClientWithSubscription; basePath?: string }) {
   const sub: Subscription | undefined = client.subscriptions[0]
   const status = sub?.status ?? 'pending'
   const waMsg = `¡Hola ${client.name.split(' ')[0]}! Te escribo del equipo.`
@@ -49,7 +49,7 @@ export default function ClientCard({ client }: { client: ClientWithSubscription 
         <a href={whatsappUrl(client.phone ?? '', waMsg)} target="_blank" rel="noopener noreferrer" className="btn whatsapp btn-sm">
           <IconBrandWhatsapp size={15} />WhatsApp
         </a>
-        <Link href={`/clients/${client.id}`} className="btn btn-sm">
+        <Link href={`${basePath}/${client.id}`} className="btn btn-sm">
           <IconChevronRight size={15} />Ver detalle
         </Link>
       </div>

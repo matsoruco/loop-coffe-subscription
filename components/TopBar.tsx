@@ -10,13 +10,14 @@ interface TopBarProps {
   search?: ReactNode
   actions?: ReactNode
   showDefaultActions?: boolean
+  newSubscriptionHref?: string
 }
 
 function toggleSidebar() {
   document.querySelector('.sidebar')?.classList.toggle('open')
 }
 
-export default function TopBar({ title, subtitle, search, actions, showDefaultActions = true }: TopBarProps) {
+export default function TopBar({ title, subtitle, search, actions, showDefaultActions = true, newSubscriptionHref = '/clients/new' }: TopBarProps) {
   return (
     <div className="topbar">
       <div className="topbar-left">
@@ -37,7 +38,7 @@ export default function TopBar({ title, subtitle, search, actions, showDefaultAc
             <button className="btn ghost btn-icon" aria-label="Notificaciones">
               <IconBell size={16} />
             </button>
-            <Link href="/clients/new" className="btn primary">
+            <Link href={newSubscriptionHref} className="btn primary">
               <IconPlus size={16} />
               <span className="btn-text">Nueva suscripción</span>
             </Link>

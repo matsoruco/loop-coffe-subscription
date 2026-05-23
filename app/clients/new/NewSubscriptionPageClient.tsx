@@ -11,6 +11,12 @@ import Toast from '@/components/Toast'
 
 interface Plan { id: string; label: string; price: number }
 
+const DEMO_PLANS: Plan[] = [
+  { id: 'demo-plan-1', label: '250g', price: 5500 },
+  { id: 'demo-plan-2', label: '500g', price: 8500 },
+  { id: 'demo-plan-3', label: '1kg', price: 14000 },
+]
+
 const BLANK = {
   name: '', email: '', phone: '',
   street: '', neighborhood: '', city: '', province: '', postal_code: '', delivery_notes: '',
@@ -37,7 +43,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
   )
 }
 
-export default function NewSubscriptionPageClient() {
+export default function NewSubscriptionPageClient({ demoMode = false }: { demoMode?: boolean }) {
   const [step, setStep] = useState(1)
   const [plans, setPlans] = useState<Plan[]>([])
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([])
@@ -49,6 +55,12 @@ export default function NewSubscriptionPageClient() {
   const [activeSubsCount, setActiveSubsCount] = useState(0)
 
   useEffect(() => {
+    if (demoMode) {
+      setOrgPlan('grow')
+      setActiveSubsCount(8)
+      setCheckingPlan(false)
+      return
+    }
     async function checkPlanAndLimits() {
       try {
         const roleRes = await fetch('/api/me/role')
@@ -62,7 +74,7 @@ export default function NewSubscriptionPageClient() {
           .from('subscriptions')
           .select('*', { count: 'exact', head: true })
           .eq('status', 'active')
-        
+
         if (!error && typeof count === 'number') {
           setActiveSubsCount(count)
         }
@@ -73,9 +85,14 @@ export default function NewSubscriptionPageClient() {
       }
     }
     checkPlanAndLimits()
-  }, [])
+  }, [demoMode])
 
   useEffect(() => {
+    if (demoMode) {
+      setPlans(DEMO_PLANS)
+      setForm(prev => prev.weight ? prev : { ...prev, weight: DEMO_PLANS[0].label })
+      return
+    }
     fetch('/api/config/plans')
       .then(r => r.json())
       .then(({ plans: data }) => {
@@ -85,21 +102,23 @@ export default function NewSubscriptionPageClient() {
         }
       })
       .catch(() => {})
-  }, [])
+  }, [demoMode])
 
   useEffect(() => {
+    if (demoMode) return
     fetch('/api/pickup-points')
       .then(r => r.json())
       .then(({ points }) => { if (Array.isArray(points)) setPickupPoints(points) })
       .catch(() => {})
-  }, [])
+  }, [demoMode])
 
   useEffect(() => {
+    if (demoMode) return
     fetch('/api/config/bank')
       .then(r => r.json())
       .then(({ bank }) => { if (bank) setBankConfig(bank) })
       .catch(() => {})
-  }, [])
+  }, [demoMode])
   const [form, setForm] = useState(BLANK)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -129,6 +148,12 @@ export default function NewSubscriptionPageClient() {
 
   async function handleSubmit() {
     if (!validate()) return
+    if (demoMode) {
+      setCreatedClient({ id: 'demo-new', name: form.name, email: form.email, phone: form.phone || null })
+      setMpLink(form.payment_method === 'mercadopago' ? 'https://mpago.la/demo-link-ejemplo' : null)
+      setStep(2)
+      return
+    }
     setLoading(true)
     const supabase = createClient()
 
@@ -282,10 +307,10 @@ export default function NewSubscriptionPageClient() {
 
   return (
     <>
-      <TopBar title="Nueva suscripción" subtitle="Alta de cliente, plan y frecuencia" />
+      <TopBar title="Nueva suscripción" subtitle="Alta de cliente, plan y frecuencia" newSubscriptionHref={demoMode ? '/demo/clients/new' : '/clients/new'} />
       <div className="content nsub-content">
         <div className="crumb" style={{ marginBottom: 10 }}>
-          <Link href="/clients">Clientes</Link><span>/</span><span>Nueva suscripción</span>
+          <Link href={demoMode ? '/demo/clients' : '/clients'}>Clientes</Link><span>/</span><span>Nueva suscripción</span>
         </div>
 
         <div className="card nsub-card">
@@ -385,7 +410,7 @@ export default function NewSubscriptionPageClient() {
                       Contactarnos
                     </Link>
                     <Link
-                      href="/clients"
+                      href={demoMode ? '/demo/clients' : '/clients'}
                       className="btn ghost"
                       style={{
                         padding: '10px 20px',
@@ -673,8 +698,8 @@ export default function NewSubscriptionPageClient() {
                 )}
 
                 <div className="nsub-actions">
-                  <Link href="/clients" className="btn ghost">Ver en clientes</Link>
-                  <Link href="/envios" className="btn ghost">Ver envíos</Link>
+                  <Link href={demoMode ? '/demo/clients' : '/clients'} className="btn ghost">Ver en clientes</Link>
+                  <Link href={demoMode ? '/demo/envios' : '/envios'} className="btn ghost">Ver envíos</Link>
                   <button className="btn primary" onClick={() => { setStep(1); setForm(BLANK); setErrors({}) }}>
                     Crear otra suscripción
                   </button>

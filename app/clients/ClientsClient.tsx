@@ -12,6 +12,8 @@ import TopBar from '@/components/TopBar'
 interface Props {
   clients: ClientWithSubscription[]
   initialStatus: string
+  basePath?: string
+  newSubscriptionHref?: string
 }
 
 const STATUS_FILTERS = [
@@ -22,7 +24,7 @@ const STATUS_FILTERS = [
   { id: 'paused', label: 'Pausados' },
 ]
 
-export default function ClientsClient({ clients, initialStatus }: Props) {
+export default function ClientsClient({ clients, initialStatus, basePath = '/clients', newSubscriptionHref = '/clients/new' }: Props) {
   const [statusFilter, setStatusFilter] = useState(initialStatus)
   const [query, setQuery] = useState('')
   const localClients = clients
@@ -52,6 +54,7 @@ export default function ClientsClient({ clients, initialStatus }: Props) {
       <TopBar
         title="Clientes"
         subtitle={`${localClients.length} suscripciones`}
+        newSubscriptionHref={newSubscriptionHref}
         search={(
           <div className="search-wrap">
             <IconSearch size={16} />
@@ -83,7 +86,7 @@ export default function ClientsClient({ clients, initialStatus }: Props) {
         ) : (
           <div className="clientes-grid">
             {filtered.map(client => (
-              <ClientCard key={client.id} client={client} />
+              <ClientCard key={client.id} client={client} basePath={basePath} />
             ))}
           </div>
         )}
