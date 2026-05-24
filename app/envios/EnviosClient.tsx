@@ -64,7 +64,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
     const { shipment: updated } = await res.json()
     if (updated) {
       setLocalInTransit(prev => prev.filter(s => s.id !== shipment.id))
-      setToast('Envío marcado como entregado')
+      setToast('Listo, quedó como entregado')
 
       const sub = shipment.subscription
       const client = sub.clients
@@ -78,7 +78,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
           msg = whatsappDeliveredMsg(client.name, plan)
         }
         if (msg) {
-          setWaConfirm({ title: isPickup ? 'Listo para retirar' : 'Entrega registrada', message: msg, clientName: client.name, phone: client.phone })
+          setWaConfirm({ title: isPickup ? 'Ya se puede retirar' : 'Ya llegó', message: msg, clientName: client.name, phone: client.phone })
         }
       }
     }
@@ -87,7 +87,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
 
   function handleTrackingSuccess() {
     setTrackingSub(null)
-    setToast('Envío registrado correctamente')
+    setToast('Listo, el envío quedó cargado')
     // Remove from pending (will show in transit on next reload)
     if (trackingSub) {
       setLocalPending(prev => prev.filter(p => p.subscription.id !== trackingSub.id))
@@ -121,7 +121,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
             {localPending.length === 0 ? (
               <div className="card card-pad" style={{ textAlign: 'center', color: 'var(--text-3)' }}>
                 <IconPackage size={24} style={{ marginBottom: 8, opacity: 0.4 }} />
-                <div>No hay envíos pendientes. ¡Todo al día!</div>
+                <div>No hay nada para despachar. Bien ahí.</div>
               </div>
             ) : (
               <div className="envios-list">
@@ -154,7 +154,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
                       <Link href={`/clients/${item.client.id}`} className="btn btn-sm ghost">Ficha →</Link>
                       <button className="btn btn-sm primary" onClick={() => setTrackingSub(item.subscription)}>
                         <IconTruck size={14} />
-                        Marcar como enviado
+                        Cargar envío
                       </button>
                     </div>
                   </div>
@@ -170,7 +170,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
             {localInTransit.length === 0 ? (
               <div className="card card-pad" style={{ textAlign: 'center', color: 'var(--text-3)' }}>
                 <IconTruck size={24} style={{ marginBottom: 8, opacity: 0.4 }} />
-                <div>No hay envíos en camino.</div>
+                <div>No hay envíos dando vueltas ahora.</div>
               </div>
             ) : (
               <div className="envios-list">
@@ -209,7 +209,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
                         onClick={() => markDelivered(shipment)}
                       >
                         <IconCircleCheck size={14} />
-                        {deliveringId === shipment.id ? '…' : shipment.carrier === 'Punto de retiro' ? 'Listo para retirar' : 'Marcar entregado'}
+                        {deliveringId === shipment.id ? '…' : shipment.carrier === 'Punto de retiro' ? 'Avisar retiro' : 'Marcar entrega'}
                       </button>
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
             {deliveredShipments.length === 0 ? (
               <div className="card card-pad" style={{ textAlign: 'center', color: 'var(--text-3)' }}>
                 <IconCircleCheck size={24} style={{ marginBottom: 8, opacity: 0.4 }} />
-                <div>No hay envíos entregados en los últimos 30 días.</div>
+                <div>No hubo entregas en los últimos 30 días.</div>
               </div>
             ) : (
               <div className="envios-list">

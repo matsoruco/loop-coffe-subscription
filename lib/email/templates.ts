@@ -39,9 +39,9 @@ export function forgotPasswordEmail(resetLink: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta.</p>
-      <a href="${resetLink}" class="btn">Restablecer contraseña</a>
-      <p class="note">Este link expira en 1 hora. Si no solicitaste esto, podés ignorar este mail.</p>
+      <p>Te llegó este mail porque quisiste cambiar tu contraseña.</p>
+      <a href="${resetLink}" class="btn">Cambiar contraseña</a>
+      <p class="note">Este link dura 1 hora. Si no fuiste vos, ignoralo y seguí con tu día.</p>
       <hr class="divider">
       <p class="note">Si el botón no funciona, copiá y pegá este link en tu navegador:<br><a href="${resetLink}" style="color:#2E3DAE;word-break:break-all">${resetLink}</a></p>
     </div>
@@ -53,9 +53,9 @@ export function signupConfirmEmail(confirmLink: string, businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Confirmá tu email para registrar <strong>${businessName}</strong> en Loop.</p>
-      <a href="${confirmLink}" class="btn">Confirmar email</a>
-      <p class="note">Una vez confirmado tu email, un administrador revisará y aprobará tu cuenta. Te avisaremos cuando esté lista.</p>
+      <p>Confirmá tu mail y dejamos andando <strong>${businessName}</strong> en Loop.</p>
+      <a href="${confirmLink}" class="btn">Confirmar mail</a>
+      <p class="note">Cuando confirmes, revisamos el alta y te avisamos apenas esté lista.</p>
       <hr class="divider">
       <p class="note">Este link expira en 24 horas. Si no creaste esta cuenta, podés ignorar este mail.</p>
       <p class="note">Si el botón no funciona, copiá y pegá este link:<br><a href="${confirmLink}" style="color:#2E3DAE;word-break:break-all">${confirmLink}</a></p>
@@ -79,8 +79,8 @@ export function teamInviteEmail({
   return base(`
     ${header}
     <div class="body">
-      <p><strong>${invitedBy}</strong> te invitó a unirte a <strong>${businessName}</strong> en Loop como <strong>${rolLabel}</strong>.</p>
-      <a href="${acceptLink}" class="btn">Aceptar invitación</a>
+      <p><strong>${invitedBy}</strong> te invitó a entrar a <strong>${businessName}</strong> en Loop como <strong>${rolLabel}</strong>.</p>
+      <a href="${acceptLink}" class="btn">Entrar al equipo</a>
       <p class="note">Este link expira en 48 horas.</p>
       <hr class="divider">
       <p class="note">Si el botón no funciona, copiá y pegá este link:<br><a href="${acceptLink}" style="color:#2E3DAE;word-break:break-all">${acceptLink}</a></p>
@@ -94,9 +94,9 @@ export function accountApprovedEmail(businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>¡Buenas noticias! Tu cuenta para <strong>${businessName}</strong> ha sido aprobada y ya está activa en Loop.</p>
-      <p>Ya podés ingresar a tu panel para configurar tu negocio y empezar a gestionar tus suscripciones.</p>
-      <a href="${dashboardLink}" class="btn">Ir al Dashboard</a>
+      <p>Ya está. <strong>${businessName}</strong> quedó activa en Loop.</p>
+      <p>Entrá y dejemos todo ordenado de una vez.</p>
+      <a href="${dashboardLink}" class="btn">Entrar a Loop</a>
       <hr class="divider">
       <p class="note">Si el botón no funciona, copiá y pegá este link en tu navegador:<br><a href="${dashboardLink}" style="color:#2E3DAE;word-break:break-all">${dashboardLink}</a></p>
     </div>
@@ -118,8 +118,8 @@ export function contactFormEmail({
   return base(`
     ${header}
     <div class="body">
-      <h2 style="margin: 0 0 16px; font-size: 18px; color: #1a1a1a;">Nuevo mensaje de contacto</h2>
-      <p>Has recibido un nuevo mensaje desde el formulario de contacto de la web de Loop:</p>
+      <h2 style="margin: 0 0 16px; font-size: 18px; color: #1a1a1a;">Nuevo mensaje desde la web</h2>
+      <p>Entró una consulta nueva desde el formulario de contacto de Loop.</p>
       
       <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <tr style="border-bottom: 1px solid #eee;">
@@ -179,11 +179,11 @@ export function publicSignupCodeEmail(code: string, businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Tu código de verificación para suscribirte a <strong>${businessName}</strong>:</p>
+      <p>Tu código para suscribirte a <strong>${businessName}</strong>:</p>
       <div style="text-align:center;margin:28px 0">
         <span style="font-size:40px;font-weight:700;letter-spacing:10px;color:#1a1a1a;font-family:monospace">${code}</span>
       </div>
-      <p class="note">Ingresá este código en el formulario. Expira en 10 minutos.</p>
+      <p class="note">Poné este código en el formulario. Dura 10 minutos.</p>
       <hr class="divider">
       <p class="note">Si no solicitaste esta suscripción, ignorá este mail.</p>
     </div>

@@ -240,7 +240,7 @@ function SummaryTab({ orgs }: { orgs: Org[] }) {
       <Kpi label="MRR total" value={ARS(totalMrr)} icon={<IconCurrencyDollar size={18} />} />
       <Kpi label="Clientes" value={String(totalClients)} icon={<IconUsers size={18} />} />
       <Kpi label="Subs activas" value={String(totalActiveSubs)} icon={<IconCircleDashedCheck size={18} />} />
-      <Kpi label="Subs failed" value={String(totalFailed)} danger={totalFailed > 0} icon={<IconAlertTriangle size={18} />} />
+      <Kpi label="Subs fallidas" value={String(totalFailed)} danger={totalFailed > 0} icon={<IconAlertTriangle size={18} />} />
     </div>
   )
 }
@@ -290,7 +290,7 @@ function OrgsTab({ orgs, onSelect }: { orgs: Org[]; onSelect: (id: string) => vo
       </div>
 
       {filtered.length === 0 ? (
-        <p style={{ color: 'var(--text-3)', fontSize: 14 }}>Sin negocios para mostrar.</p>
+        <p style={{ color: 'var(--text-3)', fontSize: 14 }}>No hay negocios para mostrar.</p>
       ) : (
         <div className="card" style={{ overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>

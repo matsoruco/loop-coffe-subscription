@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   try {
     await sendMail({
       to: data.email,
-      subject: 'Restablecer contraseña — Loop',
+      subject: 'Cambiá tu contraseña — Loop',
       html: forgotPasswordEmail(linkData.properties.action_link),
     })
   } catch {
@@ -42,4 +42,3 @@ export async function POST(request: NextRequest) {
 
   return response
 }
-

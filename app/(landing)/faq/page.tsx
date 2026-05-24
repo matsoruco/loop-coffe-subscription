@@ -2,8 +2,8 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Preguntas frecuentes — loop',
-  description: 'Preguntas y respuestas sobre el funcionamiento, cobros automáticos, integraciones de envío y planes de Loop.',
+  title: 'Las dudas más comunes — loop',
+  description: 'Las dudas más comunes sobre cobros, envíos, migración y planes de Loop.',
 }
 
 export default function FAQPage() {
@@ -30,76 +30,68 @@ export default function FAQPage() {
       <main className="legal-page">
         <div className="wrap">
           <div className="legal-content">
-            <p className="legal-updated">Preguntas y respuestas</p>
-            <h1>Preguntas frecuentes</h1>
+            <p className="legal-updated">Lo que nos suelen preguntar</p>
+            <h1>Las dudas más comunes</h1>
 
             <section>
-              <h2>¿Qué es Loop y a quién está dirigido?</h2>
+              <h2>¿Para quién es Loop?</h2>
               <p>
-                Loop es una plataforma de gestión integral diseñada específicamente para tostadores de café de especialidad.
-                Te permite automatizar los cobros recurrentes de tus suscripciones de café, organizar y realizar el seguimiento
-                (tracking) de tus envíos y mantener las fichas completas de tus clientes unificadas en un solo lugar.
-                Está pensado para eliminar la dependencia de planillas manuales de Excel y procesos repetitivos.
+                Loop es para tostadores que manejan suscripciones de café y están hartos de vivir en Excel.
+                Automatizás los cobros, organizás los envíos y tenés todo lo de tus clientes en un solo lugar.
+                Nada de planillas, nada de procesos manuales.
               </p>
             </section>
 
             <section>
               <h2>¿Cobran comisión por cada venta o suscripción?</h2>
               <p>
-                <strong>No, nunca.</strong> En Loop creemos que el crecimiento de tu tostaduría debe ser 100% tuyo.
-                No cobramos ningún tipo de comisión sobre tus ventas o suscripciones. Solo pagás la suscripción mensual fija
-                correspondiente al plan que elijas, independientemente de cuánto factures a través de la plataforma.
+                No, nunca. Lo que facturás es tuyo. Solo pagás el plan mensual fijo, sin importar cuánto vendas.
+                Crecer no te cuesta más.
               </p>
             </section>
 
             <section>
-              <h2>¿Cómo funcionan los cobros automáticos?</h2>
+              <h2>¿Cómo funcionan los cobros?</h2>
               <p>
-                Nos integramos con las pasarelas de pago más utilizadas de la región (como Mercado Pago) de manera segura y transparente.
-                Cuando un cliente se suscribe en tu portal, el sistema realiza los cargos recurrentes de forma automática en cada ciclo.
-              </p>
-              <p>
-                Si un cobro llega a fallar (por ejemplo, por falta de fondos o tarjeta vencida), Loop detecta el problema al instante,
-                lo notifica en tu panel de control y te permite enviar un recordatorio o link de pago manual con un solo click.
+                Nos conectamos con Mercado Pago y otras pasarelas. Cuando un cliente se suscribe, los cobros
+                siguientes se hacen solos. Si algo falla, Loop te avisa al toque y podés mandar un link de pago con
+                un click. Sin perseguir a nadie.
               </p>
             </section>
 
             <section>
-              <h2>¿Cómo se maneja la logística e integración de envíos?</h2>
+              <h2>¿Cómo manejo los envíos?</h2>
               <p>
-                Loop centraliza la logística de tus despachos. Podés configurar tanto envíos a domicilio como puntos de retiro
-                (takeaway) personalizados. La plataforma te permite generar las guías de despacho, consultar y sincronizar el estado
-                del tracking en tiempo real, y mantener a tus suscriptores informados de forma automática sobre el estado de su café.
+                Configurás envíos a domicilio y puntos de retiro desde el mismo lugar. Generás guías, el cliente ve
+                el tracking en tiempo real y vos no tenés que responder &quot;¿dónde está mi café?&quot; nunca más.
               </p>
             </section>
 
             <section>
-              <h2>Tengo mis suscriptores actuales en un Excel, ¿los puedo migrar?</h2>
+              <h2>Tengo todo en un Excel. ¿Lo puedo traer?</h2>
               <p>
-                <strong>¡Claro que sí!</strong> Nosotros nos encargamos de todo el proceso de migración de tus clientes y
-                suscripciones actuales desde planillas de Excel u otras plataformas. Este servicio es <strong>100% gratuito</strong>,
-                está incluido en todos los planes y lo realizamos sin que se interrumpan tus cobros ni el servicio a tus clientes.
+                Sí, y nosotros lo hacemos por vos. Migramos todo desde tu Excel sin costo, sin que se interrumpa
+                ningún cobro y sin que tus clientes noten nada.
               </p>
             </section>
 
             <section>
-              <h2>¿Existe algún contrato de permanencia o costo de cancelación?</h2>
+              <h2>¿Me puedo ir cuando quiera?</h2>
               <p>
-                No, para nada. En Loop no hay contratos de permanencia ni letras chicas. Podés cambiar de plan (hacer upgrade o downgrade)
-                o dar de baja el servicio cuando lo desees directamente desde tu panel de control, sin cargos de cancelación ni penalidades.
+                Sí, cuando quieras. Cambiás de plan o cancelás desde tu panel, sin llamar a nadie, sin letra chica,
+                sin cargos raros.
               </p>
             </section>
 
             <div style={{ marginTop: '72px', paddingTop: '40px', textAlign: 'center' }}>
               <h3 style={{ margin: '0 0 12px', fontSize: '18px', fontWeight: 500, color: 'var(--text)' }}>
-                ¿Tenés alguna otra pregunta?
+                ¿Quedó alguna duda?
               </h3>
               <p style={{ margin: 0, color: 'var(--text-2)', fontSize: '15px', lineHeight: 1.6 }}>
-                Estamos para ayudarte a potenciar tu tostaduría.{' '}
                 <Link href="/contacto" style={{ color: 'var(--text)', textDecoration: 'underline', textUnderlineOffset: '3px', fontWeight: 500 }}>
                   Escribinos
                 </Link>{' '}
-                y despejamos cualquier duda que tengas.
+                Respondemos rápido y sin vueltas.
               </p>
             </div>
           </div>

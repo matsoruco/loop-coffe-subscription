@@ -61,10 +61,10 @@ export default function GlobalError({
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <h2 style={{ fontSize: '20px', fontWeight: 600, margin: 0, color: '#1A237E' }}>
-              ¡ops! tuvimos un error
+              Se cayó feo
             </h2>
             <p style={{ color: '#4A5680', fontSize: '13.5px', margin: 0, lineHeight: 1.5 }}>
-              Ocurrió un problema crítico al iniciar la aplicación. En caso de persistir, por favor contactanos para que podamos ayudarte.
+              Algo arrancó torcido. Si esto sigue, escribinos y lo destrabamos.
             </p>
           </div>
 
@@ -78,7 +78,7 @@ export default function GlobalError({
               fontFamily: 'monospace',
               color: '#4A5680'
             }}>
-              Trace ID: <strong style={{ color: '#1A237E' }}>{traceId}</strong>
+              Código: <strong style={{ color: '#1A237E' }}>{traceId}</strong>
             </div>
           )}
 
@@ -100,7 +100,7 @@ export default function GlobalError({
                 gap: '8px'
               }}
             >
-              Intentar de nuevo
+              Probar otra vez
             </button>
             <a
               href={`/contacto?error=true&traceId=${traceId}`}
@@ -112,7 +112,7 @@ export default function GlobalError({
                 cursor: 'pointer'
               }}
             >
-              Llevar a contacto
+              Escribirnos
             </a>
           </div>
         </div>

@@ -145,32 +145,32 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
                 <span style={{ width: 28, height: 28, borderRadius: 8, background: 'var(--success-bg)', color: 'var(--success)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <IconCheck size={15} />
                 </span>
-                <h3 style={{ margin: 0 }}>Envío registrado</h3>
+                <h3 style={{ margin: 0 }}>Ya quedó</h3>
               </div>
               <button className="btn ghost btn-icon" onClick={skipNotification}><IconX size={18} /></button>
             </div>
           </div>
           <div className="modal-body">
             <p style={{ fontSize: 13, color: 'var(--text-2)', marginBottom: 16 }}>
-              ¿Cómo querés notificar a <strong>{firstName}</strong>?
+              ¿Le avisamos a <strong>{firstName}</strong>?
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {clientPhone && (
                 <button className="btn whatsapp" style={{ justifyContent: 'center' }} onClick={sendWhatsApp}>
                   <IconBrandWhatsapp size={16} />
-                  Enviar por WhatsApp
+                  Avisar por WhatsApp
                 </button>
               )}
               {clientEmail && (
                 <button className="btn primary" style={{ justifyContent: 'center' }} onClick={sendEmail} disabled={sendingEmail}>
                   <IconMail size={16} />
-                  {sendingEmail ? 'Enviando…' : 'Enviar por Email'}
+                  {sendingEmail ? 'Enviando…' : 'Avisar por mail'}
                 </button>
               )}
             </div>
           </div>
           <div className="modal-foot">
-            <button className="btn" onClick={skipNotification}>Omitir sin notificar</button>
+            <button className="btn" onClick={skipNotification}>No avisar ahora</button>
           </div>
         </div>
       </div>
@@ -182,10 +182,10 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
       <div className="modal" onClick={e => e.stopPropagation()}>
         <div className="modal-head">
           <div className="spread">
-            <h3>Marcar como enviado</h3>
+            <h3>Cargar envío</h3>
             <button className="btn ghost btn-icon" onClick={onClose}><IconX size={18} /></button>
           </div>
-          <p>Registrá el envío para {clientName}</p>
+          <p>Dejá listo el envío de {clientName}</p>
         </div>
 
         <div className="modal-body">
@@ -209,7 +209,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
 
           {mode === 'correo' && (
             <>
-              <label>Número de seguimiento</label>
+              <label>Tracking</label>
               <input
                 className="input"
                 style={{ width: '100%' }}
@@ -225,10 +225,10 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
           {mode === 'retiro' && (
             <>
               {points.length === 0 ? (
-                <p style={{ fontSize: 13, color: 'var(--text-3)', padding: '8px 0' }}>
-                  No hay puntos de retiro configurados.{' '}
-                  <a href="/configuracion" target="_blank" style={{ color: 'var(--terracotta)' }}>Agregar en Configuración →</a>
-                </p>
+                  <p style={{ fontSize: 13, color: 'var(--text-3)', padding: '8px 0' }}>
+                    Todavía no cargaste puntos de retiro.{' '}
+                    <a href="/configuracion" target="_blank" style={{ color: 'var(--terracotta)' }}>Lo hacés en Configuración →</a>
+                  </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {points.map(pt => (
@@ -250,7 +250,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
 
           {clientPhone && (
             <p style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 10 }}>
-              Al confirmar podrás enviarle un mensaje por WhatsApp.
+              Cuando lo guardes, le podés avisar por WhatsApp.
             </p>
           )}
         </div>
@@ -263,7 +263,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
             disabled={!canConfirm || loading}
           >
             <IconTruck size={16} />
-            {loading ? 'Guardando…' : 'Confirmar envío'}
+            {loading ? 'Guardando…' : 'Guardar envío'}
           </button>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { IconFlask } from '@tabler/icons-react'
 import DemoSidebar from './DemoSidebar'
 import DemoMutationGuard from './DemoMutationGuard'
 
-export const metadata = { title: 'Demo – Loop Backoffice' }
+export const metadata = { title: 'Demo – Loop' }
 
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
   return (

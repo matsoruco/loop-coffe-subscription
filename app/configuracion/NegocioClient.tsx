@@ -65,7 +65,7 @@ export default function NegocioClient({ initial }: Props) {
       console.error('Error al subir logo:', err)
       const trace = 'tr-logo-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
+        message: 'No salió. Si vuelve a pasar, escribinos.',
         type: 'error',
         traceId: trace
       })
@@ -128,13 +128,13 @@ export default function NegocioClient({ initial }: Props) {
       }
 
       setSaved(true)
-      setToast('Datos del negocio guardados correctamente')
+      setToast('Listo, guardamos los cambios')
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
       console.error('Error al guardar datos de negocio:', err)
       const trace = 'tr-neg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
+        message: 'No salió. Si vuelve a pasar, escribinos.',
         type: 'error',
         traceId: trace
       })
@@ -149,7 +149,7 @@ export default function NegocioClient({ initial }: Props) {
         Datos del negocio
       </h2>
       <p style={{ color: 'var(--text-3)', fontSize: 13, marginBottom: 20 }}>
-        Esta información aparece en el sidebar y puede usarse en comunicaciones con clientes.
+        Esto se muestra en tu panel y en algunos mensajes que salen a clientes.
       </p>
 
       {/* Logo */}
@@ -301,7 +301,7 @@ export default function NegocioClient({ initial }: Props) {
             onClick={handleSave}
             disabled={saving || !form.business_name.trim()}
           >
-            {saving ? 'Guardando…' : 'Guardar datos del negocio'}
+            {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </div>

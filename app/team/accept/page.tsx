@@ -24,7 +24,7 @@ function AcceptForm() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!token) { setFetchError('Link inválido.'); return }
+    if (!token) { setFetchError('Ese link no nos sirve más.'); return }
 
     fetch(`/api/team/accept?token=${encodeURIComponent(token)}`)
       .then(r => r.json())
@@ -32,15 +32,15 @@ function AcceptForm() {
         if (data.error) setFetchError(data.error)
         else setInfo(data)
       })
-      .catch(() => setFetchError('Error al cargar la invitación.'))
+      .catch(() => setFetchError('No pudimos abrir la invitación.'))
   }, [token])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
 
-    if (password.length < 6) { setError('Mínimo 6 caracteres'); return }
-    if (password !== confirm) { setError('Las contraseñas no coinciden'); return }
+    if (password.length < 6) { setError('Poné al menos 6 caracteres'); return }
+    if (password !== confirm) { setError('No coinciden. Probemos otra vez.'); return }
 
     setLoading(true)
 
@@ -53,7 +53,7 @@ function AcceptForm() {
     const body = await res.json()
 
     if (!res.ok) {
-      setError(body.error ?? 'Error al aceptar la invitación')
+      setError(body.error ?? 'No pudimos aceptar la invitación.')
       setLoading(false)
       return
     }
@@ -70,13 +70,13 @@ function AcceptForm() {
     return (
       <div style={{ textAlign: 'center', padding: '16px 0' }}>
         <p style={{ fontSize: 14, color: 'var(--error, #dc2626)', marginBottom: 16 }}>{fetchError}</p>
-        <Link href="/login" style={{ color: 'var(--terracotta)', fontSize: 13 }}>Ir al login</Link>
+          <Link href="/login" style={{ color: 'var(--terracotta)', fontSize: 13 }}>Ir a entrar</Link>
       </div>
     )
   }
 
   if (!info) {
-    return <p style={{ fontSize: 14, color: 'var(--text-3)', padding: '16px 0' }}>Cargando invitación…</p>
+    return <p style={{ fontSize: 14, color: 'var(--text-3)', padding: '16px 0' }}>Estamos abriendo la invitación…</p>
   }
 
   const rolLabel = info.role === 'admin' ? 'Admin' : 'Usuario'
@@ -93,19 +93,19 @@ function AcceptForm() {
         lineHeight: 1.6,
         color: 'var(--text-2)',
       }}>
-        Fuiste invitado a <strong>{info.businessName}</strong> como <strong>{rolLabel}</strong>.<br />
-        <span style={{ fontSize: 12.5, color: 'var(--text-3)' }}>Acceso para: {info.email}</span>
+        Te invitaron a <strong>{info.businessName}</strong> como <strong>{rolLabel}</strong>.<br />
+        <span style={{ fontSize: 12.5, color: 'var(--text-3)' }}>Tu acceso va a quedar en: {info.email}</span>
       </div>
 
       {error && <div className="login-error">{error}</div>}
 
       <div className="form-field">
-        <label htmlFor="password">Elegí una contraseña</label>
+        <label htmlFor="password">Dejá una contraseña</label>
         <input
           id="password"
           type="password"
           className="input"
-          placeholder="Mínimo 6 caracteres"
+          placeholder="Poné al menos 6 caracteres"
           value={password}
           onChange={e => setPassword(e.target.value)}
           required
@@ -115,7 +115,7 @@ function AcceptForm() {
         />
       </div>
       <div className="form-field">
-        <label htmlFor="confirm">Confirmar contraseña</label>
+        <label htmlFor="confirm">Repetila</label>
         <input
           id="confirm"
           type="password"
@@ -128,7 +128,7 @@ function AcceptForm() {
         />
       </div>
       <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-        {loading ? 'Aceptando…' : 'Aceptar invitación'}
+        {loading ? 'Entrando…' : 'Entrar al equipo'}
       </button>
     </form>
   )
@@ -147,8 +147,8 @@ export default function TeamAcceptPage() {
             </svg>
           </div>
           <div>
-            <h1>Invitación de equipo</h1>
-            <small>Crear tu acceso</small>
+            <h1>Te estaban esperando</h1>
+            <small>Dejá tu acceso listo</small>
           </div>
         </div>
         <Suspense fallback={<p style={{ fontSize: 14, color: 'var(--text-3)', padding: '16px 0' }}>Cargando…</p>}>

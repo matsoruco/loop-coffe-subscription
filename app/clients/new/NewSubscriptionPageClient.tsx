@@ -365,7 +365,7 @@ export default function NewSubscriptionPageClient() {
                   </div>
 
                   <p style={{ fontSize: 13.5, color: 'var(--text-2)', maxWidth: '42ch', margin: '0 0 10px', lineHeight: 1.5 }}>
-                    Para seguir sumando clientes y expandir tu tostaduría, podés actualizar tu suscripción a un plan superior en cualquier momento.
+                    Para seguir sumando clientes y seguir creciendo, podés actualizar tu suscripción a un plan superior en cualquier momento.
                   </p>
 
                   <div style={{ display: 'flex', gap: 12, width: '100%', maxWidth: 360, flexDirection: 'column' }}>

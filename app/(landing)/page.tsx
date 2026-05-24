@@ -31,11 +31,11 @@ export default function LandingPage() {
             Tu tiempo vale más que <span className="dim">una planilla.</span>
           </h1>
           <p className="lede">
-            Administrá tus suscripciones. Enfocate en el café.
+            Nosotros nos encargamos de los cobros. Vos enfocate en tostar.
           </p>
           <div className="ctas">
             <Link href="/demo" className="btn primary btn-lg">
-              Probar demo <span className="arrow">→</span>
+              Ver cómo funciona <span className="arrow">→</span>
             </Link>
             <a href="#precios" className="btn btn-lg">Ver precios</a>
           </div>
@@ -61,18 +61,18 @@ export default function LandingPage() {
           <div className="bullets-grid">
             <div className="bullet">
               <span className="lab">01 · Suscripciones</span>
-              <h3>Cobros que se hacen solos.</h3>
-              <p>Suscripciones automáticas. Detectamos rechazos y permitimos reintentos con un click.</p>
+              <h3>Los cobros pasan solos.</h3>
+              <p>El cobro falla. Loop te avisa al toque y lo reintentás con un click. Sin llamadas incómodas al cliente.</p>
             </div>
             <div className="bullet">
               <span className="lab">02 · Envíos</span>
-              <h3>Tracking integrado.</h3>
-              <p>Genera guías, consulta seguimiento en tiempo real y administra puntos de retiro. Despacha en la mañana.</p>
+              <h3>Los envíos, bajo control.</h3>
+              <p>Generás todas las guías del día en dos minutos. El cliente sabe dónde está su café. Vos ya estás tostando.</p>
             </div>
             <div className="bullet">
               <span className="lab">03 · Clientes</span>
-              <h3>Ficha completa del cliente.</h3>
-              <p>Pagos, envíos, preferencias de molienda, notas. Todo lo que necesitás saber en una pantalla.</p>
+              <h3>Conocés a cada cliente de memoria.</h3>
+              <p>¿Juancho prefiere espresso en grano? Ahí está. Todo en una pantalla. Sin tener que acordarte de nada.</p>
             </div>
           </div>
         </div>
@@ -81,27 +81,27 @@ export default function LandingPage() {
       <section className="steps-sec">
         <div className="wrap">
           <span className="eyebrow">
-            <span className="dot"></span>¿Cómo empezamos?
+            <span className="dot"></span>¿Cómo arrancamos?
           </span>
           <h2>
-            Tu portal listo en <span className="amber">3 pasos.</span>
+            En tres pasos y <span className="amber">ya está.</span>
           </h2>
 
           <div className="steps-grid">
             <div className="step-card">
               <span className="step-num">01 · El contacto</span>
               <h3>Hablemos</h3>
-              <p>Agendamos una charla breve para conocer tu negocio.</p>
+              <p>20 minutos. Sin powerpoint. Te contamos todo y vemos si te sirve.</p>
             </div>
             <div className="step-card">
               <span className="step-num">02 · La migración</span>
-              <h3>Configuración</h3>
-              <p>Armamos tu portal a medida y migramos todos tus suscriptores actuales desde tus planillas sin costo.</p>
+              <h3>Lo dejamos listo</h3>
+              <p>Armamos tu portal y migramos tus suscriptores desde el Excel. Sin costo. Sin que se corte nada.</p>
             </div>
             <div className="step-card">
               <span className="step-num">03 · El despegue</span>
               <h3>Más café</h3>
-              <p>¡Listo! Tus cobros se automatizan, generás envíos en un click y te enfocás en tostar excelente café.</p>
+              <p>Los cobros corren solos. Los envíos salen en minutos. Y vos volvés a lo que importa.</p>
             </div>
           </div>
         </div>
@@ -110,10 +110,10 @@ export default function LandingPage() {
       <section id="precios" className="pricing-sec">
         <div className="wrap">
           <h2>
-            Planes simples. <span className="dim">Sin sorpresas.</span>
+            Pagás lo que usás. <span className="dim">Sin letra chica.</span>
           </h2>
           <p className="sub">
-            Aprovechá un <strong className="marker-highlight">30% OFF por lanzamiento</strong>. Sin comisiones por venta, sin contrato de permanencia.
+            <strong className="marker-highlight">30% OFF por lanzamiento</strong>. Cero comisiones. Cancelás cuando querés.
           </p>
 
           <div className="price-grid">

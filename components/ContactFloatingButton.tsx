@@ -212,7 +212,7 @@ export default function ContactFloatingButton() {
           }}
           className="contact-bubble-hover"
         >
-          <span style={{ color: '#2E3DAE' }}>Contactanos</span>
+          <span style={{ color: '#2E3DAE' }}>¿Charlamos?</span>
           
           {/* Close button on bubble */}
           <button

@@ -21,13 +21,13 @@ export default async function PendingPage() {
           <IconCoffee size={48} style={{ color: 'var(--terracotta)' }} />
         </div>
         <h1 className="serif" style={{ fontSize: 26, marginBottom: 8 }}>
-          Tu negocio está en revisión
+          Ya lo tenemos
         </h1>
         <p style={{ color: 'var(--text-3)', fontSize: 14, lineHeight: 1.6, marginBottom: 24 }}>
-          Estamos revisando tu solicitud de registro. Te avisaremos cuando esté aprobado y puedas empezar a usar el sistema.
+          Estamos mirando tu alta para dejarte entrar. Apenas esté listo, te avisamos por mail.
         </p>
         <p style={{ color: 'var(--text-3)', fontSize: 13, marginBottom: 24 }}>
-          Cuenta registrada: <strong>{user.email}</strong>
+          Lo vamos a avisar a: <strong>{user.email}</strong>
         </p>
         <form action="/api/auth/signout" method="post">
           <button

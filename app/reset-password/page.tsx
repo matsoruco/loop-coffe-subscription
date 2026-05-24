@@ -27,8 +27,8 @@ function ResetPasswordForm() {
     e.preventDefault()
     setError('')
 
-    if (password.length < 6) { setError('Mínimo 6 caracteres'); return }
-    if (password !== confirm) { setError('Las contraseñas no coinciden'); return }
+    if (password.length < 6) { setError('Poné al menos 6 caracteres'); return }
+    if (password !== confirm) { setError('No coinciden. Probemos otra vez.'); return }
 
     setLoading(true)
     const supabase = createClient()
@@ -46,7 +46,7 @@ function ResetPasswordForm() {
   if (!ready) {
     return (
       <div style={{ textAlign: 'center', padding: '24px 0' }}>
-        <p style={{ fontSize: 14, color: 'var(--text-3)' }}>Verificando link…</p>
+        <p style={{ fontSize: 14, color: 'var(--text-3)' }}>Estamos revisando el link…</p>
       </div>
     )
   }
@@ -55,12 +55,12 @@ function ResetPasswordForm() {
     <form className="login-form" onSubmit={handleSubmit}>
       {error && <div className="login-error">{error}</div>}
       <div className="form-field">
-        <label htmlFor="password">Nueva contraseña</label>
+        <label htmlFor="password">Tu nueva contraseña</label>
         <input
           id="password"
           type="password"
           className="input"
-          placeholder="Mínimo 6 caracteres"
+          placeholder="Poné al menos 6 caracteres"
           value={password}
           onChange={e => setPassword(e.target.value)}
           required
@@ -70,7 +70,7 @@ function ResetPasswordForm() {
         />
       </div>
       <div className="form-field">
-        <label htmlFor="confirm">Confirmar contraseña</label>
+        <label htmlFor="confirm">Repetila</label>
         <input
           id="confirm"
           type="password"
@@ -83,7 +83,7 @@ function ResetPasswordForm() {
         />
       </div>
       <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-        {loading ? 'Guardando…' : 'Guardar nueva contraseña'}
+          {loading ? 'Guardando…' : 'Guardar y entrar'}
       </button>
     </form>
   )
@@ -102,15 +102,15 @@ export default function ResetPasswordPage() {
             </svg>
           </div>
           <div>
-            <h1>Nueva contraseña</h1>
-            <small>Elegí una contraseña segura</small>
+            <h1>Ya casi</h1>
+            <small>Dejá una contraseña y seguimos</small>
           </div>
         </div>
         <Suspense fallback={<p style={{ fontSize: 14, color: 'var(--text-3)', padding: '16px 0' }}>Cargando…</p>}>
           <ResetPasswordForm />
         </Suspense>
         <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 16 }}>
-          <Link href="/login" style={{ color: 'var(--terracotta)' }}>Volver al login</Link>
+          <Link href="/login" style={{ color: 'var(--terracotta)' }}>Volver a entrar</Link>
         </p>
       </div>
     </div>

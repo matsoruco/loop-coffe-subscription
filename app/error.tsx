@@ -64,10 +64,10 @@ export default function RootError({
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <h2 className="serif" style={{ fontSize: '20px', margin: 0, color: 'var(--text)', letterSpacing: '-0.02em', fontWeight: 600 }}>
-            ¡ops! tuvimos un error
+            Se trabó algo
           </h2>
           <p style={{ color: 'var(--text-2)', fontSize: '13.5px', margin: 0, lineHeight: 1.5 }}>
-            Ocurrió un problema inesperado en el sistema. En caso de persistir, por favor contactanos para que podamos solucionarlo.
+            No era por acá. Si vuelve a pasar, escribinos y lo vemos juntos.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function RootError({
             alignItems: 'center',
             gap: '6px'
           }}>
-            <span>Trace ID:</span>
+            <span>Código:</span>
             <strong style={{ color: 'var(--text)' }}>{traceId}</strong>
           </div>
         )}
@@ -95,7 +95,7 @@ export default function RootError({
             className="btn primary btn-block"
             style={{ height: '38px', justifyContent: 'center', fontWeight: 600 }}
           >
-            <IconRotate size={16} /> Intentar de nuevo
+            <IconRotate size={16} /> Probar otra vez
           </button>
           
           <Link
@@ -103,7 +103,7 @@ export default function RootError({
             className="btn ghost btn-block"
             style={{ height: '38px', justifyContent: 'center', color: 'var(--text-2)', gap: '4px' }}
           >
-            Llevar a contacto <IconChevronRight size={14} />
+            Escribirnos <IconChevronRight size={14} />
           </Link>
         </div>
       </div>
