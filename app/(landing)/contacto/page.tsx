@@ -99,9 +99,9 @@ export default function ContactoPage() {
       <main className="legal-page" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 180px)', padding: '40px 20px' }}>
         <div className="wrap" style={{ width: '100%', maxWidth: 540 }}>
           <div style={{ textAlign: 'center', marginBottom: 32 }}>
-            <span className="legal-updated" style={{ display: 'inline-block', marginBottom: 12 }}>¿Tenés dudas o querés saber más?</span>
-            <h1 style={{ fontSize: 'clamp(28px, 5vw, 40px)', fontWeight: 500, letterSpacing: '-0.02em', margin: 0, color: 'var(--text)' }}>Contactanos</h1>
-            <p style={{ color: 'var(--text-2)', fontSize: 15, marginTop: 8 }}>Escribinos y te responderemos a la brevedad.</p>
+            <span className="legal-updated" style={{ display: 'inline-block', marginBottom: 12 }}>¿Charlamos?</span>
+            <h1 style={{ fontSize: 'clamp(28px, 5vw, 40px)', fontWeight: 500, letterSpacing: '-0.02em', margin: 0, color: 'var(--text)' }}>Hablemos</h1>
+            <p style={{ color: 'var(--text-2)', fontSize: 15, marginTop: 8 }}>Contanos cómo manejás hoy los cobros y te respondemos rápido.</p>
           </div>
 
           <div style={{
@@ -212,14 +212,14 @@ export default function ContactoPage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <label htmlFor="roastery" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-2)', fontFamily: 'var(--font-geist-mono), monospace', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                    Tostaduría / Negocio <span style={{ fontSize: 11, color: 'var(--text-3)' }}>(Opcional)</span>
+                    Marca <span style={{ fontSize: 11, color: 'var(--text-3)' }}>(Opcional)</span>
                   </label>
                   <input
                     type="text"
                     id="roastery"
                     value={roastery}
                     onChange={(e) => setRoastery(e.target.value)}
-                    placeholder="Nombre de tu negocio"
+                    placeholder="Nombre de tu marca"
                     disabled={status === 'loading'}
                     style={{
                       background: 'rgba(255, 255, 255, 0.05)',
@@ -246,7 +246,7 @@ export default function ContactoPage() {
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="¿En qué podemos ayudarte? Contanos sobre tu tostaduría..."
+                    placeholder="Contanos cuántos suscriptores tenés, cómo manejás los cobros hoy..."
                     disabled={status === 'loading'}
                     style={{
                       background: 'rgba(255, 255, 255, 0.05)',

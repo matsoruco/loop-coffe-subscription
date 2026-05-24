@@ -23,7 +23,7 @@ export default function OnboardingPage() {
     e.preventDefault()
     setError('')
 
-    if (!businessName.trim()) { setError('El nombre del negocio es requerido'); return }
+    if (!businessName.trim()) { setError('Nos falta el nombre.'); return }
 
     setLoading(true)
     const slug = slugify(businessName) || `negocio-${Date.now()}`
@@ -36,7 +36,7 @@ export default function OnboardingPage() {
 
     if (!res.ok) {
       const data = await res.json()
-      setError(data.error ?? 'Error al configurar el negocio')
+      setError(data.error ?? 'No lo pudimos dejar listo. Probemos de nuevo.')
       setLoading(false)
       return
     }
@@ -50,8 +50,8 @@ export default function OnboardingPage() {
         <div className="login-brand">
           <div className="brand-mark">·</div>
           <div>
-            <h1>Configurá tu negocio</h1>
-            <small>Último paso antes de empezar</small>
+            <h1>Dejemos esto listo</h1>
+            <small>Un paso más y salís de Excel</small>
           </div>
         </div>
 
@@ -59,12 +59,12 @@ export default function OnboardingPage() {
           {error && <div className="login-error">{error}</div>}
 
           <div className="form-field">
-            <label htmlFor="business-name">Nombre del negocio</label>
+              <label htmlFor="business-name">Nombre</label>
             <input
               id="business-name"
               type="text"
               className="input"
-              placeholder="Ej: Café de Especialidad"
+                placeholder="Ej: Fuego Tostadores"
               value={businessName}
               onChange={e => setBusinessName(e.target.value)}
               required
@@ -74,7 +74,7 @@ export default function OnboardingPage() {
           </div>
 
           <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-            {loading ? 'Configurando…' : 'Continuar'}
+            {loading ? 'Dejándolo listo…' : 'Seguir'}
           </button>
         </form>
       </div>

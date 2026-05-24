@@ -90,7 +90,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   async function eliminarCliente() {
-    if (!confirm(`¿Eliminar a ${localClient.name}? Podés restaurarlo desde Auditoría.`)) return
+    if (!confirm(`¿Querés borrar a ${localClient.name}? Después lo podés recuperar desde Auditoría.`)) return
     setDeleting(true)
     try {
       const res = await fetch(`/api/clients/${client.id}`, { method: 'DELETE' })
@@ -103,7 +103,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       setDeleting(false)
       const trace = 'tr-del-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo eliminar el cliente: ${err.message || 'Error de red'}.`,
+        message: `No pudimos borrar este cliente: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -121,7 +121,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       const { shipment: updated } = await res.json()
       if (updated) {
         setLocalShipments(prev => prev.map(s => s.id === updated.id ? updated : s))
-        setToast('Envío marcado como entregado')
+        setToast('Listo, quedó como entregado')
         if (localClient.phone && localSub) {
           const plan = planLabel(localSub.weight, localSub.grind_type, localSub.frequency)
           let msg = ''
@@ -132,7 +132,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
           } else {
             msg = whatsappDeliveredMsg(localClient.name, plan)
           }
-          if (msg) setWaConfirm({ title: isPickup ? 'Listo para retirar' : 'Entrega registrada', message: msg })
+          if (msg) setWaConfirm({ title: isPickup ? 'Ya se puede retirar' : 'Ya llegó', message: msg })
         }
       } else {
         throw new Error('No se recibió la actualización del envío')
@@ -140,7 +140,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
     } catch (err: any) {
       const trace = 'tr-sh-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo marcar como entregado: ${err.message || 'Error de red'}.`,
+        message: `No pudimos marcar la entrega: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -165,14 +165,14 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       const data = await res.json()
       if (data.mp_link) {
         setMpLink(data.mp_link)
-        setToast('Link de MercadoPago generado')
+        setToast('Listo, generamos el link')
       } else {
         throw new Error('La respuesta de MercadoPago no contiene el enlace')
       }
     } catch (err: any) {
       const trace = 'tr-mpg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo generar el enlace: ${err.message || 'Error de red'}.`,
+        message: `No pudimos generar el link: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -186,7 +186,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
     await navigator.clipboard.writeText(mpLink)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-    setToast('Link copiado al portapapeles')
+    setToast('Link copiado')
   }
 
   async function callUpdateSub(action: 'pause' | 'resume' | 'cancel') {
@@ -211,14 +211,14 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       const newStatus = await callUpdateSub('pause')
       if (newStatus) {
         setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-        setToast('Suscripción pausada')
+        setToast('La suscripción quedó pausada')
       } else {
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
       const trace = 'tr-pau-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo pausar la suscripción: ${err.message || 'Error desconocido'}.`,
+        message: `No pudimos pausar la suscripción: ${err.message || 'Error desconocido'}.`,
         type: 'error',
         traceId: trace
       })
@@ -234,14 +234,14 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       const newStatus = await callUpdateSub('resume')
       if (newStatus) {
         setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-        setToast('Suscripción reactivada')
+        setToast('La suscripción volvió a correr')
       } else {
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
       const trace = 'tr-rea-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo reactivar la suscripción: ${err.message || 'Error de red'}.`,
+        message: `No pudimos reactivar la suscripción: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -252,20 +252,20 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
 
   async function cancelar() {
     if (!sub || !localSub) return
-    if (!confirm('¿Cancelar la suscripción? Esta acción no se puede deshacer.')) return
+    if (!confirm('¿Querés cancelar la suscripción? Esto no se deshace.')) return
     setCancelling(true)
     try {
       const newStatus = await callUpdateSub('cancel')
       if (newStatus) {
         setLocalSub(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : prev)
-        setToast('Suscripción cancelada')
+        setToast('La suscripción quedó cancelada')
       } else {
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
       const trace = 'tr-can-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo cancelar la suscripción: ${err.message || 'Error de red'}.`,
+        message: `No pudimos cancelar la suscripción: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -291,7 +291,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       if (data.mp_link) {
         setMpLink(data.mp_link)
         setLocalSub(prev => prev ? { ...prev, mp_link: data.mp_link } : prev)
-        setToast('Nuevo link de pago generado')
+        setToast('Listo, armamos un link nuevo')
         await fetch('/api/dunning', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -303,7 +303,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
     } catch (err: any) {
       const trace = 'tr-ret-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo generar nuevo link: ${err.message || 'Error de red'}.`,
+        message: `No pudimos generar un link nuevo: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -329,14 +329,14 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       if (data.payment) {
         setLocalPayments(prev => [data.payment, ...prev])
         setLocalSub(prev => prev ? { ...prev, status: 'active' } : prev)
-        setToast('Pago registrado correctamente')
+        setToast('Pago cargado')
       } else {
         throw new Error('La respuesta no contiene el pago registrado')
       }
     } catch (err: any) {
       const trace = 'tr-man-' + Math.random().toString(36).substring(2, 8).toUpperCase()
       setToast({
-        message: `No se pudo registrar el pago: ${err.message || 'Error de red'}.`,
+        message: `No pudimos cargar el pago: ${err.message || 'Error de red'}.`,
         type: 'error',
         traceId: trace
       })
@@ -360,7 +360,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       const data = await res.json()
       if (data.client) {
         setLocalClient(data.client)
-        setToast('Datos actualizados')
+        setToast('Cambios guardados')
         setShowEdit(false)
       } else {
         throw new Error('La respuesta no contiene los datos del cliente actualizados')
@@ -547,21 +547,21 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
                   className="btn whatsapp btn-block"
                 >
                   <IconBrandWhatsapp size={16} />
-                  Enviar link por WhatsApp
+                  Mandar link por WhatsApp
                 </a>
               )}
 
               {localSub && (
                 <button className="btn btn-block" onClick={() => setShowTracking(true)}>
                   <IconTruck size={16} />
-                  Marcar como enviado
+                  Cargar envío
                 </button>
               )}
 
               {localSub && localSub.status === 'failed' && localSub.payment_method !== 'transferencia' && (
                 <button className="btn primary btn-block" onClick={retryPayment} disabled={retrying}>
                   <IconRefresh size={16} />
-                  {retrying ? 'Generando…' : 'Generar nuevo link de pago'}
+                  {retrying ? 'Generando…' : 'Generar link nuevo'}
                 </button>
               )}
 
@@ -679,7 +679,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
                         onClick={() => markDelivered(s)}
                       >
                         <IconCircleCheck size={12} />
-                        {deliveringId === s.id ? '…' : s.carrier === 'Punto de retiro' ? 'Listo para retirar' : 'Marcar entregado'}
+                         {deliveringId === s.id ? '…' : s.carrier === 'Punto de retiro' ? 'Avisar retiro' : 'Marcar entrega'}
                       </button>
                     )}
                   </div>
@@ -764,7 +764,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
               setLocalShipments(prev => [shipment as Shipment, ...prev])
             }
             setShowTracking(false)
-            setToast('Envío registrado correctamente')
+            setToast('Listo, el envío quedó cargado')
           }}
         />
       )}

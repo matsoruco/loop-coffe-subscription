@@ -9,8 +9,8 @@ const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 const script = Dancing_Script({ subsets: ['latin'], variable: '--font-script', weight: '700' })
 
 export const metadata: Metadata = {
-  title: 'Backoffice',
-  description: 'Sistema de gestión de suscripciones',
+  title: 'Loop',
+  description: 'Cobros, envíos y clientes en un solo lugar.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

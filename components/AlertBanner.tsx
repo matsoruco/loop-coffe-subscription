@@ -14,7 +14,7 @@ export default function AlertBanner({ count, names, resolveHref, variant = 'dang
 
   const isDanger = variant === 'danger'
   const defaultLabel = isDanger
-    ? (count === 1 ? '1 pago fallido' : `${count} pagos fallidos`)
+    ? (count === 1 ? '1 cobro fallido' : `${count} cobros fallidos`)
     : (count === 1 ? '1 cobro en los próximos 3 días' : `${count} cobros en los próximos 3 días`)
 
   return (
@@ -25,7 +25,7 @@ export default function AlertBanner({ count, names, resolveHref, variant = 'dang
         <small>{names}</small>
       </div>
       <Link href={resolveHref} className={`btn btn-sm ${isDanger ? 'danger' : 'warning'}`}>
-        {isDanger ? 'Resolver' : 'Ver'}
+        Ver
       </Link>
     </div>
   )

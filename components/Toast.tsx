@@ -26,12 +26,12 @@ export default function Toast({ message, type = 'success', traceId, onDone }: To
           <span>
             {message}{' '}
             <Link href={`/contacto?error=true${traceId ? `&traceId=${traceId}` : ''}`} onClick={onDone}>
-              contactanos
+              escribinos
             </Link>
           </span>
           {traceId && (
             <small style={{ fontSize: 10, opacity: 0.8, fontFamily: 'var(--font-mono), monospace' }}>
-              Trace ID: {traceId}
+              Código: {traceId}
             </small>
           )}
         </div>
@@ -46,4 +46,3 @@ export default function Toast({ message, type = 'success', traceId, onDone }: To
     </div>
   )
 }
-

@@ -29,7 +29,7 @@ export default function LoginPage() {
       },
     })
     if (oauthError) {
-      setError('No se pudo iniciar sesión con Google')
+      setError('No pudimos entrar con Google. Probemos de nuevo.')
       setGoogleLoading(false)
     }
   }
@@ -48,7 +48,7 @@ export default function LoginPage() {
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password })
 
     if (authError) {
-      setError('Email o contraseña incorrectos')
+      setError('Ese mail o esa contraseña no cierran.')
       setLoading(false)
       return
     }
@@ -57,7 +57,7 @@ export default function LoginPage() {
     const meRes = await fetch('/api/auth/me', { cache: 'no-store' })
     if (!meRes.ok) {
       await supabase.auth.signOut()
-      setError('Usuario sin acceso al sistema')
+      setError('Tu cuenta todavía no tiene acceso.')
       setLoading(false)
       return
     }
@@ -79,7 +79,7 @@ export default function LoginPage() {
             </div>
           <div>
             <h1>Loop</h1>
-            <small>Backoffice</small>
+            <small>Tu lugar para ordenar el caos</small>
           </div>
         </div>
 
@@ -115,7 +115,7 @@ export default function LoginPage() {
           </div>
 
           <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-            {loading ? 'Ingresando…' : 'Ingresar'}
+            {loading ? 'Entrando…' : 'Entrar'}
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '8px 0' }}>
@@ -138,14 +138,14 @@ export default function LoginPage() {
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
               <path fill="none" d="M0 0h48v48H0z"/>
             </svg>
-            {googleLoading ? 'Redirigiendo…' : 'Continuar con Google'}
+            {googleLoading ? 'Redirigiendo…' : 'Entrar con Google'}
           </button>
           <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 12 }}>
-            <Link href="/forgot-password" style={{ color: 'var(--terracotta)' }}>Olvidé mi contraseña</Link>
+            <Link href="/forgot-password" style={{ color: 'var(--terracotta)' }}>Necesito cambiar mi contraseña</Link>
           </p>
           <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 8 }}>
             ¿No tenés cuenta?{' '}
-            <Link href="/signup" style={{ color: 'var(--terracotta)', fontWeight: 500 }}>Registrate</Link>
+            <Link href="/signup" style={{ color: 'var(--terracotta)', fontWeight: 500 }}>Creala acá</Link>
           </p>
         </form>
       </div>

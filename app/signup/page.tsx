@@ -24,8 +24,8 @@ export default function SignupPage() {
     e.preventDefault()
     setError('')
 
-    if (!businessName.trim()) { setError('El nombre del negocio es requerido'); return }
-    if (!email.trim() || !email.includes('@')) { setError('Email inválido'); return }
+    if (!businessName.trim()) { setError('Nos falta el nombre.'); return }
+    if (!email.trim() || !email.includes('@')) { setError('Ese mail no parece estar bien.'); return }
 
     setLoading(true)
 
@@ -39,7 +39,7 @@ export default function SignupPage() {
     const data = await res.json()
 
     if (!res.ok) {
-      setError(data.error ?? 'Error al procesar el registro')
+      setError(data.error ?? 'Se trabó el alta. Probemos de nuevo.')
       setLoading(false)
       return
     }
@@ -72,8 +72,8 @@ export default function SignupPage() {
             </svg>
           </div>
           <div>
-            <h1>Crear cuenta</h1>
-            <small>Registrá tu negocio</small>
+            <h1>Arranquemos</h1>
+            <small>Contanos un poco</small>
           </div>
         </div>
 
@@ -87,18 +87,18 @@ export default function SignupPage() {
               marginBottom: 20,
             }}>
               <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-2)' }}>
-                Te enviamos un link de confirmación a <strong>{email}</strong>.<br />
-                Hacé click en el link para elegir tu contraseña y crear la cuenta.
+                Te mandamos un link a <strong>{email}</strong>.<br />
+                Abrilo y dejás tu cuenta lista en un minuto.
               </p>
             </div>
             <p style={{ fontSize: 12.5, color: 'var(--text-3)', marginBottom: 0 }}>
-              ¿No llegó? Revisá la carpeta de spam o{' '}
+              ¿No apareció? Revisá spam o{' '}
               <button
                 className="btn ghost"
                 style={{ display: 'inline', padding: 0, fontSize: 12.5, color: 'var(--terracotta)', textDecoration: 'underline' }}
                 onClick={() => { setSent(false) }}
               >
-                volvé a intentarlo
+                lo mandamos de nuevo
               </button>.
             </p>
           </div>
@@ -107,12 +107,12 @@ export default function SignupPage() {
             {error && <div className="login-error">{error}</div>}
 
             <div className="form-field">
-              <label htmlFor="business-name">Nombre del negocio</label>
+              <label htmlFor="business-name">Nombre</label>
               <input
                 id="business-name"
                 type="text"
                 className="input"
-                placeholder="Ej: Café de Especialidad"
+                placeholder="Ej: Fuego Tostadores"
                 value={businessName}
                 onChange={e => setBusinessName(e.target.value)}
                 required
@@ -135,14 +135,14 @@ export default function SignupPage() {
             </div>
 
             <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-              {loading ? 'Enviando…' : 'Continuar'}
+              {loading ? 'Enviando…' : 'Seguir'}
             </button>
           </form>
         )}
 
         <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 16 }}>
           ¿Ya tenés cuenta?{' '}
-          <Link href="/login" style={{ color: 'var(--terracotta)' }}>Iniciá sesión</Link>
+          <Link href="/login" style={{ color: 'var(--terracotta)' }}>Entrá por acá</Link>
         </p>
       </div>
     </div>

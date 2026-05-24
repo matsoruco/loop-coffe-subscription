@@ -32,7 +32,7 @@ export default function DemoSidebar() {
           <div className="brand-mark">c</div>
           <div className="brand-name">
             Café Demo
-            <small>Backoffice</small>
+            <small>Todo en orden</small>
           </div>
         </div>
 

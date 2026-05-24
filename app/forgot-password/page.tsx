@@ -36,19 +36,18 @@ export default function ForgotPasswordPage() {
             </svg>
           </div>
           <div>
-            <h1>Olvidé mi contraseña</h1>
-            <small>Te enviamos un link por mail</small>
+            <h1>Pasa seguido</h1>
+            <small>Te mandamos un link y listo</small>
           </div>
         </div>
 
         {sent ? (
           <div style={{ textAlign: 'center', padding: '8px 0 16px' }}>
             <p style={{ fontSize: 14, color: 'var(--text-2)', lineHeight: 1.6, marginBottom: 20 }}>
-              Si existe una cuenta con <strong>{email}</strong>, te enviamos un link para restablecer tu contraseña.
-              Revisá también la carpeta de spam.
+              Si ese mail existe en Loop, te mandamos un link para cambiar la contraseña. Revisá spam por las dudas.
             </p>
             <Link href="/login" style={{ color: 'var(--terracotta)', fontSize: 13 }}>
-              Volver al login
+              Volver a entrar
             </Link>
           </div>
         ) : (
@@ -69,10 +68,10 @@ export default function ForgotPasswordPage() {
               />
             </div>
             <button type="submit" className="btn primary btn-lg btn-block" disabled={loading}>
-              {loading ? 'Enviando…' : 'Enviar link de recuperación'}
+              {loading ? 'Enviando…' : 'Mandarme el link'}
             </button>
             <p style={{ textAlign: 'center', fontSize: 13, color: 'var(--text-3)', marginTop: 16 }}>
-              <Link href="/login" style={{ color: 'var(--terracotta)' }}>Volver al login</Link>
+              <Link href="/login" style={{ color: 'var(--terracotta)' }}>Volver a entrar</Link>
             </p>
           </form>
         )}
