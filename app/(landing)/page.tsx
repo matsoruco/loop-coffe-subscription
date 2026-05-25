@@ -31,7 +31,7 @@ export default function LandingPage() {
             Tu tiempo vale más que <span className="dim">una planilla.</span>
           </h1>
           <p className="lede">
-            Nosotros nos encargamos de los cobros. Vos enfocate en tostar.
+            Nosotros nos encargamos de los cobros. Vos enfocate en lo que importa.
           </p>
           <div className="ctas">
             <Link href="/demo" className="btn primary btn-lg">
