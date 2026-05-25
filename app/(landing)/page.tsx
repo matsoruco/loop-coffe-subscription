@@ -60,19 +60,24 @@ export default function LandingPage() {
         <div className="wrap">
           <div className="bullets-grid">
             <div className="bullet">
-              <span className="lab">01 · Suscripciones</span>
-              <h3>Los cobros pasan solos.</h3>
-              <p>El cobro falla. Loop te avisa al toque y lo reintentás con un click. Sin llamadas incómodas al cliente.</p>
+              <span className="lab">01 · Cobros</span>
+              <h3>Los cobros se manejan solos.</h3>
+              <p>Si un pago falla, te avisamos de inmediato y lo resolvés con un clic. Sin llamadas incómodas, sin seguimiento manual.</p>
             </div>
             <div className="bullet">
               <span className="lab">02 · Envíos</span>
-              <h3>Los envíos, bajo control.</h3>
-              <p>Generás todas las guías del día en dos minutos. El cliente sabe dónde está su café. Vos ya estás tostando.</p>
+              <h3>Todos los envíos del día, en dos minutos.</h3>
+              <p>Generás las guías de una sola vez. Tu cliente sabe dónde está su pedido, y vos podés estar donde importa.</p>
             </div>
             <div className="bullet">
               <span className="lab">03 · Clientes</span>
-              <h3>Conocés a cada cliente de memoria.</h3>
-              <p>¿Juancho prefiere espresso en grano? Ahí está. Todo en una pantalla. Sin tener que acordarte de nada.</p>
+              <h3>Conocés a cada cliente como si fueran pocos.</h3>
+              <p>Preferencias, historial y frecuencia de compra en una sola pantalla. No tenés que recordar nada — Loop lo hace por vos.</p>
+            </div>
+            <div className="bullet">
+              <span className="lab">04 · Suscripciones</span>
+              <h3>Tus clientes se suscriben solos.</h3>
+              <p>Compartís un link, eligen su café y la frecuencia, y listo. El cobro se repite automático. Vos no intervenís en nada.</p>
             </div>
           </div>
         </div>
