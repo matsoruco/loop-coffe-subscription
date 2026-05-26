@@ -118,7 +118,7 @@ export default function LandingPage() {
             Pagás lo que usás. <span className="dim">Sin letra chica.</span>
           </h2>
           <p className="sub">
-            <strong className="marker-highlight">30% OFF por lanzamiento</strong>. Cero comisiones. Cancelás cuando querés.
+            <strong className="marker-highlight">Precio de lanzamiento</strong>. Cero comisiones. Cancelás cuando querés.
           </p>
 
           <div className="price-grid">
@@ -127,13 +127,9 @@ export default function LandingPage() {
                 <span className="name">Mini</span>
               </div>
               <div className="price-container">
-                <div className="price-old">
-                  <span className="currency">ARS$</span>
-                  <span className="amount">71.999</span>
-                </div>
                 <div className="price">
                   <span className="currency">ARS$</span>
-                  <span className="amount">49.999</span>
+                  <span className="amount">20.000</span>
                   <span className="per">/ mes</span>
                 </div>
               </div>
@@ -158,13 +154,9 @@ export default function LandingPage() {
                 <span className="badge-promo featured-badge">Recomendado</span>
               </div>
               <div className="price-container">
-                <div className="price-old">
-                  <span className="currency">ARS$</span>
-                  <span className="amount">106.999</span>
-                </div>
                 <div className="price">
                   <span className="currency">ARS$</span>
-                  <span className="amount">74.999</span>
+                  <span className="amount">40.000</span>
                   <span className="per">/ mes</span>
                 </div>
               </div>
@@ -186,13 +178,9 @@ export default function LandingPage() {
                 <span className="name">Pro</span>
               </div>
               <div className="price-container">
-                <div className="price-old">
-                  <span className="currency">ARS$</span>
-                  <span className="amount">169.999</span>
-                </div>
                 <div className="price">
                   <span className="currency">ARS$</span>
-                  <span className="amount">119.999</span>
+                  <span className="amount">60.000</span>
                   <span className="per">/ mes</span>
                 </div>
               </div>
