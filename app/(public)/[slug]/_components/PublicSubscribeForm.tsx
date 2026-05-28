@@ -256,7 +256,7 @@ export default function PublicSubscribeForm({
             )}
 
             <button className="btn primary btn-block btn-lg" type="submit" disabled={loading}>
-              {loading ? 'Procesando…' : 'Ir a pagar con MercadoPago →'}
+              {loading ? 'Procesando…' : 'Ir a pagar con MercadoPago'}
             </button>
           </form>
         )}

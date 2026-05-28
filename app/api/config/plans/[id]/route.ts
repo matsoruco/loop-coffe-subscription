@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getOrgForUser } from '@/lib/org'
 import { z } from 'zod'
 import { parseBody } from '@/lib/api'
+import { updatePreapprovalPlan } from '@/lib/mercadopago'
 
 const planUpdateSchema = z.object({
   label: z.string().min(1).max(100).optional(),
@@ -36,6 +37,19 @@ export async function PUT(
     .single()
 
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 400 })
+
+  if (org.mp_access_token && plan.mp_plan_id && (data.label !== undefined || data.price !== undefined)) {
+    try {
+      await updatePreapprovalPlan(
+        plan.mp_plan_id,
+        { reason: data.label, amount: data.price },
+        org.mp_access_token
+      )
+    } catch (err) {
+      console.error('[plans/PUT] MP sync error:', String(err))
+    }
+  }
+
   return NextResponse.json({ plan })
 }
 

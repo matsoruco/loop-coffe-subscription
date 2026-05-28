@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getOrgForUser } from '@/lib/org'
 import { z } from 'zod'
 import { parseBody } from '@/lib/api'
+import { createPreapprovalPlan } from '@/lib/mercadopago'
 
 const planSchema = z.object({
   label: z.string().min(1).max(100),
@@ -47,5 +48,25 @@ export async function POST(request: NextRequest) {
     .single()
 
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 400 })
+
+  if (org.mp_access_token) {
+    try {
+      const backUrl = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://looproasters.com'
+      const mpPlan = await createPreapprovalPlan({
+        reason: data.label,
+        amount: data.price,
+        accessToken: org.mp_access_token,
+        backUrl,
+      })
+      await admin.from('plans')
+        .update({ mp_plan_id: mpPlan.id, mp_init_point: mpPlan.init_point })
+        .eq('id', plan.id)
+      plan.mp_plan_id = mpPlan.id
+      plan.mp_init_point = mpPlan.init_point
+    } catch (err) {
+      console.error('[plans/POST] MP sync error:', String(err))
+    }
+  }
+
   return NextResponse.json({ plan }, { status: 201 })
 }

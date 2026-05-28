@@ -1,3 +1,62 @@
+export async function createPreapprovalPlan(input: {
+  reason: string
+  amount: number
+  accessToken: string
+  backUrl: string
+}): Promise<{ id: string; init_point: string }> {
+  const response = await fetch('https://api.mercadopago.com/preapproval_plan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${input.accessToken}`,
+    },
+    body: JSON.stringify({
+      reason: input.reason,
+      auto_recurring: {
+        frequency: 1,
+        frequency_type: 'months',
+        transaction_amount: input.amount,
+        currency_id: 'ARS',
+      },
+      back_url: input.backUrl,
+      status: 'active',
+    }),
+  })
+
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    throw new Error(`MercadoPago preapproval_plan error: ${response.status} ${JSON.stringify(body)}`)
+  }
+
+  return response.json()
+}
+
+export async function updatePreapprovalPlan(
+  id: string,
+  input: { reason?: string; amount?: number },
+  accessToken: string
+): Promise<void> {
+  const body: Record<string, unknown> = {}
+  if (input.reason) body.reason = input.reason
+  if (input.amount !== undefined) {
+    body.auto_recurring = { transaction_amount: input.amount }
+  }
+
+  const response = await fetch(`https://api.mercadopago.com/preapproval_plan/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(body),
+  })
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}))
+    throw new Error(`MercadoPago updatePreapprovalPlan error: ${response.status} ${JSON.stringify(err)}`)
+  }
+}
+
 interface CreatePreapprovalInput {
   reason: string
   amount: number

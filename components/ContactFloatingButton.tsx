@@ -178,7 +178,7 @@ export default function ContactFloatingButton() {
   }
 
   return (
-    <div style={{
+    <div id="contact-fab" style={{
       position: 'fixed',
       bottom: 24,
       right: 24,

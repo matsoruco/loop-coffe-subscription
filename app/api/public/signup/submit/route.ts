@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
   // Verificar que el plan pertenece a esta org y está activo
   const { data: plan } = await admin
     .from('plans')
-    .select('id, label, price')
+    .select('id, label, price, mp_init_point')
     .eq('id', data.subscription.plan_id)
     .eq('org_id', org.id)
     .eq('is_active', true)
@@ -130,7 +130,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'No se pudo registrar. Intentá de nuevo.' }, { status: 500 })
   }
 
-  // Crear preapproval en MP con el token del tostador
+  // Flujo con preapproval_plan: redirigir al init_point del plan
+  if (plan.mp_init_point) {
+    await admin.from('subscriptions').update({ mp_link: plan.mp_init_point }).eq('id', sub.id)
+    return NextResponse.json({ ok: true, mp_link: plan.mp_init_point })
+  }
+
+  // Fallback: crear preapproval standalone (cuentas sin plan sincronizado)
   try {
     const mpData = await createPreapproval({
       reason: `Suscripción - ${plan.label} ${GRIND_LABEL[data.subscription.grind_type] ?? data.subscription.grind_type}`,
