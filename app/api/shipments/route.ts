@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { getOrgMembership } from '@/lib/org'
 import { firstOfNextMonth } from '@/lib/helpers'
 import { logger } from '@/lib/logger'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { shipmentCreateSchema } from '@/lib/validations'
 
 const WEIGHT_TO_ITEM: Record<string, string> = {
@@ -13,23 +10,19 @@ const WEIGHT_TO_ITEM: Record<string, string> = {
   '1kg': 'Bolsas 1kg',
 }
 
-export async function POST(request: NextRequest) {
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export const POST = withOrgAuth(async (request: NextRequest, { membership, admin: supabase }) => {
   const { data, error } = await parseBody(request, shipmentCreateSchema)
   if (error) return error
   const { subscription_id, carrier, tracking_number, pickup_point_id } = data
-
-  const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ ok: true })
 
   const { data: sub } = await supabase
     .from('subscriptions')
     .select('frequency, weight')
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
     .single()
+
+  if (!sub) return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
 
   // Insert shipment
   const { data: shipment, error: shipmentError } = await supabase.from('shipments').insert({
@@ -46,44 +39,27 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: shipmentError.message }, { status: 500 })
   }
 
-  if (sub) {
-    await supabase
-      .from('subscriptions')
-      .update({ next_shipping_date: firstOfNextMonth(new Date()).toISOString() })
-      .eq('id', subscription_id)
+  const orgId = membership.org.id
 
-    // Decrement inventory stock for the corresponding bag size
-    const itemName = WEIGHT_TO_ITEM[sub.weight]
-    if (itemName) {
-      const { data: item } = await supabase
-        .from('inventory_items')
-        .select('id, stock')
-        .eq('name', itemName)
-        .maybeSingle()
+  await supabase
+    .from('subscriptions')
+    .update({ next_shipping_date: firstOfNextMonth(new Date()).toISOString() })
+    .eq('id', subscription_id)
+    .eq('org_id', orgId)
 
-      if (item && item.stock > 0) {
-        await supabase
-          .from('inventory_items')
-          .update({ stock: item.stock - 1 })
-          .eq('id', item.id)
-      }
-    }
-
-    // Decrement etiquetas
-    const { data: etiq } = await supabase
+  // Decrementar stock (atómico vía RPC) de la bolsa correspondiente + etiquetas, scoped por org
+  const itemNames = [WEIGHT_TO_ITEM[sub.weight], 'Etiquetas envío'].filter(Boolean) as string[]
+  for (const name of itemNames) {
+    const { data: item } = await supabase
       .from('inventory_items')
-      .select('id, stock')
-      .eq('name', 'Etiquetas envío')
+      .select('id')
+      .eq('org_id', orgId)
+      .eq('name', name)
       .maybeSingle()
 
-    if (etiq && etiq.stock > 0) {
-      await supabase
-        .from('inventory_items')
-        .update({ stock: etiq.stock - 1 })
-        .eq('id', etiq.id)
-    }
+    if (item) await supabase.rpc('decrement_inventory', { p_id: item.id })
   }
 
   logger.info('[shipments] envío registrado', { subscription_id, shipmentId: shipment.id })
   return NextResponse.json({ ok: true, shipment })
-}
+})

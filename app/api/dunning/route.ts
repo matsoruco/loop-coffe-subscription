@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { getOrgMembership } from '@/lib/org'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { z } from 'zod'
 
 const schema = z.object({
@@ -10,16 +7,19 @@ const schema = z.object({
   channel: z.enum(['whatsapp', 'email']).default('whatsapp'),
 })
 
-export async function POST(request: NextRequest) {
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export const POST = withOrgAuth(async (request: NextRequest, { membership, admin: supabase }) => {
   const { data, error } = await parseBody(request, schema)
   if (error) return error
 
-  const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ ok: true })
+  // Verificar que la suscripción pertenece a la org del usuario
+  const { data: sub } = await supabase
+    .from('subscriptions')
+    .select('id')
+    .eq('id', data.subscription_id)
+    .eq('org_id', membership.org.id)
+    .single()
+
+  if (!sub) return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
 
   // Contar intentos anteriores para este ciclo
   const { count } = await supabase
@@ -40,4 +40,4 @@ export async function POST(request: NextRequest) {
 
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 })
   return NextResponse.json({ ok: true, attempt })
-}
+})

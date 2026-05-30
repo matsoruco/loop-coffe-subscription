@@ -1,23 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
-import { getOrgMembership } from '@/lib/org'
+import { NextResponse } from 'next/server'
+import { withOrgAuth } from '@/lib/api'
 import { logAudit } from '@/lib/audit'
 
-export async function POST(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
-  const supabase = await createClient()
-  const membership = await getOrgMembership(supabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const POST = withOrgAuth<{ id: string }>(async (_request, { membership, admin, params }) => {
   if (membership.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ ok: true })
+  const { id } = params
 
-  const { data: client } = await admin.from('clients').select('name, email').eq('id', id).single()
+  const { data: client } = await admin
+    .from('clients')
+    .select('name, email')
+    .eq('id', id)
+    .eq('org_id', membership.org.id)
+    .single()
 
   const { error } = await admin
     .from('clients')
@@ -38,4 +33,4 @@ export async function POST(
   })
 
   return NextResponse.json({ ok: true })
-}
+})

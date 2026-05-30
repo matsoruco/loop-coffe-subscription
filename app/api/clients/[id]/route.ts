@@ -1,26 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { clientUpdateSchema } from '@/lib/validations'
-import { getOrgMembership } from '@/lib/org'
 import { logAudit } from '@/lib/audit'
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
+export const PUT = withOrgAuth<{ id: string }>(async (request, { membership, admin, params }) => {
+  const { id } = params
   const { data: update, error } = await parseBody(request, clientUpdateSchema)
   if (error) return error
 
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ client: { id, ...update } })
-  const { data: client, error: dbError } = await supabase
+  const { data: client, error: dbError } = await admin
     .from('clients')
     .update(update)
     .eq('id', id)
@@ -30,21 +18,17 @@ export async function PUT(
 
   if (dbError) return NextResponse.json({ error: dbError.message }, { status: 500 })
   return NextResponse.json({ client })
-}
+})
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
-  const supabase = await createClient()
-  const membership = await getOrgMembership(supabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const DELETE = withOrgAuth<{ id: string }>(async (_request, { membership, admin, params }) => {
+  const { id } = params
 
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ ok: true })
-
-  const { data: client } = await admin.from('clients').select('name, email').eq('id', id).single()
+  const { data: client } = await admin
+    .from('clients')
+    .select('name, email')
+    .eq('id', id)
+    .eq('org_id', membership.org.id)
+    .single()
 
   const { error } = await admin
     .from('clients')
@@ -65,4 +49,4 @@ export async function DELETE(
   })
 
   return NextResponse.json({ ok: true })
-}
+})

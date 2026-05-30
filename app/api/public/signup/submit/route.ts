@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getPublicOrgBySlug } from '@/lib/org'
 import { parseBody } from '@/lib/api'
 import { checkPublicLimit } from '@/lib/ratelimit'
 import { createPreapproval } from '@/lib/mercadopago'
@@ -40,19 +41,9 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
-  // Resolver org con MP token
-  const { data: org } = await admin
-    .from('organizations')
-    .select('id, mp_access_token, business_config(public_subscription_enabled)')
-    .eq('slug', data.slug)
-    .maybeSingle()
-
-  if (!org) return NextResponse.json({ error: 'Negocio no encontrado.' }, { status: 404 })
-
-  const config = Array.isArray(org.business_config) ? org.business_config[0] : org.business_config
-  if (!config?.public_subscription_enabled || !org.mp_access_token) {
-    return NextResponse.json({ error: 'Suscripción pública no disponible.' }, { status: 403 })
-  }
+  // Resolver org con MP token + página pública habilitada
+  const org = await getPublicOrgBySlug(admin, data.slug)
+  if (!org) return NextResponse.json({ error: 'Suscripción pública no disponible.' }, { status: 403 })
 
   // Validar verified_token
   const verifiedTokenHash = createHash('sha256').update(data.verified_token).digest('hex')

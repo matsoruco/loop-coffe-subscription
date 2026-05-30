@@ -41,13 +41,14 @@ export async function PUT(request: NextRequest) {
     .from('subscriptions')
     .select('mp_preapproval_id')
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
     .single()
 
   if (!sub) return NextResponse.json({ error: 'Subscription not found' }, { status: 404 })
 
   if (sub.mp_preapproval_id) {
     try {
-      await updatePreapproval(sub.mp_preapproval_id, MP_STATUS[action])
+      await updatePreapproval(sub.mp_preapproval_id, MP_STATUS[action], membership.org.mp_access_token ?? undefined)
     } catch (err) {
       logger.error('[mp/update-subscription] MP API falló', { subscription_id, action, error: String(err) })
       return NextResponse.json({ error: 'MercadoPago update failed' }, { status: 502 })
@@ -58,6 +59,7 @@ export async function PUT(request: NextRequest) {
     .from('subscriptions')
     .update({ status: DB_STATUS[action] })
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
 
   logger.info('[mp/update-subscription] ok', { subscription_id, action, newStatus: DB_STATUS[action] })
   return NextResponse.json({ ok: true, status: DB_STATUS[action] })

@@ -1,27 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { getOrgMembership } from '@/lib/org'
 import { firstOfNextMonth } from '@/lib/helpers'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { manualPaymentSchema } from '@/lib/validations'
 
-export async function POST(request: NextRequest) {
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
+export const POST = withOrgAuth(async (request: NextRequest, { membership, admin: supabase }) => {
   const { data, error } = await parseBody(request, manualPaymentSchema)
   if (error) return error
   const { subscription_id, amount } = data
-
-  const supabase = createAdminClient()
-  if (!supabase) return NextResponse.json({ ok: true })
 
   const { data: sub } = await supabase
     .from('subscriptions')
     .select('*')
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
     .single()
 
   if (!sub) {
@@ -67,6 +58,7 @@ export async function POST(request: NextRequest) {
       next_shipping_date: shippingDate.toISOString(),
     })
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
 
   return NextResponse.json({ ok: true, payment })
-}
+})

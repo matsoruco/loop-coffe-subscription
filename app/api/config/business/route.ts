@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { businessConfigSchema } from '@/lib/validations'
 import { getOrgMembership } from '@/lib/org'
 import { logAudit } from '@/lib/audit'
@@ -33,17 +33,11 @@ export async function GET() {
   return NextResponse.json({ business: data })
 }
 
-export async function PUT(request: NextRequest) {
+export const PUT = withOrgAuth(async (request, { membership, supabase, admin }) => {
   const { data: body, error } = await parseBody(request, businessConfigSchema)
   if (error) return error
 
-  const supabase = await createClient()
-  const membership = await getOrgMembership(supabase)
-  const org = membership?.org ?? null
-
-  if (!org) {
-    return NextResponse.json({ error: 'No autorizado o no pertenece a una organización' }, { status: 401 })
-  }
+  const org = membership.org
 
   const { data: existing } = await supabase
     .from('business_config')
@@ -64,8 +58,6 @@ export async function PUT(request: NextRequest) {
     updated_at: new Date().toISOString(),
   }
 
-  const admin = createAdminClient()
-
   if (existing) {
     const { data, error } = await supabase
       .from('business_config')
@@ -76,10 +68,10 @@ export async function PUT(request: NextRequest) {
       .single()
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    if (admin) await logAudit(admin, {
+    await logAudit(admin, {
       orgId: org.id,
-      userId: membership?.userId ?? null,
-      userEmail: membership?.userEmail ?? null,
+      userId: membership.userId,
+      userEmail: membership.userEmail,
       action: 'config.updated',
       entityType: 'business_config',
       entityId: existing.id,
@@ -94,10 +86,10 @@ export async function PUT(request: NextRequest) {
       .single()
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-    if (admin && data) await logAudit(admin, {
+    if (data) await logAudit(admin, {
       orgId: org.id,
-      userId: membership?.userId ?? null,
-      userEmail: membership?.userEmail ?? null,
+      userId: membership.userId,
+      userEmail: membership.userEmail,
       action: 'config.updated',
       entityType: 'business_config',
       entityId: data.id,
@@ -105,4 +97,4 @@ export async function PUT(request: NextRequest) {
     })
     return NextResponse.json({ business: data })
   }
-}
+})

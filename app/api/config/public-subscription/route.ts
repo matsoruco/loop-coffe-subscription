@@ -1,8 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { getOrgMembership } from '@/lib/org'
-import { parseBody } from '@/lib/api'
+import { NextResponse } from 'next/server'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { z } from 'zod'
 import { RESERVED_SUBPATHS } from '@/lib/reserved-slugs'
 
@@ -11,17 +8,11 @@ const schema = z.object({
   path: z.string().min(2).max(30).regex(/^[a-z0-9-]+$/).refine(v => !RESERVED_SUBPATHS.has(v), 'Path reservado').nullable(),
 })
 
-export async function PATCH(request: NextRequest) {
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const PATCH = withOrgAuth(async (request, { membership, admin }) => {
   if (membership.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { data, error } = await parseBody(request, schema)
   if (error) return error
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   // Verificar que la org tenga MP configurado antes de habilitar
   if (data.enabled) {
@@ -49,4 +40,4 @@ export async function PATCH(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true })
-}
+})

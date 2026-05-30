@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getPublicOrgBySlug } from '@/lib/org'
 import { checkPublicLimit } from '@/lib/ratelimit'
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -11,18 +12,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
-  const { data: org } = await admin
-    .from('organizations')
-    .select('id, mp_access_token, business_config(public_subscription_enabled)')
-    .eq('slug', slug)
-    .maybeSingle()
-
+  const org = await getPublicOrgBySlug(admin, slug)
   if (!org) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  const config = Array.isArray(org.business_config) ? org.business_config[0] : org.business_config
-  if (!config?.public_subscription_enabled || !org.mp_access_token) {
-    return NextResponse.json({ error: 'Not found' }, { status: 404 })
-  }
 
   const { data: plans } = await admin
     .from('plans')
