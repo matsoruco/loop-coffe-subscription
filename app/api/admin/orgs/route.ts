@@ -127,14 +127,15 @@ export async function PATCH(request: NextRequest) {
         .eq('org_id', data.orgId)
 
       if (members && members.length > 0) {
-        for (const m of members) {
-          const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
-          const email = userData?.user?.email
-          if (email) {
-            membersEmails.push(email)
-          }
-        }
+        const emails = await Promise.all(
+          members.map(async (m) => {
+            const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
+            return userData?.user?.email
+          })
+        )
+        membersEmails.push(...emails.filter((e): e is string => !!e))
       }
+
     }
   }
 

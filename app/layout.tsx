@@ -8,9 +8,17 @@ const serif = Instrument_Serif({ subsets: ['latin'], variable: '--font-serif', w
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' })
 const script = Dancing_Script({ subsets: ['latin'], variable: '--font-script', weight: '700' })
 
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://looproasters.com'
+
 export const metadata: Metadata = {
-  title: 'Loop',
-  description: 'Cobros, envíos y clientes en un solo lugar.',
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: 'Loop — suscripciones de café para tostadores',
+    template: '%s · Loop',
+  },
+  description: 'Loop automatiza cobros recurrentes, envíos y clientes de tu suscripción de café. Nosotros nos encargamos de los cobros; vos enfocate en tostar.',
+  applicationName: 'Loop',
+  alternates: { canonical: '/' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
