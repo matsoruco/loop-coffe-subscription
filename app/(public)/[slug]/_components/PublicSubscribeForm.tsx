@@ -46,51 +46,66 @@ export default function PublicSubscribeForm({
     e.preventDefault()
     setError('')
     setLoading(true)
-    const res = await fetch('/api/public/signup/request-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug, email }),
-    })
-    const data = await res.json()
-    setLoading(false)
-    if (!res.ok) { setError(data.error ?? 'Error al enviar el código.'); return }
-    setStep(2)
+    try {
+      const res = await fetch('/api/public/signup/request-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, email }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setError(data.error ?? 'Error al enviar el código.'); return }
+      setStep(2)
+    } catch {
+      setError('No pudimos conectar. Revisá tu conexión e intentá de nuevo.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleVerifyCode(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const res = await fetch('/api/public/signup/verify-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug, email, code }),
-    })
-    const data = await res.json()
-    setLoading(false)
-    if (!res.ok) { setError(data.error ?? 'Código inválido.'); return }
-    setVerifiedToken(data.verified_token)
-    setStep(3)
+    try {
+      const res = await fetch('/api/public/signup/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, email, code }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { setError(data.error ?? 'Código inválido.'); return }
+      setVerifiedToken(data.verified_token)
+      setStep(3)
+    } catch {
+      setError('No pudimos conectar. Revisá tu conexión e intentá de nuevo.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const res = await fetch('/api/public/signup/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        slug,
-        verified_token: verifiedToken,
-        client: { name, phone, street, city, province: province || undefined, delivery_notes: deliveryNotes || undefined },
-        subscription: { plan_id: planId, grind_type: grind },
-      }),
-    })
-    const data = await res.json()
-    setLoading(false)
-    if (!res.ok) { setError(data.error ?? 'Error al procesar la suscripción.'); return }
-    window.location.href = data.mp_link
+    try {
+      const res = await fetch('/api/public/signup/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug,
+          verified_token: verifiedToken,
+          client: { name, phone, street, city, province: province || undefined, delivery_notes: deliveryNotes || undefined },
+          subscription: { plan_id: planId, grind_type: grind },
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.mp_link) { setError(data.error ?? 'Error al procesar la suscripción.'); return }
+      window.location.href = data.mp_link
+    } catch {
+      setError('No pudimos conectar. Revisá tu conexión e intentá de nuevo.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const selectedPlan = plans.find(p => p.id === planId)

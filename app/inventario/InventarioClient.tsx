@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { IconPlus, IconDeviceFloppy, IconTrash } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
 import Toast from '@/components/Toast'
+import { useCrudList } from '@/lib/useCrudList'
 
 interface Lote {
   id: string
@@ -13,95 +13,73 @@ interface Lote {
   stock_kg: number
 }
 
-const BLANK: Omit<Lote, 'id'> = { nombre: '', perfil: '', nivel: 'medio', stock_kg: 0 }
+type LoteDraft = Omit<Lote, 'id'>
+
+const BLANK: LoteDraft = { nombre: '', perfil: '', nivel: 'medio', stock_kg: 0 }
 const NIVELES = ['claro', 'medio-claro', 'medio', 'medio-oscuro', 'oscuro']
 
-export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) {
-  const [lotes, setLotes] = useState(initial)
-  const [editing, setEditing] = useState<string | null>(null)
-  const [form, setForm] = useState(BLANK)
-  const [adding, setAdding] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState('')
-
-  async function reloadLotes() {
-    const supabase = createClient()
-    const { data, error } = await supabase.from('roast_batches').select('*').order('created_at', { ascending: false })
-    if (error) throw error
-    setLotes(data ?? [])
-  }
-
-  function startEdit(l: Lote) {
-    setEditing(l.id)
-    setForm({ nombre: l.nombre, perfil: l.perfil, nivel: l.nivel, stock_kg: l.stock_kg })
-  }
-
-  async function saveEdit(id: string) {
-    setSaving(true)
-    const supabase = createClient()
-    setLotes(prev => prev.map(l => l.id === id ? { ...l, ...form } : l))
-    const { error } = await supabase.from('roast_batches').update(form).eq('id', id)
-    if (error) setToast('No se pudo actualizar el lote')
-    await reloadLotes()
-    setEditing(null)
-    setSaving(false)
-    setToast('Lote actualizado')
-  }
-
-  async function addLote() {
-    if (!form.nombre.trim()) return
-    setSaving(true)
-    const supabase = createClient()
-    const optimistic = { ...form, id: `tmp-${Date.now()}` }
-    setLotes(prev => [optimistic as Lote, ...prev])
-    const { error } = await supabase.from('roast_batches').insert(form)
-    if (error) setToast('No se pudo agregar el lote')
-    await reloadLotes()
-    setForm(BLANK)
-    setAdding(false)
-    setSaving(false)
-    setToast('Lote agregado')
-  }
-
-  async function deleteLote(id: string) {
-    if (!confirm('¿Eliminar este lote?')) return
-    const supabase = createClient()
-    setLotes(prev => prev.filter(l => l.id !== id))
-    const { error } = await supabase.from('roast_batches').delete().eq('id', id)
-    if (error) setToast('No se pudo eliminar el lote')
-    await reloadLotes()
-    setToast('Lote eliminado')
-  }
-
-  const editForm = (
+function LoteForm({ value, onChange }: { value: LoteDraft; onChange: (v: LoteDraft) => void }) {
+  return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
       <div style={{ gridColumn: '1 / -1' }}>
         <label style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Origen / nombre</label>
-        <input className="input" style={{ width: '100%' }} value={form.nombre} onChange={e => setForm(p => ({ ...p, nombre: e.target.value }))} placeholder="Colombia Huila" />
+        <input className="input" style={{ width: '100%' }} value={value.nombre} onChange={e => onChange({ ...value, nombre: e.target.value })} placeholder="Colombia Huila" />
       </div>
       <div>
         <label style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Perfil sensorial</label>
-        <input className="input" style={{ width: '100%' }} value={form.perfil} onChange={e => setForm(p => ({ ...p, perfil: e.target.value }))} placeholder="Chocolate, caramelo" />
+        <input className="input" style={{ width: '100%' }} value={value.perfil} onChange={e => onChange({ ...value, perfil: e.target.value })} placeholder="Chocolate, caramelo" />
       </div>
       <div>
         <label style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Nivel de tostado</label>
-        <select className="select-input" style={{ width: '100%', height: 34 }} value={form.nivel} onChange={e => setForm(p => ({ ...p, nivel: e.target.value }))}>
+        <select className="select-input" style={{ width: '100%', height: 34 }} value={value.nivel} onChange={e => onChange({ ...value, nivel: e.target.value })}>
           {NIVELES.map(n => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
       <div>
         <label style={{ fontSize: 11.5, color: 'var(--text-3)' }}>Stock (kg)</label>
-        <input className="input" style={{ width: '100%' }} type="number" min={0} value={form.stock_kg} onChange={e => setForm(p => ({ ...p, stock_kg: parseFloat(e.target.value) || 0 }))} />
+        <input className="input" style={{ width: '100%' }} type="number" min={0} value={value.stock_kg} onChange={e => onChange({ ...value, stock_kg: parseFloat(e.target.value) || 0 })} />
       </div>
     </div>
   )
+}
+
+export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) {
+  const {
+    items: lotes, adding, addForm, setAddForm, editId, editForm, setEditForm,
+    saving, toast, setToast, startAdd, startEdit, cancelAdd, cancelEdit, add, save, remove,
+  } = useCrudList<Lote, LoteDraft>(initial, {
+    blank: BLANK,
+    toDraft: (l) => ({ nombre: l.nombre, perfil: l.perfil, nivel: l.nivel, stock_kg: l.stock_kg }),
+    validate: (d) => !!d.nombre.trim(),
+    confirmDelete: '¿Eliminar este lote?',
+    prepend: true,
+    tracePrefix: 'tr-inv',
+    messages: { added: 'Lote agregado', updated: 'Lote actualizado', deleted: 'Lote eliminado', error: 'No se pudo guardar el lote' },
+    create: async (d) => {
+      const supabase = createClient()
+      const { data, error } = await supabase.from('roast_batches').insert(d).select().single()
+      if (error || !data) throw error ?? new Error('insert failed')
+      return data as Lote
+    },
+    update: async (id, d) => {
+      const supabase = createClient()
+      const { data, error } = await supabase.from('roast_batches').update(d).eq('id', id).select().single()
+      if (error || !data) throw error ?? new Error('update failed')
+      return data as Lote
+    },
+    remove: async (id) => {
+      const supabase = createClient()
+      const { error } = await supabase.from('roast_batches').delete().eq('id', id)
+      if (error) throw error
+    },
+  })
 
   return (
     <>
       <div className="card card-pad" style={{ maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
           <p className="section-title" style={{ margin: 0 }}>Lotes activos</p>
-          <button className="btn ghost btn-sm" onClick={() => { setAdding(true); setEditing(null); setForm(BLANK) }}>
+          <button className="btn ghost btn-sm" onClick={startAdd}>
             <IconPlus size={13} />
             Nuevo lote
           </button>
@@ -110,10 +88,10 @@ export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) 
         {adding && (
           <div className="card card-pad" style={{ marginBottom: 14, background: 'var(--bg-2)' }}>
             <p style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Nuevo lote</p>
-            {editForm}
+            <LoteForm value={addForm} onChange={setAddForm} />
             <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setAdding(false)}>Cancelar</button>
-              <button className="btn primary btn-sm" onClick={addLote} disabled={saving}>
+              <button className="btn" onClick={cancelAdd}>Cancelar</button>
+              <button className="btn primary btn-sm" onClick={add} disabled={saving}>
                 <IconDeviceFloppy size={13} />
                 {saving ? 'Guardando…' : 'Agregar'}
               </button>
@@ -129,12 +107,12 @@ export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) 
 
         {lotes.map(l => (
           <div key={l.id} style={{ borderBottom: '1px solid var(--border)', padding: '10px 0' }}>
-            {editing === l.id ? (
+            {editId === l.id ? (
               <>
-                {editForm}
+                <LoteForm value={editForm} onChange={setEditForm} />
                 <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
-                  <button className="btn" onClick={() => setEditing(null)}>Cancelar</button>
-                  <button className="btn primary btn-sm" onClick={() => saveEdit(l.id)} disabled={saving}>
+                  <button className="btn" onClick={cancelEdit}>Cancelar</button>
+                  <button className="btn primary btn-sm" onClick={() => save(l.id)} disabled={saving}>
                     <IconDeviceFloppy size={13} />
                     {saving ? 'Guardando…' : 'Guardar'}
                   </button>
@@ -148,7 +126,7 @@ export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) 
                 </div>
                 <span className="tag weight">{l.stock_kg} kg</span>
                 <button className="btn ghost btn-sm" onClick={() => startEdit(l)}>Editar</button>
-                <button className="btn ghost btn-icon" style={{ width: 26, height: 26, color: 'var(--danger)' }} onClick={() => deleteLote(l.id)}>
+                <button className="btn ghost btn-icon" style={{ width: 26, height: 26, color: 'var(--danger)' }} onClick={() => remove(l.id)}>
                   <IconTrash size={13} />
                 </button>
               </div>
@@ -157,7 +135,14 @@ export default function InventarioClient({ lotes: initial }: { lotes: Lote[] }) 
         ))}
       </div>
 
-      {toast && <Toast message={toast} onDone={() => setToast('')} />}
+      {toast && (
+        <Toast
+          message={typeof toast === 'string' ? toast : toast.message}
+          type={typeof toast === 'string' ? 'success' : toast.type}
+          traceId={typeof toast === 'string' ? undefined : toast.traceId}
+          onDone={() => setToast(null)}
+        />
+      )}
     </>
   )
 }

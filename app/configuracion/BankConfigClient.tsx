@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { IconCheck } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 import type { BankConfig } from '@/lib/types'
 import Toast from '@/components/Toast'
 
@@ -43,7 +44,7 @@ export default function BankConfigClient({ initial }: Props) {
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
       console.error('Error al guardar datos bancarios:', err)
-      const trace = 'tr-bank-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-bank')
       setToast({
         message: 'ops! tuvimos un error, en caso de persistir,',
         type: 'error',

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { IconCheck, IconPhoto, IconTrash } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 import { createClient } from '@/lib/supabase/client'
 import type { BusinessConfig } from '@/lib/types'
 import Toast from '@/components/Toast'
@@ -63,7 +64,7 @@ export default function NegocioClient({ initial }: Props) {
       set('logo_url', urlWithBust)
     } catch (err: any) {
       console.error('Error al subir logo:', err)
-      const trace = 'tr-logo-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-logo')
       setToast({
         message: 'No salió. Si vuelve a pasar, escribinos.',
         type: 'error',
@@ -132,7 +133,7 @@ export default function NegocioClient({ initial }: Props) {
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
       console.error('Error al guardar datos de negocio:', err)
-      const trace = 'tr-neg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-neg')
       setToast({
         message: 'No salió. Si vuelve a pasar, escribinos.',
         type: 'error',

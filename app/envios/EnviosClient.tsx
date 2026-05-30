@@ -60,9 +60,13 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
 
   async function markDelivered(shipment: ShipmentWithSub) {
     setDeliveringId(shipment.id)
-    const res = await fetch(`/api/shipments/${shipment.id}`, { method: 'PATCH' })
-    const { shipment: updated } = await res.json()
-    if (updated) {
+    try {
+      const res = await fetch(`/api/shipments/${shipment.id}`, { method: 'PATCH' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.shipment) {
+        throw new Error(data.error || 'No se pudo marcar como entregado.')
+      }
+
       setLocalInTransit(prev => prev.filter(s => s.id !== shipment.id))
       setToast('Listo, quedó como entregado')
 
@@ -81,8 +85,11 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
           setWaConfirm({ title: isPickup ? 'Ya se puede retirar' : 'Ya llegó', message: msg, clientName: client.name, phone: client.phone })
         }
       }
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'No se pudo marcar como entregado.')
+    } finally {
+      setDeliveringId(null)
     }
-    setDeliveringId(null)
   }
 
   function handleTrackingSuccess() {

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { IconPlus, IconTrash, IconDeviceFloppy, IconCheck } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 import Toast from '@/components/Toast'
 
 interface Plan {
@@ -106,7 +107,7 @@ export default function PlansClient() {
     } catch (err: any) {
       console.error('Error al guardar plan:', err)
       setPlans(prev => prev.map((p, i) => i === index ? { ...p, saving: false } : p))
-      const trace = 'tr-pl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-pl')
       setToast({
         message: 'ops! tuvimos un error, en caso de persistir,',
         type: 'error',
@@ -134,7 +135,7 @@ export default function PlansClient() {
       setToast('Plan eliminado')
     } catch (err: any) {
       console.error('Error al eliminar plan:', err)
-      const trace = 'tr-pld-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-pld')
       setToast({
         message: 'ops! tuvimos un error, en caso de persistir,',
         type: 'error',

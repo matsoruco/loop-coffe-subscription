@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { IconBrandWhatsapp, IconX, IconCheck } from '@tabler/icons-react'
 import { whatsappUrl } from '@/lib/helpers'
+import Modal from '@/components/Modal'
 
 interface Props {
   title: string
@@ -21,8 +22,7 @@ export default function WhatsAppConfirmModal({ title, clientName, phone, message
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
+    <Modal onClose={onClose} maxWidth={400}>
         <div className="modal-head">
           <div className="spread">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -60,7 +60,6 @@ export default function WhatsAppConfirmModal({ title, clientName, phone, message
             Enviar a {clientName.split(' ')[0]}
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

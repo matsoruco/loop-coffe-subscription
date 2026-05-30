@@ -37,10 +37,12 @@ import {
   whatsappPickupReadyMsg,
   planLabel,
   PAYMENT_METHOD_LABELS,
+  makeTraceId,
 } from '@/lib/helpers'
 import type { ClientWithSubscription, Payment, Shipment } from '@/lib/types'
 import TrackingModal from '@/components/TrackingModal'
 import WhatsAppConfirmModal from '@/components/WhatsAppConfirmModal'
+import Modal from '@/components/Modal'
 import Toast from '@/components/Toast'
 import FichaLeft from '@/components/FichaLeft'
 import FichaRight from '@/components/FichaRight'
@@ -101,7 +103,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       router.push('/clients')
     } catch (err: any) {
       setDeleting(false)
-      const trace = 'tr-del-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-del')
       setToast({
         message: `No pudimos borrar este cliente: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -138,7 +140,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('No se recibió la actualización del envío')
       }
     } catch (err: any) {
-      const trace = 'tr-sh-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-sh')
       setToast({
         message: `No pudimos marcar la entrega: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -170,7 +172,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('La respuesta de MercadoPago no contiene el enlace')
       }
     } catch (err: any) {
-      const trace = 'tr-mpg-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-mpg')
       setToast({
         message: `No pudimos generar el link: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -216,7 +218,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
-      const trace = 'tr-pau-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-pau')
       setToast({
         message: `No pudimos pausar la suscripción: ${err.message || 'Error desconocido'}.`,
         type: 'error',
@@ -239,7 +241,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
-      const trace = 'tr-rea-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-rea')
       setToast({
         message: `No pudimos reactivar la suscripción: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -263,7 +265,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('No se recibió la actualización del estado')
       }
     } catch (err: any) {
-      const trace = 'tr-can-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-can')
       setToast({
         message: `No pudimos cancelar la suscripción: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -301,7 +303,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('La respuesta de MercadoPago no contiene el enlace')
       }
     } catch (err: any) {
-      const trace = 'tr-ret-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-ret')
       setToast({
         message: `No pudimos generar un link nuevo: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -334,7 +336,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('La respuesta no contiene el pago registrado')
       }
     } catch (err: any) {
-      const trace = 'tr-man-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-man')
       setToast({
         message: `No pudimos cargar el pago: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -366,7 +368,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
         throw new Error('La respuesta no contiene los datos del cliente actualizados')
       }
     } catch (err: any) {
-      const trace = 'tr-sav-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-sav')
       setToast({
         message: `No se pudieron guardar los cambios: ${err.message || 'Error de red'}.`,
         type: 'error',
@@ -707,8 +709,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
       </div>
 
       {showEdit && (
-        <div className="modal-backdrop" onClick={() => setShowEdit(false)}>
-          <div className="modal" style={{ maxWidth: 520 }} onClick={e => e.stopPropagation()}>
+        <Modal onClose={() => setShowEdit(false)} maxWidth={520}>
             <div className="modal-head">
               <div className="spread">
                 <h3>Editar cliente</h3>
@@ -743,8 +744,7 @@ export default function FichaClient({ client, payments, shipments, backHref = '/
                 {editSaving ? 'Guardando…' : 'Guardar cambios'}
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {showTracking && localSub && (

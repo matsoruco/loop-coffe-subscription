@@ -1,9 +1,7 @@
 'use client'
 
 import { IconDownload } from '@tabler/icons-react'
-import { fmtMoney } from '@/lib/helpers'
-
-const MESES_CORTO = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+import { fmtMoney, MESES } from '@/lib/helpers'
 
 interface Monthly {
   month: string // YYYY-MM
@@ -34,7 +32,7 @@ interface Props {
 
 function monthLabel(ym: string) {
   const [, m] = ym.split('-')
-  return MESES_CORTO[parseInt(m, 10) - 1] ?? ym
+  return MESES[parseInt(m, 10) - 1] ?? ym
 }
 
 function BarChart({ monthly }: { monthly: Monthly[] }) {

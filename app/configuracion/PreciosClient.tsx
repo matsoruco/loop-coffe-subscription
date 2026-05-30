@@ -22,13 +22,22 @@ export default function PreciosClient({ initialPrices }: Props) {
 
   async function save() {
     setSaving(true)
-    await fetch('/api/config/prices', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prices: WEIGHTS.map(w => ({ weight: w, price: prices[w] })) }),
-    })
-    setSaving(false)
-    setToast('Precios actualizados')
+    try {
+      const res = await fetch('/api/config/prices', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prices: WEIGHTS.map(w => ({ weight: w, price: prices[w] })) }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.error || 'No se pudieron actualizar los precios.')
+      }
+      setToast('Precios actualizados')
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'No se pudieron actualizar los precios.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (

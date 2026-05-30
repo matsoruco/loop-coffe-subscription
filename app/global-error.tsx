@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { IconAlertCircle, IconRotate } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 
 export default function GlobalError({
   error,
@@ -14,7 +15,7 @@ export default function GlobalError({
 
   useEffect(() => {
     console.error('Critical global layout error captured:', error)
-    const randomId = 'trg-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+    const randomId = makeTraceId('trg', 8)
     setTraceId(randomId)
   }, [error])
 

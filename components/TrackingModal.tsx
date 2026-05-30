@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { IconTruck, IconX, IconBuildingStore, IconMail, IconCheck, IconBrandWhatsapp } from '@tabler/icons-react'
 import { planLabel, whatsappShipmentMsg, whatsappPickupShippedMsg, whatsappUrl } from '@/lib/helpers'
 import type { PickupPoint } from '@/lib/types'
+import Modal from '@/components/Modal'
 
 interface Props {
   subscriptionId: string
@@ -41,6 +42,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
   const [sendingEmail, setSendingEmail] = useState(false)
   const [pendingMsg, setPendingMsg] = useState<string | null>(null)
   const [pendingShipment, setPendingShipment] = useState<ShipmentResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     fetch('/api/pickup-points')
@@ -61,6 +63,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
   async function handleConfirm() {
     if (!canConfirm) return
     setLoading(true)
+    setError(null)
 
     const body: Record<string, unknown> = { subscription_id: subscriptionId }
 
@@ -72,12 +75,22 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
       body.pickup_point_id = selectedPoint
     }
 
-    const res = await fetch('/api/shipments', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    const data = await res.json()
+    let data: { shipment?: ShipmentResult; error?: string }
+    try {
+      const res = await fetch('/api/shipments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.shipment) {
+        throw new Error(data.error || 'No se pudo guardar el envío.')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo guardar el envío. Intentá de nuevo.')
+      setLoading(false)
+      return
+    }
 
     setLoading(false)
 
@@ -137,8 +150,7 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
   if (pendingMsg) {
     const firstName = clientName.split(' ')[0]
     return (
-      <div className="modal-backdrop" onClick={skipNotification}>
-        <div className="modal" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
+      <Modal onClose={skipNotification} maxWidth={400}>
           <div className="modal-head">
             <div className="spread">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -172,14 +184,12 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
           <div className="modal-foot">
             <button className="btn" onClick={skipNotification}>No avisar ahora</button>
           </div>
-        </div>
-      </div>
+      </Modal>
     )
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
+    <Modal onClose={onClose}>
         <div className="modal-head">
           <div className="spread">
             <h3>Cargar envío</h3>
@@ -253,6 +263,12 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
               Cuando lo guardes, le podés avisar por WhatsApp.
             </p>
           )}
+
+          {error && (
+            <p style={{ fontSize: 13, color: 'var(--danger, #c0392b)', marginTop: 10 }}>
+              {error}
+            </p>
+          )}
         </div>
 
         <div className="modal-foot">
@@ -266,7 +282,6 @@ export default function TrackingModal({ subscriptionId, clientName, clientPhone,
             {loading ? 'Guardando…' : 'Guardar envío'}
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

@@ -4,7 +4,7 @@ import { type ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { IconBrandWhatsapp, IconCheck, IconCopy, IconTruck, IconBuildingStore, IconCreditCard, IconBuildingBank, IconLock } from '@tabler/icons-react'
 import { createClient } from '@/lib/supabase/client'
-import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS } from '@/lib/helpers'
+import { fmtMoney, MOLIENDAS, MOLIENDA_LABELS, FRECUENCIA_LABELS, whatsappMsgLink, whatsappUrl, whatsappTransferMsg, planLabel, PAYMENT_METHOD_LABELS, makeTraceId } from '@/lib/helpers'
 import TopBar from '@/components/TopBar'
 import type { PickupPoint, BankConfig } from '@/lib/types'
 import Toast from '@/components/Toast'
@@ -177,7 +177,7 @@ export default function NewSubscriptionPageClient({ demoMode = false }: { demoMo
 
       if (clientErr || !clientData) {
         setLoading(false)
-        const trace = 'tr-cl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+        const trace = makeTraceId('tr-cl')
         setToast({
           message: `No se pudo registrar el cliente: ${clientErr?.message || 'Error desconocido'}.`,
           type: 'error',
@@ -205,7 +205,7 @@ export default function NewSubscriptionPageClient({ demoMode = false }: { demoMo
 
       if (subErr || !subData) {
         setLoading(false)
-        const trace = 'tr-sb-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+        const trace = makeTraceId('tr-sb')
         setToast({
           message: `Cliente registrado, pero no se pudo crear la suscripción: ${subErr?.message || 'Error desconocido'}.`,
           type: 'error',
@@ -229,7 +229,7 @@ export default function NewSubscriptionPageClient({ demoMode = false }: { demoMo
           setMpLink(mpData.mp_link ?? null)
         } catch (mpErr: any) {
           setLoading(false)
-          const trace = 'tr-mp-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+          const trace = makeTraceId('tr-mp')
           setToast({
             message: `Suscripción creada, pero falló el enlace de MercadoPago: ${mpErr.message || 'Error de red o MercadoPago'}.`,
             type: 'error',
@@ -250,7 +250,7 @@ export default function NewSubscriptionPageClient({ demoMode = false }: { demoMo
           }
         } catch (payErr: any) {
           setLoading(false)
-          const trace = 'tr-py-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+          const trace = makeTraceId('tr-py')
           setToast({
             message: `Suscripción creada, pero no se pudo asentar el pago manual: ${payErr.message || 'Error de red'}.`,
             type: 'error',
@@ -265,7 +265,7 @@ export default function NewSubscriptionPageClient({ demoMode = false }: { demoMo
       setStep(2)
     } catch (err: any) {
       setLoading(false)
-      const trace = 'tr-gl-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-gl')
       setToast({
         message: `Ocurrió un error inesperado al procesar la suscripción: ${err.message || 'Error de red'}.`,
         type: 'error',
