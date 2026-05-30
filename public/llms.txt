@@ -1,0 +1,26 @@
+# Loop
+
+> Plataforma SaaS para tostadores de café que venden café por suscripción.
+> Automatiza los cobros recurrentes (vía MercadoPago), los envíos, la gestión
+> de clientes y los reportes — todo en un solo lugar. El tostador se enfoca en
+> tostar; Loop se encarga de la administración.
+
+## Qué resuelve
+- Cobros recurrentes automáticos de suscripciones (integración con MercadoPago).
+- Alta de clientes y página pública de suscripción por tostador.
+- Gestión de envíos, puntos de retiro y seguimiento.
+- Inventario de lotes y reportes de ingresos, churn y MRR.
+
+## Para quién es
+- Tostadores de café y micro-tostadores con modelo de suscripción mensual.
+- Mercado principal: Argentina (precios en ARS, cobros con MercadoPago).
+
+## Páginas públicas
+- /            Landing principal
+- /faq         Preguntas frecuentes
+- /contacto    Formulario de contacto
+- /terminos    Términos y condiciones
+- /privacidad  Política de privacidad
+
+## Contacto
+- Sitio: https://looproasters.com

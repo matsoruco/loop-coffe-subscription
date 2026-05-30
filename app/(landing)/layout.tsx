@@ -8,13 +8,15 @@ const dancingScript = Dancing_Script({ subsets: ['latin'], variable: '--font-scr
 
 export const metadata: Metadata = {
   title: 'loop — suscripciones de café',
-  description: 'Nosotros nos encargamos de los cobros. VVos enfocate en lo que importa. Para tostadores de café con suscripciones.',
+  description: 'Nosotros nos encargamos de los cobros. Vos enfocate en lo que importa. Para tostadores de café con suscripciones.',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'loop — suscripciones de café',
     description: 'Nosotros nos encargamos de los cobros. Vos enfocate en lo que importa.',
     siteName: 'loop',
     type: 'website',
     locale: 'es_AR',
+    url: '/',
   },
   twitter: {
     card: 'summary_large_image',

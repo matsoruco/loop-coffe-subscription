@@ -1,9 +1,39 @@
 import Link from 'next/link'
 import { DashboardPreview } from './DashboardPreview'
 
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://looproasters.com'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${BASE_URL}/#organization`,
+      name: 'Loop',
+      url: BASE_URL,
+      logo: `${BASE_URL}/logo1.png`,
+      description: 'Plataforma para tostadores de café que automatiza cobros recurrentes, envíos y gestión de clientes de suscripciones.',
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Loop',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: BASE_URL,
+      description: 'Software de suscripciones para tostadores de café: cobros automáticos con MercadoPago, envíos, clientes y reportes en un solo lugar.',
+      offers: { '@type': 'Offer', category: 'SaaS' },
+      audience: { '@type': 'Audience', audienceType: 'Tostadores de café' },
+    },
+  ],
+}
+
 export default function LandingPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
