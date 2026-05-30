@@ -33,7 +33,8 @@ export async function getOrgMembership(supabase: SupabaseClient): Promise<OrgMem
     .from('org_members')
     .select('role, force_password_change, organizations(*)')
     .eq('user_id', user.id)
-    .single()
+    .limit(1)
+    .maybeSingle()
 
   if (!data) return null
   return {
@@ -42,6 +43,38 @@ export async function getOrgMembership(supabase: SupabaseClient): Promise<OrgMem
     userId: user.id,
     userEmail: user.email ?? null,
     forcePasswordChange: data.force_password_change ?? false,
+  }
+}
+
+export interface PublicOrg {
+  id: string
+  mp_access_token: string
+  businessName: string | null
+  publicSubscriptionPath: string | null
+}
+
+/**
+ * Resuelve una org para el flujo público de suscripción por slug y valida que
+ * la página pública esté habilitada y MP configurado. Devuelve null si no
+ * existe o no está habilitada (cada route decide el mensaje/estado a devolver).
+ */
+export async function getPublicOrgBySlug(admin: SupabaseClient, slug: string): Promise<PublicOrg | null> {
+  const { data: org } = await admin
+    .from('organizations')
+    .select('id, mp_access_token, business_config(public_subscription_enabled, public_subscription_path, business_name)')
+    .eq('slug', slug)
+    .maybeSingle()
+
+  if (!org) return null
+
+  const config = Array.isArray(org.business_config) ? org.business_config[0] : org.business_config
+  if (!config?.public_subscription_enabled || !org.mp_access_token) return null
+
+  return {
+    id: org.id,
+    mp_access_token: org.mp_access_token,
+    businessName: config.business_name ?? null,
+    publicSubscriptionPath: config.public_subscription_path ?? null,
   }
 }
 

@@ -1,5 +1,15 @@
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'
 
+/** Escapa texto provisto por usuarios antes de interpolarlo en el HTML del email. */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 const header = `
   <div class="header">
     <table cellpadding="0" cellspacing="0" border="0">
@@ -53,7 +63,7 @@ export function signupConfirmEmail(confirmLink: string, businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Confirmá tu mail y dejamos andando <strong>${businessName}</strong> en Loop.</p>
+      <p>Confirmá tu mail y dejamos andando <strong>${escapeHtml(businessName)}</strong> en Loop.</p>
       <a href="${confirmLink}" class="btn">Confirmar mail</a>
       <p class="note">Cuando confirmes, revisamos el alta y te avisamos apenas esté lista.</p>
       <hr class="divider">
@@ -79,7 +89,7 @@ export function teamInviteEmail({
   return base(`
     ${header}
     <div class="body">
-      <p><strong>${invitedBy}</strong> te invitó a entrar a <strong>${businessName}</strong> en Loop como <strong>${rolLabel}</strong>.</p>
+      <p><strong>${escapeHtml(invitedBy)}</strong> te invitó a entrar a <strong>${escapeHtml(businessName)}</strong> en Loop como <strong>${rolLabel}</strong>.</p>
       <a href="${acceptLink}" class="btn">Entrar al equipo</a>
       <p class="note">Este link expira en 48 horas.</p>
       <hr class="divider">
@@ -94,7 +104,7 @@ export function accountApprovedEmail(businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Ya está. <strong>${businessName}</strong> quedó activa en Loop.</p>
+      <p>Ya está. <strong>${escapeHtml(businessName)}</strong> quedó activa en Loop.</p>
       <p>Entrá y dejemos todo ordenado de una vez.</p>
       <a href="${dashboardLink}" class="btn">Entrar a Loop</a>
       <hr class="divider">
@@ -124,22 +134,22 @@ export function contactFormEmail({
       <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <tr style="border-bottom: 1px solid #eee;">
           <td style="padding: 8px 0; font-weight: bold; width: 120px; font-size: 14px; color: #666;">Nombre:</td>
-          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${name}</td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${escapeHtml(name)}</td>
         </tr>
         <tr style="border-bottom: 1px solid #eee;">
           <td style="padding: 8px 0; font-weight: bold; font-size: 14px; color: #666;">Email:</td>
-          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;"><a href="mailto:${email}">${email}</a></td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;"><a href="mailto:${encodeURIComponent(email)}">${escapeHtml(email)}</a></td>
         </tr>
         ${roastery ? `
         <tr style="border-bottom: 1px solid #eee;">
           <td style="padding: 8px 0; font-weight: bold; font-size: 14px; color: #666;">Tostaduría:</td>
-          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${roastery}</td>
+          <td style="padding: 8px 0; font-size: 14px; color: #1a1a1a;">${escapeHtml(roastery)}</td>
         </tr>` : ''}
       </table>
       
       <div style="background: #fafafa; border: 1px solid #eee; border-radius: 8px; padding: 16px; margin-top: 16px;">
         <p style="margin: 0; font-weight: bold; font-size: 12px; color: #888; text-transform: uppercase; margin-bottom: 8px;">Mensaje:</p>
-        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #333; white-space: pre-wrap;">${message}</p>
+        <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #333; white-space: pre-wrap;">${escapeHtml(message)}</p>
       </div>
     </div>
     <div class="footer">Loop Roasters · Formulario de contacto</div>
@@ -159,10 +169,10 @@ export function shipmentNotificationEmail({
   carrier?: string
   pickupPointName?: string
 }) {
-  const firstName = clientName.split(' ')[0]
+  const firstName = escapeHtml(clientName.split(' ')[0] ?? '')
   const body = pickupPointName
-    ? `Tu café <strong>${plan}</strong> ya está en camino hacia <strong>${pickupPointName}</strong>. En breve te avisamos cuando esté listo para retirar.`
-    : `Tu café <strong>${plan}</strong> ya está en camino con ${carrier ?? 'el correo'}. Tu número de seguimiento es: <strong>${tracking}</strong>.`
+    ? `Tu café <strong>${escapeHtml(plan)}</strong> ya está en camino hacia <strong>${escapeHtml(pickupPointName)}</strong>. En breve te avisamos cuando esté listo para retirar.`
+    : `Tu café <strong>${escapeHtml(plan)}</strong> ya está en camino con ${escapeHtml(carrier ?? 'el correo')}. Tu número de seguimiento es: <strong>${escapeHtml(tracking ?? '')}</strong>.`
 
   return base(`
     ${header}
@@ -179,7 +189,7 @@ export function publicSignupCodeEmail(code: string, businessName: string) {
   return base(`
     ${header}
     <div class="body">
-      <p>Tu código para suscribirte a <strong>${businessName}</strong>:</p>
+      <p>Tu código para suscribirte a <strong>${escapeHtml(businessName)}</strong>:</p>
       <div style="text-align:center;margin:28px 0">
         <span style="font-size:40px;font-weight:700;letter-spacing:10px;color:#1a1a1a;font-family:monospace">${code}</span>
       </div>

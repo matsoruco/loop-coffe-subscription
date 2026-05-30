@@ -30,37 +30,54 @@ export function fmtMoney(n: number) {
   return '$ ' + n.toLocaleString('es-AR')
 }
 
-const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
+/** Genera un trace id para correlacionar un error mostrado al usuario con los logs. */
+export function makeTraceId(prefix = 'tr', length = 6): string {
+  return `${prefix}-${Math.random().toString(36).substring(2, 2 + length).toUpperCase()}`
+}
+
+export const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
 
-export function fmtDate(s: string | null | undefined): string {
-  if (!s) return '—'
+function parseDate(s: string | null | undefined): Date | null {
+  if (!s) return null
   const d = new Date(s)
+  return isNaN(d.getTime()) ? null : d
+}
+
+export function fmtDate(s: string | null | undefined): string {
+  const d = parseDate(s)
+  if (!d) return '—'
   return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`
 }
 
 export function fmtDateLong(s: string | null | undefined): string {
-  if (!s) return '—'
-  const d = new Date(s)
+  const d = parseDate(s)
+  if (!d) return '—'
   return `${d.getUTCDate()} de ${MESES_LARGO[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
 export function fmtDateFull(s: string | null | undefined): string {
-  if (!s) return '—'
-  const d = new Date(s)
+  const d = parseDate(s)
+  if (!d) return '—'
   return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
 export function fmtDateTime(s: string | null | undefined): string {
-  if (!s) return '—'
-  const d = new Date(s)
+  const d = parseDate(s)
+  if (!d) return '—'
   const h = String(d.getUTCHours()).padStart(2, '0')
   const m = String(d.getUTCMinutes()).padStart(2, '0')
   return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()} ${h}:${m}`
 }
 
 export function initials(name: string): string {
-  return name.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()
+  return (name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(w => w[0])
+    .join('')
+    .toUpperCase()
 }
 
 export function planLabel(weight: string, grind: string, frequency?: string): string {
