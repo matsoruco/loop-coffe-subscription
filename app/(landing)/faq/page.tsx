@@ -6,9 +6,50 @@ export const metadata: Metadata = {
   description: 'Las dudas más comunes sobre cobros, envíos, migración y planes de Loop.',
 }
 
+const faqs: { q: string; a: string }[] = [
+  {
+    q: '¿Para quién es Loop?',
+    a: 'Loop es para tostadores que manejan suscripciones de café y están hartos de vivir en Excel. Automatizás los cobros, organizás los envíos y tenés todo lo de tus clientes en un solo lugar. Nada de planillas, nada de procesos manuales.',
+  },
+  {
+    q: '¿Cobran comisión por cada venta o suscripción?',
+    a: 'No, nunca. Lo que facturás es tuyo. Solo pagás el plan mensual fijo, sin importar cuánto vendas. Crecer no te cuesta más.',
+  },
+  {
+    q: '¿Cómo funcionan los cobros?',
+    a: 'Nos conectamos con Mercado Pago y otras pasarelas. Cuando un cliente se suscribe, los cobros siguientes se hacen solos. Si algo falla, Loop te avisa al toque y podés mandar un link de pago con un click. Sin perseguir a nadie.',
+  },
+  {
+    q: '¿Cómo manejo los envíos?',
+    a: 'Configurás envíos a domicilio y puntos de retiro desde el mismo lugar. Generás guías, el cliente ve el tracking en tiempo real y vos no tenés que responder "¿dónde está mi café?" nunca más.',
+  },
+  {
+    q: 'Tengo todo en un Excel. ¿Lo puedo traer?',
+    a: 'Sí, y nosotros lo hacemos por vos. Migramos todo desde tu Excel sin costo, sin que se interrumpa ningún cobro y sin que tus clientes noten nada.',
+  },
+  {
+    q: '¿Me puedo ir cuando quiera?',
+    a: 'Sí, cuando quieras. Cambiás de plan o cancelás desde tu panel, sin llamar a nadie, sin letra chica, sin cargos raros.',
+  },
+]
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ q, a }) => ({
+    '@type': 'Question',
+    name: q,
+    acceptedAnswer: { '@type': 'Answer', text: a },
+  })),
+}
+
 export default function FAQPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <nav className="nav">
         <div className="nav-inner">
           <Link href="/" className="brand">
@@ -33,55 +74,12 @@ export default function FAQPage() {
             <p className="legal-updated">Lo que nos suelen preguntar</p>
             <h1>Las dudas más comunes</h1>
 
-            <section>
-              <h2>¿Para quién es Loop?</h2>
-              <p>
-                Loop es para tostadores que manejan suscripciones de café y están hartos de vivir en Excel.
-                Automatizás los cobros, organizás los envíos y tenés todo lo de tus clientes en un solo lugar.
-                Nada de planillas, nada de procesos manuales.
-              </p>
-            </section>
-
-            <section>
-              <h2>¿Cobran comisión por cada venta o suscripción?</h2>
-              <p>
-                No, nunca. Lo que facturás es tuyo. Solo pagás el plan mensual fijo, sin importar cuánto vendas.
-                Crecer no te cuesta más.
-              </p>
-            </section>
-
-            <section>
-              <h2>¿Cómo funcionan los cobros?</h2>
-              <p>
-                Nos conectamos con Mercado Pago y otras pasarelas. Cuando un cliente se suscribe, los cobros
-                siguientes se hacen solos. Si algo falla, Loop te avisa al toque y podés mandar un link de pago con
-                un click. Sin perseguir a nadie.
-              </p>
-            </section>
-
-            <section>
-              <h2>¿Cómo manejo los envíos?</h2>
-              <p>
-                Configurás envíos a domicilio y puntos de retiro desde el mismo lugar. Generás guías, el cliente ve
-                el tracking en tiempo real y vos no tenés que responder &quot;¿dónde está mi café?&quot; nunca más.
-              </p>
-            </section>
-
-            <section>
-              <h2>Tengo todo en un Excel. ¿Lo puedo traer?</h2>
-              <p>
-                Sí, y nosotros lo hacemos por vos. Migramos todo desde tu Excel sin costo, sin que se interrumpa
-                ningún cobro y sin que tus clientes noten nada.
-              </p>
-            </section>
-
-            <section>
-              <h2>¿Me puedo ir cuando quiera?</h2>
-              <p>
-                Sí, cuando quieras. Cambiás de plan o cancelás desde tu panel, sin llamar a nadie, sin letra chica,
-                sin cargos raros.
-              </p>
-            </section>
+            {faqs.map(({ q, a }) => (
+              <section key={q}>
+                <h2>{q}</h2>
+                <p>{a}</p>
+              </section>
+            ))}
 
             <div style={{ marginTop: '72px', paddingTop: '40px', textAlign: 'center' }}>
               <h3 style={{ margin: '0 0 12px', fontSize: '18px', fontWeight: 500, color: 'var(--text)' }}>
