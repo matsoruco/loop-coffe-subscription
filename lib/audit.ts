@@ -1,4 +1,5 @@
 import { SupabaseClient } from '@supabase/supabase-js'
+import { logger } from '@/lib/logger'
 
 export type AuditAction =
   | 'client.deleted'
@@ -35,7 +36,7 @@ export async function logAudit(
   params: LogAuditParams
 ): Promise<void> {
   const { orgId, userId, userEmail, action, entityType, entityId, metadata } = params
-  await supabase.from('audit_log').insert({
+  const { error } = await supabase.from('audit_log').insert({
     org_id: orgId,
     user_id: userId,
     user_email: userEmail,
@@ -44,4 +45,7 @@ export async function logAudit(
     entity_id: entityId ?? null,
     metadata: metadata ?? null,
   })
+  if (error) {
+    logger.error('[audit] no se pudo registrar evento de auditoría', { action, entityType, entityId, error: error.message })
+  }
 }

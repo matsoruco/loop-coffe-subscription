@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import { IconPlus, IconDeviceFloppy, IconTrash, IconEdit } from '@tabler/icons-react'
 import Toast from '@/components/Toast'
+import { useCrudList } from '@/lib/useCrudList'
 import type { PickupPoint } from '@/lib/types'
 
 const BLANK = { name: '', phone: '', hours: '', address: '' }
@@ -41,99 +41,47 @@ function PointForm({
 }
 
 export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[] }) {
-  const [points, setPoints] = useState(initial)
-  const [adding, setAdding] = useState(false)
-  const [addForm, setAddForm] = useState(BLANK)
-  const [editId, setEditId] = useState<string | null>(null)
-  const [editForm, setEditForm] = useState(BLANK)
-  const [saving, setSaving] = useState(false)
-  const [toast, setToast] = useState<string | { message: string; type?: 'success' | 'error'; traceId?: string } | null>(null)
-
-  async function add() {
-    if (!addForm.name.trim() || !addForm.address.trim()) return
-    setSaving(true)
-    try {
+  const {
+    items: points, adding, addForm, setAddForm, editId, editForm, setEditForm,
+    saving, toast, setToast, startAdd, startEdit, cancelAdd, cancelEdit, add, save, remove,
+  } = useCrudList<PickupPoint, typeof BLANK>(initial, {
+    blank: BLANK,
+    toDraft: (p) => ({ name: p.name, phone: p.phone ?? '', hours: p.hours ?? '', address: p.address }),
+    validate: (d) => !!d.name.trim() && !!d.address.trim(),
+    confirmDelete: '¿Eliminar este pickup point?',
+    tracePrefix: 'tr-pp',
+    messages: { added: 'Punto de retiro agregado', updated: 'Punto de retiro actualizado', deleted: 'Punto de retiro eliminado' },
+    create: async (d) => {
       const res = await fetch('/api/pickup-points', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(addForm),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d),
       })
-      const data = await res.json()
-      if (!res.ok || !data.point) {
-        throw new Error(data.error || 'Error al guardar el punto de retiro')
-      }
-      setPoints(prev => [...prev, data.point])
-      setAdding(false)
-      setAddForm(BLANK)
-      setToast('Punto de retiro agregado')
-    } catch (err: any) {
-      console.error('Error al agregar punto de retiro:', err)
-      const trace = 'tr-ppa-' + Math.random().toString(36).substring(2, 8).toUpperCase()
-      setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
-        type: 'error',
-        traceId: trace
-      })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function save(id: string) {
-    setSaving(true)
-    try {
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.point) throw new Error(data.error || 'Error al guardar el punto de retiro')
+      return data.point as PickupPoint
+    },
+    update: async (id, d) => {
       const res = await fetch(`/api/pickup-points/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editForm, active: true }),
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, active: true }),
       })
-      const data = await res.json()
-      if (!res.ok || !data.point) {
-        throw new Error(data.error || 'Error al actualizar el punto de retiro')
-      }
-      setPoints(prev => prev.map(p => p.id === id ? data.point : p))
-      setEditId(null)
-      setToast('Punto de retiro actualizado')
-    } catch (err: any) {
-      console.error('Error al guardar punto de retiro:', err)
-      const trace = 'tr-ppe-' + Math.random().toString(36).substring(2, 8).toUpperCase()
-      setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
-        type: 'error',
-        traceId: trace
-      })
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  async function remove(id: string) {
-    if (!confirm('¿Eliminar este pickup point?')) return
-    try {
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.point) throw new Error(data.error || 'Error al actualizar el punto de retiro')
+      return data.point as PickupPoint
+    },
+    remove: async (id) => {
       const res = await fetch(`/api/pickup-points/${id}`, { method: 'DELETE' })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Error al eliminar el punto de retiro')
       }
-      setPoints(prev => prev.filter(p => p.id !== id))
-      setToast('Punto de retiro eliminado')
-    } catch (err: any) {
-      console.error('Error al eliminar punto de retiro:', err)
-      const trace = 'tr-ppd-' + Math.random().toString(36).substring(2, 8).toUpperCase()
-      setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
-        type: 'error',
-        traceId: trace
-      })
-    }
-  }
+    },
+  })
 
   return (
     <>
       <div className="card card-pad" style={{ maxWidth: 560 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14 }}>
           <p className="section-title" style={{ margin: 0 }}>Pickup points</p>
-          <button className="btn ghost btn-sm" onClick={() => { setAdding(true); setEditId(null); setAddForm(BLANK) }}>
+          <button className="btn ghost btn-sm" onClick={startAdd}>
             <IconPlus size={13} />Nuevo pickup point
           </button>
         </div>
@@ -143,7 +91,7 @@ export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[]
             <p style={{ fontSize: 12, fontWeight: 600, marginBottom: 2 }}>Nuevo pickup point</p>
             <PointForm value={addForm} onChange={setAddForm} />
             <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setAdding(false)}>Cancelar</button>
+              <button className="btn" onClick={cancelAdd}>Cancelar</button>
               <button className="btn primary btn-sm" onClick={add} disabled={saving || !addForm.name.trim() || !addForm.address.trim()}>
                 <IconDeviceFloppy size={13} />{saving ? 'Guardando…' : 'Agregar'}
               </button>
@@ -163,7 +111,7 @@ export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[]
               <>
                 <PointForm value={editForm} onChange={setEditForm} />
                 <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
-                  <button className="btn" onClick={() => setEditId(null)}>Cancelar</button>
+                  <button className="btn" onClick={cancelEdit}>Cancelar</button>
                   <button className="btn primary btn-sm" onClick={() => save(pt.id)} disabled={saving}>
                     <IconDeviceFloppy size={13} />{saving ? 'Guardando…' : 'Guardar'}
                   </button>
@@ -179,11 +127,7 @@ export default function PuntosRetiroClient({ initial }: { initial: PickupPoint[]
                     {pt.hours && <span>{pt.hours}</span>}
                   </div>
                 </div>
-                <button className="btn ghost btn-sm" onClick={() => {
-                  setEditId(pt.id)
-                  setAdding(false)
-                  setEditForm({ name: pt.name, phone: pt.phone ?? '', hours: pt.hours ?? '', address: pt.address })
-                }}>
+                <button className="btn ghost btn-sm" onClick={() => startEdit(pt)}>
                   <IconEdit size={13} />Editar
                 </button>
                 <button className="btn ghost btn-icon" style={{ width: 26, height: 26, color: 'var(--danger)' }} onClick={() => remove(pt.id)}>

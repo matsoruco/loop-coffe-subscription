@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { getOrgForUser } from '@/lib/org'
 import { z } from 'zod'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { createPreapprovalPlan } from '@/lib/mercadopago'
 
 const planSchema = z.object({
@@ -30,16 +30,11 @@ export async function GET() {
   return NextResponse.json({ plans: data ?? [] })
 }
 
-export async function POST(request: NextRequest) {
+export const POST = withOrgAuth(async (request: NextRequest, { membership, admin }) => {
   const { data, error } = await parseBody(request, planSchema)
   if (error) return error
 
-  const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
-  if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
+  const org = membership.org
 
   const { data: plan, error: dbError } = await admin
     .from('plans')
@@ -69,4 +64,4 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ plan }, { status: 201 })
-}
+})

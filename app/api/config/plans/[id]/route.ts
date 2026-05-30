@@ -1,9 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { createClient } from '@/lib/supabase/server'
-import { getOrgForUser } from '@/lib/org'
+import { NextResponse } from 'next/server'
 import { z } from 'zod'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { updatePreapprovalPlan } from '@/lib/mercadopago'
 
 const planUpdateSchema = z.object({
@@ -13,20 +10,12 @@ const planUpdateSchema = z.object({
   is_active: z.boolean().optional(),
 })
 
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
+export const PUT = withOrgAuth<{ id: string }>(async (request, { membership, admin, params }) => {
+  const { id } = params
   const { data, error } = await parseBody(request, planUpdateSchema)
   if (error) return error
 
-  const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
-  if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
+  const org = membership.org
 
   const { data: plan, error: dbError } = await admin
     .from('plans')
@@ -51,21 +40,10 @@ export async function PUT(
   }
 
   return NextResponse.json({ plan })
-}
+})
 
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  const { id } = await params
-
-  const supabase = await createClient()
-  const org = await getOrgForUser(supabase)
-  if (!org) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
-
-  await admin.from('plans').update({ is_active: false }).eq('id', id).eq('org_id', org.id)
+export const DELETE = withOrgAuth<{ id: string }>(async (_request, { membership, admin, params }) => {
+  const { id } = params
+  await admin.from('plans').update({ is_active: false }).eq('id', id).eq('org_id', membership.org.id)
   return NextResponse.json({ ok: true })
-}
+})

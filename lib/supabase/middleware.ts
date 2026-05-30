@@ -74,7 +74,8 @@ export async function updateSession(request: NextRequest) {
       .from('org_members')
       .select('force_password_change, organizations(status)')
       .eq('user_id', user.id)
-      .single()
+      .limit(1)
+      .maybeSingle()
 
     if (memberData) {
       const org = memberData.organizations as unknown as { status: string } | null

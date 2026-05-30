@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getPublicOrgBySlug } from '@/lib/org'
 import { parseBody } from '@/lib/api'
 import { checkPublicLimit } from '@/lib/ratelimit'
 import { z } from 'zod'
@@ -21,13 +22,8 @@ export async function POST(request: NextRequest) {
   const admin = createAdminClient()
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
-  // Resolver org
-  const { data: org } = await admin
-    .from('organizations')
-    .select('id')
-    .eq('slug', data.slug)
-    .maybeSingle()
-
+  // Resolver org (valida también que la página pública siga habilitada)
+  const org = await getPublicOrgBySlug(admin, data.slug)
   if (!org) return NextResponse.json({ error: 'Código inválido o expirado.' }, { status: 400 })
 
   // Buscar token activo más reciente

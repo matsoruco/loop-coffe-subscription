@@ -22,7 +22,7 @@ import TopBar from '@/components/TopBar'
 import MetricCard from '@/components/MetricCard'
 import AlertBanner from '@/components/AlertBanner'
 import ShipmentChecklist from '@/components/ShipmentChecklist'
-import { addMonths, fmtDateFull } from '@/lib/helpers'
+import { addDays, fmtDateFull } from '@/lib/helpers'
 
 type FailedWithDunning = SubscriptionWithClient & {
   lastDunning: { sent_at: string; attempt_number: number } | null
@@ -85,7 +85,7 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
 
   const checkedCount = weekShipments.filter(s => envChecks[s.id]).length
   const weekLabel = weekShipments.length > 0
-    ? `${fmtDateFull(weekShipments[0].next_shipping_date)} - ${fmtDateFull(addMonths(new Date(weekShipments[0].next_shipping_date ?? new Date().toISOString()), 6).toISOString())}`
+    ? `${fmtDateFull(new Date().toISOString())} - ${fmtDateFull(addDays(new Date(), 7).toISOString())}`
     : 'esta semana'
 
   function toggleCheck(id: string) {
@@ -130,7 +130,7 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
                 const diasDesde = s.next_payment_date
                   ? Math.floor((Date.now() - new Date(s.next_payment_date).getTime()) / 86400000)
                   : null
-                const plan = planLabel(s.weight, s.grind_type, s.frequency)
+                const planText = planLabel(s.weight, s.grind_type, s.frequency)
                 const waMsg = whatsappMsgLink(s.clients.name, '[link]', s.weight, s.grind_type)
                 return (
                   <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--border)' }}>
@@ -138,7 +138,7 @@ export default function DashboardClient({ clients, weekShipments, upcomingPaymen
                       <Link href={`/clients/${s.client_id}`} className="link-subtle" style={{ fontWeight: 600, fontSize: 14 }}>
                         {s.clients.name}
                       </Link>
-                      <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{plan} · {fmtMoney(s.price)}</div>
+                      <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{planText} · {fmtMoney(s.price)}</div>
                     </div>
                     <div style={{ fontSize: 12, color: diasDesde && diasDesde > 3 ? 'var(--danger)' : 'var(--text-2)', whiteSpace: 'nowrap' }}>
                       {diasDesde !== null ? `hace ${diasDesde}d` : '—'}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getPublicOrgBySlug } from '@/lib/org'
 import { sendMail } from '@/lib/email/resend'
 import { publicSignupCodeEmail } from '@/lib/email/templates'
 import { parseBody } from '@/lib/api'
@@ -23,20 +24,10 @@ export async function POST(request: NextRequest) {
   if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   // Validar org: existe, activa, MP configurado, página pública habilitada
-  const { data: org } = await admin
-    .from('organizations')
-    .select('id, mp_access_token, business_config(public_subscription_enabled, public_subscription_path, business_name)')
-    .eq('slug', data.slug)
-    .maybeSingle()
-
+  const org = await getPublicOrgBySlug(admin, data.slug)
   if (!org) return NextResponse.json({ error: 'Página no disponible.' }, { status: 404 })
 
-  const config = Array.isArray(org.business_config) ? org.business_config[0] : org.business_config
-  if (!config?.public_subscription_enabled || !org.mp_access_token) {
-    return NextResponse.json({ error: 'Página no disponible.' }, { status: 404 })
-  }
-
-  const businessName: string = config.business_name ?? data.slug
+  const businessName: string = org.businessName ?? data.slug
 
   // Limitar 5 códigos por email por día por org
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()

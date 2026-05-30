@@ -1,27 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getOrgMembership } from '@/lib/org'
 import { logAudit } from '@/lib/audit'
 import { z } from 'zod'
-import { parseBody } from '@/lib/api'
+import { parseBody, withOrgAuth } from '@/lib/api'
 
 const mpCredentialsSchema = z.object({
   mp_access_token: z.string().min(1),
   mp_webhook_secret: z.string().min(1),
 })
 
-export async function PUT(request: NextRequest) {
+export const PUT = withOrgAuth(async (request, { membership, admin }) => {
   const { data, error } = await parseBody(request, mpCredentialsSchema)
   if (error) return error
-
-  const supabase = await createClient()
-  const membership = await getOrgMembership(supabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const org = membership.org
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   await admin.from('organizations').update(data).eq('id', org.id)
   await logAudit(admin, {
@@ -34,7 +26,7 @@ export async function PUT(request: NextRequest) {
     metadata: { fields_updated: Object.keys(data) },
   })
   return NextResponse.json({ ok: true })
-}
+})
 
 export async function GET() {
   const supabase = await createClient()

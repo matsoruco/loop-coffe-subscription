@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { IconCheck, IconCopy, IconExternalLink } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 import Toast from '@/components/Toast'
 
 interface MpStatus {
@@ -53,7 +54,7 @@ export default function MercadoPagoClient() {
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
       console.error('Error al guardar credenciales de MercadoPago:', err)
-      const trace = 'tr-mpc-' + Math.random().toString(36).substring(2, 8).toUpperCase()
+      const trace = makeTraceId('tr-mpc')
       setToast({
         message: 'ops! tuvimos un error, en caso de persistir,',
         type: 'error',

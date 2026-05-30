@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { IconAlertCircle, IconRotate, IconChevronRight } from '@tabler/icons-react'
+import { makeTraceId } from '@/lib/helpers'
 import Link from 'next/link'
 
 export default function RootError({
@@ -18,7 +19,7 @@ export default function RootError({
     console.error('Unhandled runtime error captured:', error)
     
     // Generate a unique trace ID
-    const randomId = 'tr-' + Math.random().toString(36).substring(2, 10).toUpperCase()
+    const randomId = makeTraceId('tr', 8)
     setTraceId(randomId)
   }, [error])
 

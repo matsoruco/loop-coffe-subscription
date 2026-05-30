@@ -1,8 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
-import { getOrgMembership } from '@/lib/org'
-import { parseBody } from '@/lib/api'
+import { NextResponse } from 'next/server'
+import { parseBody, withOrgAuth } from '@/lib/api'
 import { z } from 'zod'
 import { RESERVED_SLUGS } from '@/lib/reserved-slugs'
 
@@ -15,17 +12,11 @@ const schema = z.object({
     .refine(v => !RESERVED_SLUGS.has(v), 'Ese nombre no está disponible'),
 })
 
-export async function PATCH(request: NextRequest) {
-  const userSupabase = await createClient()
-  const membership = await getOrgMembership(userSupabase)
-  if (!membership) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+export const PATCH = withOrgAuth(async (request, { membership, admin }) => {
   if (membership.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { data, error } = await parseBody(request, schema)
   if (error) return error
-
-  const admin = createAdminClient()
-  if (!admin) return NextResponse.json({ error: 'DB not configured' }, { status: 503 })
 
   // Verificar que no esté tomado por otra org
   const { data: existing } = await admin
@@ -49,4 +40,4 @@ export async function PATCH(request: NextRequest) {
   }
 
   return NextResponse.json({ ok: true, slug: data.slug })
-}
+})

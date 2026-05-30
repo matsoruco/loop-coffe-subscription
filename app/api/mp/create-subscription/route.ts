@@ -30,6 +30,7 @@ export async function POST(request: NextRequest) {
     .from('subscriptions')
     .select('*, clients(*)')
     .eq('id', subscription_id)
+    .eq('org_id', membership.org.id)
     .single()
 
   if (!sub) {
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest) {
       amount: sub.price,
       payerEmail: client.email,
       startDate,
+      accessToken: membership.org.mp_access_token ?? undefined,
     })
     const mp_link = mpData.init_point
     const mp_preapproval_id = mpData.id
@@ -66,6 +68,7 @@ export async function POST(request: NextRequest) {
       .from('subscriptions')
       .update({ mp_link, mp_preapproval_id })
       .eq('id', subscription_id)
+      .eq('org_id', membership.org.id)
 
     logger.info('[mp/create-subscription] preapproval creado', { subscription_id, mp_preapproval_id, forceRenew })
     return NextResponse.json({ mp_link })
