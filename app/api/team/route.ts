@@ -81,11 +81,14 @@ export async function POST(request: NextRequest) {
     .eq('org_id', membership.org.id)
 
   if (orgMembers && orgMembers.length > 0) {
-    for (const m of orgMembers) {
-      const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
-      if (userData?.user?.email === data.email) {
-        return NextResponse.json({ error: 'Este usuario ya es miembro del equipo.' }, { status: 409 })
-      }
+    const memberEmails = await Promise.all(
+      orgMembers.map(async (m) => {
+        const { data: userData } = await admin.auth.admin.getUserById(m.user_id)
+        return userData?.user?.email
+      })
+    )
+    if (memberEmails.includes(data.email)) {
+      return NextResponse.json({ error: 'Este usuario ya es miembro del equipo.' }, { status: 409 })
     }
   }
 
