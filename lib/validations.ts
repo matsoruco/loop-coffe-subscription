@@ -49,8 +49,8 @@ export const pricesUpdateSchema = z.object({
 const stripNonDigits = (val: unknown) => (typeof val === 'string' ? val.replace(/\D/g, '') : val)
 
 export const bankConfigSchema = z.object({
-  nombre_cuenta: z.string().min(1),
-  numero_cuenta: z.string().min(1),
+  nombre_cuenta: z.string().min(1, 'El nombre de la cuenta es obligatorio'),
+  numero_cuenta: z.string().min(1, 'El número de cuenta es obligatorio'),
   cbu: z.preprocess(stripNonDigits, z.string().regex(/^\d{22}$/, 'El CBU debe tener 22 dígitos')),
   cuit: z.preprocess(stripNonDigits, z.string().regex(/^\d{11}$/, 'El CUIT debe tener 11 dígitos')),
 })

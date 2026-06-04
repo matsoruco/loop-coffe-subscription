@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { IconCheck } from '@tabler/icons-react'
-import { makeTraceId } from '@/lib/helpers'
+import { buildErrorToast } from '@/lib/helpers'
 import type { BankConfig } from '@/lib/types'
 import Toast from '@/components/Toast'
 
@@ -35,21 +35,17 @@ export default function BankConfigClient({ initial }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
-      const data = await res.json()
+      const data = await res.json().catch(() => ({} as any))
       if (!res.ok || !data.bank) {
-        throw new Error(data.error || 'Error al guardar los datos bancarios')
+        setToast(buildErrorToast('tr-bank', { status: res.status, serverMessage: data?.error }))
+        return
       }
       setSaved(true)
       setToast('Datos bancarios guardados correctamente')
       setTimeout(() => setSaved(false), 3000)
     } catch (err: any) {
       console.error('Error al guardar datos bancarios:', err)
-      const trace = makeTraceId('tr-bank')
-      setToast({
-        message: 'ops! tuvimos un error, en caso de persistir,',
-        type: 'error',
-        traceId: trace
-      })
+      setToast(buildErrorToast('tr-bank'))
     } finally {
       setSaving(false)
     }

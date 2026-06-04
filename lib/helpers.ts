@@ -35,6 +35,33 @@ export function makeTraceId(prefix = 'tr', length = 6): string {
   return `${prefix}-${Math.random().toString(36).substring(2, 2 + length).toUpperCase()}`
 }
 
+export interface ErrorToast {
+  message: string
+  type: 'error'
+  traceId?: string
+}
+
+/**
+ * Decide el toast de error a mostrar.
+ * - Validación (HTTP 400 con mensaje del server): es accionable, se muestra el
+ *   mensaje real (ej. "El CUIT debe tener 11 dígitos") sin código de trace.
+ * - Cualquier otra cosa (500, red, error desconocido): genérico + trace id.
+ */
+export function buildErrorToast(
+  tracePrefix: string,
+  opts: { status?: number; serverMessage?: string | null } = {}
+): ErrorToast {
+  const { status, serverMessage } = opts
+  if (status === 400 && serverMessage) {
+    return { message: serverMessage, type: 'error' }
+  }
+  return {
+    message: 'ops! tuvimos un error, en caso de persistir,',
+    type: 'error',
+    traceId: makeTraceId(tracePrefix),
+  }
+}
+
 export const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']
 const MESES_LARGO = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
 

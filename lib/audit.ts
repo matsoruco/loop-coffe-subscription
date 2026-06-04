@@ -11,6 +11,7 @@ export type AuditAction =
   | 'plan.deleted'
   | 'subscription.created'
   | 'subscription.status_changed'
+  | 'shipment.cancelled'
   | 'config.updated'
   | 'team.member_added'
   | 'team.member_invited'

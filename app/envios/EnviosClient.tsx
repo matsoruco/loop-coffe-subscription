@@ -9,11 +9,13 @@ import {
   IconChevronDown,
   IconChevronRight,
   IconClock,
+  IconX,
 } from '@tabler/icons-react'
 import { fmtDate, fmtMoney, planLabel } from '@/lib/helpers'
 import type { SubscriptionWithClient, Shipment, Payment } from '@/lib/types'
 import TrackingModal from '@/components/TrackingModal'
 import WhatsAppConfirmModal from '@/components/WhatsAppConfirmModal'
+import Modal from '@/components/Modal'
 import Toast from '@/components/Toast'
 import TopBar from '@/components/TopBar'
 import { whatsappDeliveredMsg, whatsappPickupReadyMsg } from '@/lib/helpers'
@@ -51,6 +53,8 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
   const [waConfirm, setWaConfirm] = useState<{ title: string; message: string; clientName: string; phone: string } | null>(null)
   const [localInTransit, setLocalInTransit] = useState(inTransitShipments)
   const [localPending, setLocalPending] = useState(pendingShipments)
+  const [cancelTarget, setCancelTarget] = useState<ShipmentWithSub | null>(null)
+  const [cancelling, setCancelling] = useState(false)
 
   const tabs: { id: Tab; label: string; short: string; count: number; icon: React.ReactNode }[] = [
     { id: 'pending', label: 'Pendiente de envío', short: 'Pendientes', count: localPending.length, icon: <IconClock size={15} /> },
@@ -89,6 +93,24 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
       setToast(err instanceof Error ? err.message : 'No se pudo marcar como entregado.')
     } finally {
       setDeliveringId(null)
+    }
+  }
+
+  async function cancelShipment(shipment: ShipmentWithSub) {
+    setCancelling(true)
+    try {
+      const res = await fetch(`/api/shipments/${shipment.id}`, { method: 'DELETE' })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'No se pudo cancelar el envío.')
+      }
+      setLocalInTransit(prev => prev.filter(s => s.id !== shipment.id))
+      setCancelTarget(null)
+      setToast('Envío cancelado, volvió a pendientes')
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'No se pudo cancelar el envío.')
+    } finally {
+      setCancelling(false)
     }
   }
 
@@ -211,6 +233,14 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
                     <div className="envio-card-actions">
                       <Link href={`/clients/${shipment.subscription.clients.id}`} className="btn btn-sm ghost">Ficha →</Link>
                       <button
+                        className="btn btn-sm ghost"
+                        disabled={deliveringId === shipment.id}
+                        onClick={() => setCancelTarget(shipment)}
+                      >
+                        <IconX size={14} />
+                        Cancelar
+                      </button>
+                      <button
                         className="btn btn-sm primary"
                         disabled={deliveringId === shipment.id}
                         onClick={() => markDelivered(shipment)}
@@ -276,6 +306,27 @@ export default function EnviosClient({ pendingShipments, inTransitShipments, del
           onClose={() => setTrackingSub(null)}
           onSuccess={handleTrackingSuccess}
         />
+      )}
+
+      {cancelTarget && (
+        <Modal onClose={() => !cancelling && setCancelTarget(null)} maxWidth={420}>
+          <div className="modal-head">
+            <strong>Cancelar envío</strong>
+            <button className="btn ghost btn-icon" onClick={() => !cancelling && setCancelTarget(null)}><IconX size={18} /></button>
+          </div>
+          <div className="modal-body">
+            <p style={{ margin: 0 }}>
+              Se va a cancelar el envío de <strong>{cancelTarget.subscription.clients.name}</strong>. Se repone el stock
+              descontado y la suscripción vuelve a <strong>Pendiente de envío</strong>.
+            </p>
+          </div>
+          <div className="modal-foot">
+            <button className="btn ghost" onClick={() => setCancelTarget(null)} disabled={cancelling}>Volver</button>
+            <button className="btn primary" onClick={() => cancelShipment(cancelTarget)} disabled={cancelling}>
+              {cancelling ? '…' : 'Cancelar envío'}
+            </button>
+          </div>
+        </Modal>
       )}
 
       {waConfirm && (
